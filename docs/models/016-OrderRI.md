@@ -14,42 +14,45 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 16,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100,
+      "PaymentPlanCode": "{{PaymentPlanCode}}"
     }
-  ]
+  ],
+  "POSTerminalID": 1,
+  "StoreCode": "{{StoreCode}}",
+  "StoreWarehouseCode": "{{StoreWarehouseCode}}",
+  "PaymentPlanCode": "{{PaymentPlanCode}}",
+  "IsCreditSale": true
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Ödeme planlı taksitli sipariş
+
+Taksitli siparişte `PaymentPlanCode` ödeme planını belirtir. Başlık ve satırdaki ödeme planı kodları string gönderilir; sayısal görünümlü kodlar da metin olarak korunur.
+
+
+`IsCreditSale` ve `IsCreditableConfirmed` finansal süreç bayraklarıdır; kabul ve onay kuralları kuruluma bağlıdır. Ödeme planı tanımlamak tahsilat yapmakla aynı işlem değildir. Kefil bağlantısı gerekiyorsa katalogdaki `GuarantorContactID` / `GuarantorContactID2` alanlarına müşteriye bağlı mevcut kişi GUID’leri gönderilir.
 
 ### Örnek response
 
@@ -110,7 +113,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

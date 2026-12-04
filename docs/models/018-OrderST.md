@@ -14,36 +14,42 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 18,
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
   "CompanyCode": 1,
-  "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
-  "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OfficeCode": "{{SourceOfficeCode}}",
+  "StoreCode": "{{SourceStoreCode}}",
+  "WarehouseCode": "{{SourceWarehouseCode}}",
+  "ToStoreCode": "{{DestinationStoreCode}}",
+  "ToWarehouseCode": "{{DestinationWarehouseCode}}",
+  "OrderDate": "2026-12-04",
+  "StoreOrderRequestTypes": 2,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Mağazalar arası ürün talebi
+
+`CompanyCode`, `OfficeCode`, `StoreCode` ve `WarehouseCode` ürünün talep edildiği kaynak tarafı; `ToStoreCode` ve `ToWarehouseCode` ürünü talep eden hedef mağaza/depo tarafını tanımlar.
+
+
+`StoreOrderRequestTypes` enum’u: 0 None, 1 RequestFromMainOffice, 2 RequestFromStore. İşlem yönüne uygun değer seçilir; mağazadan talep için 2 gösterilmiştir. Barkodla seçimde `UsedBarcode` kullanılabilir; miktarı boş bırakmanın 1 kabul edileceği varsayılmaz. Kaynak ve hedef kodları ile şirket ilişkileri doğrulanmalıdır.
 
 ### Örnek response
 
@@ -98,7 +104,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

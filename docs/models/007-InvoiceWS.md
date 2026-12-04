@@ -14,7 +14,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. K
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -49,9 +49,52 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Discounts": [
+    {
+      "DiscountTypeCode": 2,
+      "Value": 10,
+      "IsPercentage": true
+    }
   ]
 }
 ```
+
+
+### Barkodla toptan satış ve yüzde indirim
+
+Toptan satışta müşteri `CustomerCode`, ürün satırı `Lines` ile belirtilir. Barkod kullanıldığında `UsedBarcode` string gönderilir; baştaki sıfırlar korunur. Aşağıdaki senaryo 50 birim fiyatlı bir satır ve yüzde indirim girdisini birlikte gösterir.
+
+`Discounts` özel entegratör girdisi olarak gösterilmiştir; genel metadata tablosu bu bloğun şemasını veya `DiscountTypeCode: 2` kodunun işleme biçimini doğrulamaz. Hedef sürümde desteği ve yüzde indirimin uygulanacağı kapsam doğrulanmalıdır. İndirim sonrası toplamı yalnız fiyatın yüzde 10'unu çıkararak kesinleştirmeyin; vergi ve diğer indirimlerin sırası sonucu etkileyebilir. `IsCompleted` kayıt isteğinin bayrağıdır; başarı servis yanıtından değerlendirilir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 7,
+  "CustomerCode": "{{CustomerCode}}",
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1,
+      "Price": 50
+    }
+  ],
+  "Discounts": [
+    {
+      "DiscountTypeCode": 2,
+      "Value": 10,
+      "IsPercentage": true
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -114,7 +157,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

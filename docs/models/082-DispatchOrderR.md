@@ -14,33 +14,37 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.DispatchOrderControll
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 82,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
+  "DispOrderDate": "2026-12-04",
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
+  "IsReturn": true,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İade yönünde perakende sevk emri
+
+`IsReturn: true` iade yönünü belirtir. `Lines[].OrderLineID` işlemle ilişkilendirilecek sipariş satırıdır; mevcut satırın GUID’si kullanılır.
+
+
+Belgenin iade yönünde oluşturulabilmesi, sipariş ilişkisi, kalan miktar ve depo kurallarına bağlıdır. Bu işlem doğrudan iade faturası veya ödeme iadesi oluşturduğu anlamına gelmez.
 
 ### Örnek response
 
@@ -92,7 +96,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

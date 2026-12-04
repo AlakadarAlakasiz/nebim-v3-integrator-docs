@@ -12,26 +12,91 @@ Somut kök: `NebimV3.Items.Product`. Grup: Ürün ve tanımlar. Örnek kanıtı:
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 4,
   "ItemCode": "{{ItemCode}}",
-  "ItemDescription": "ÖRNEK ItemDescription",
-  "ProductTypeCode": 0,
-  "ItemDimTypeCode": 0,
-  "UnitOfMeasureCode1": "{{UnitOfMeasureCode1}}",
+  "ProductTypeCode": 1,
+  "ItemDimTypeCode": 2,
+  "UnitOfMeasureCode1": "{{UnitOfMeasureCode}}",
   "ItemTaxGrCode": "{{ItemTaxGrCode}}",
+  "UseInternet": true,
+  "UsePOS": true,
+  "IsBlocked": false,
   "Descriptions": [
     {
-      "Description": "ÖRNEK Description",
       "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
+      "Description": "{{ProductDescription}}"
+    }
+  ],
+  "Variants": [
+    {
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}"
+    }
+  ],
+  "Barcodes": [
+    {
+      "Barcode": "{{Barcode}}",
+      "BarcodeTypeCode": "{{BarcodeTypeCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty": 1,
+      "UnitOfMeasureCode": "{{UnitOfMeasureCode}}"
+    }
+  ],
+  "BasePrices": [
+    {
+      "BasePriceCode": 2,
+      "CountryCode": "{{CountryCode}}",
+      "CurrencyCode": "TRY",
+      "Price": 100,
+      "PriceDate": "2026-12-04T00:00:00"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Ürün, varyant, barkod ve baz fiyat
+
+`ItemCode` ürünün iş anahtarıdır. `Variants` renk ve beden/boyut kombinasyonlarını, `Barcodes` bu kombinasyonların barkodlarını, `BasePrices` ise fiyat türü/ülke/para birimi bazındaki fiyatları taşır. Barkod string olmalıdır. `ProductTypeCode`, `ItemDimTypeCode` ve `BasePriceCode` için gösterilen sayılar hedef ürün yapısına göre doğrulanmalıdır. Vergi grubu, birim ve hiyerarşi kodlarını kurulumdan alın; sabit bir KDV oranını ürün şemasından çıkarmayın.
+
+#### Mevcut ürüne renk, beden ve lot ekleme
+
+Aynı `ItemCode` ile ilgili koleksiyon satırları gönderilir. `ProductLots[].LotCode` lot tanımını, `IsDefault` varsayılan lot seçimini belirtir. Lot içeriği ve beden dağılımı lot tanımında doğrulanmalıdır. Gönderilmeyen varyantların silineceği varsayılmaz.
+
+```json
+{
+  "ModelType": 4,
+  "ItemCode": "{{ItemCode}}",
+  "ProductLots": [
+    {
+      "LotCode": "{{LotCode}}",
+      "IsDefault": true
+    }
+  ],
+  "Variants": [
+    {
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}"
+    },
+    {
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{OtherItemDim1Code}}"
+    }
+  ]
+}
+```
+
+#### Özellikler ve set içeriği
+
+`Attributes` ürün özelliklerini, `LinkedProductProperties` bağlantı özelliklerini ve `Contents` set bileşenlerini taşır. `Contents` satırlarında `ContentItemCode`, renk/boyut ve `Qty1` alanları katalogda mevcuttur. Ürün özelliği koleksiyonunun somut satır eşlemesi dinamik olabilir. Set ürün türünün ve `LinkedProductTypeCode` değerinin anlamı hedef sürümde doğrulanmalıdır; burada set için sayısal tür tahmini yapılmaz. Set kartını tanımlamak, stokları birleştirme işlemi değildir; fiziksel bağlama/ayırma için Model 70/71 işlemleri ayrıca değerlendirilir.
 
 ### Örnek response
 
@@ -74,7 +139,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

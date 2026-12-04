@@ -49,6 +49,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Gönderilen havale / EFT ile cari hesap hareketi
+
+Model122 gönderilen havale/EFT işlemidir. Banka hesabı `Lines[].BankAccountCode`, karşı cari hesap `CurrAccCode` ve `CurrAccTypeCode` ile belirtilir. Satırlar somut `NebimV3.Banks.BankRemittanceOfFundsEFTLine` sözleşmesindedir; genel banka satırının her alanını bu işlemde aynı şekilde yorumlamayın.
+
+`Amount` işlem tutarıdır. `CurrAccCurrencyCode` ve `CurrAccExchangeRate` cari tarafın para birimi ve kurunu belirtir. `TransferCharges` masraf tutarı, `IsTransferChargeIncluded` masrafın tutara dahil edilmesine ilişkin bayraktır; sonuçtaki net/brüt banka etkisi hedef kurulumda kontrol edilmelidir. `BankTransTypeCode: 5` kullanımını modelin belirlediği yönün yerine geçen serbest bir seçim saymayın. Gelen/gönderilen yönünü değiştirmek için doğru modeli seçin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 122,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "Amount": 100,
+      "BankAccountCode": "{{BankAccountCode}}",
+      "CurrAccCode": "{{CurrAccCode}}",
+      "CurrAccTypeCode": 1,
+      "CurrAccCurrencyCode": "TRY",
+      "CurrAccExchangeRate": 1,
+      "TransferCharges": 0,
+      "IsTransferChargeIncluded": false
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -104,7 +139,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

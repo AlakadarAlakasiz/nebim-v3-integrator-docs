@@ -88,9 +88,51 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=55` → `{"ModelType":55}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+İthalat mal kabulü. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Barkod ve varyantla mal kabul satırları
+
+`VendorCode` ithalat tedarikçisini belirtir. Barkodla seçilen veya ürün/renk/beden bilgileriyle tanımlanan satırlar aynı `Lines` dizisinde bulunabilir. Her satır için miktar açıkça gönderilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 55,
+  "VendorCode": "{{VendorCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    },
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+İthalat dosyası, lisans, yetki ve gümrük süreçlerine ait ek koşullar bu örnekten çıkarılamaz. Gereken referanslar kurulumdan alınır; kayıt sonucu yanıt ve belge kontrolüyle değerlendirilir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

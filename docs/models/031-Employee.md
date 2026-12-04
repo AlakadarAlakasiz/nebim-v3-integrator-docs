@@ -46,6 +46,31 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Personel için günlük izin oluşturma
+
+İzin girişi personel kartının genel Post işlemiyle karıştırılmamalıdır. `POST {{baseUrl}}/EmployeeService/CreateLeaveDay/{{token}}` özel eylemi kullanılır. Bu eylem için aşağıdaki doğrudan gövde gönderilir; `ModelType: 0` alanının eklenmesi gerekli bir model seçimi değildir.
+
+```json
+{
+  "EmployeeCode": "{{EmployeeCode}}",
+  "StartDate": "2026-12-04",
+  "DayCount": 7,
+  "LeaveTypeCode": "{{LeaveTypeCode}}",
+  "Description": "{{Description}}",
+  "IgnoreSaturday": false,
+  "IgnoreSunday": true,
+  "IsUsed": false
+}
+```
+
+#### İzin alanlarının anlamı
+
+`EmployeeCode` personeli seçer. `StartDate`, `DayCount` ve `LeaveTypeCode` için boşluk doğrulaması vardır; başlangıç tarihini ve izin türünü tamamlayın. `IgnoreSaturday`/`IgnoreSunday` gün hesabı seçenekleri, `IsUsed` kullanım durumudur; sonuç hesabı personel/izin kurallarına bağlıdır. `MissingWorkReasonCode` koşullu olarak gerekebilir. Yanıt güncellenmiş personel nesnesidir ve `ModelType: 31` olabilir; istek gövdesinin geri dönmesi tek başına izin kaydının kontrolü yerine geçmez.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -102,7 +127,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

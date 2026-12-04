@@ -14,38 +14,37 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.CustomerController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 2,
   "CurrAccCode": "{{CurrAccCode}}",
-  "FirstName": "ÖRNEK FirstName",
-  "LastName": "ÖRNEK LastName",
-  "CurrAccDescription": "ÖRNEK CurrAccDescription",
-  "CompanyCode": 1,
+  "CurrAccDescription": "{{CustomerDescription}}",
   "OfficeCode": "{{OfficeCode}}",
   "CurrencyCode": "TRY",
-  "Descriptions": [
-    {
-      "Description": "ÖRNEK Description",
-      "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
-    }
-  ],
+  "RetailSalePriceGroupCode": "{{RetailSalePriceGroupCode}}",
+  "CreditLimit": 0,
   "PostalAddresses": [
     {
-      "PostalAddressID": "{{exampleGuid}}",
       "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
       "CountryCode": "{{CountryCode}}",
       "StateCode": "{{StateCode}}",
       "CityCode": "{{CityCode}}",
-      "DistrictCode": "{{DistrictCode}}",
-      "Address": "{{Address}}"
+      "DistrictCode": "{{DistrictCode}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Toptan müşteri kartı ve adresi
+
+`CurrAccCode` müşteri kartının iş anahtarıdır; aynı kodla güncelleme ve yeni kart oluşturma davranışı ayrılmalıdır. `CurrAccDescription` hesap açıklamasını, `CreditLimit` kredi limitini ve `RetailSalePriceGroupCode` ilgili fiyat grubu tanımını belirtir. Fiyat grubu kodunun adından evrensel bir fiyat politikası çıkarılamaz. `PostalAddresses` satırlarında adres türü ve ülke/bölge kodları hedef tanımlara karşılık gelmelidir. `AddressTypeCode` ve `AddressID` string alanlarıdır; GUID kimliği olan `PostalAddressID` ile karıştırılmamalıdır.
 
 ### Örnek response
 
@@ -104,7 +103,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

@@ -23,6 +23,32 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### İade satırlarını ilk satışın indirimleriyle ilişkilendirme
+
+İlk faturanın `InvoiceHeaderID` değeri ile iade faturasının `ReturnInvoiceHeaderID` değeri farklı belgeleri gösterir. `ReturnInvoiceLines` her satış satırı ile onun iade satırını eşler: `InvoiceLine` ilk satır GUID'si, `ReturnInvoiceLine` iade satır GUID'sidir.
+
+`ProcessCode` işlem bağlamını belirtir; perakende işlem için `R` kullanımı gösterilir ve hedef kurulumda doğrulanmalıdır. Bu istek yeni bir iade faturasının ürün/miktar gövdesi değildir; önceden oluşturulmuş belgeler arasındaki indirim ilişkisini işler. Kimlikleri yeni üretmek yerine ilgili belgelerden alın.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 48,
+  "ProcessCode": "R",
+  "InvoiceHeaderID": "{{InvoiceHeaderID}}",
+  "ReturnInvoiceHeaderID": "{{ReturnInvoiceHeaderID}}",
+  "ReturnInvoiceLines": [
+    {
+      "InvoiceLine": "{{InvoiceLineID}}",
+      "ReturnInvoiceLine": "{{ReturnInvoiceLineID}}"
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -45,7 +71,7 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

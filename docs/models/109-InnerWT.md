@@ -86,9 +86,49 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=109` → `{"ModelType":109}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Depolar arasında stok transferi. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Kaynak depodan hedef depoya barkodla transfer
+
+`WarehouseCode` kaynak depo, `ToWarehouseCode` hedef depodur. `ToOfficeCode` hedef ofisi belirtir. `InnerProcessType: 4`, sözleşmedeki TransferBetweenWarehouses işlem türüdür.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 109,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToOfficeCode": "{{ToOfficeCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "InnerProcessType": 4,
+  "AutoGenerateUniqueNumber": true,
+  "OperationDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsTransferApproved": true,
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`IsTransferApproved: true` onay bayrağını da gönderir; bu seçim iş akışına göre yapılmalıdır. Sadece belge oluşturmak amaçlanıyorsa otomatik onay verileceği varsayılmamalıdır. Barkodun hedef birim/varyant eşlemesi ve depo stok kuralları ayrıca uygulanır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

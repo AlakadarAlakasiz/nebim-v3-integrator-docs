@@ -42,6 +42,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Cari hesaba kredi kartı ödemesi
+
+Cari hesap türü ve kodu üst seviyede, kart tanımı ve tutarı `Lines` içinde belirtilir. `CreditCardPaymentTypeCode: 3`, katalogdaki SalePayment değeridir. Model91 satırındaki taksit alanı `CreditCardInstallmentCount` adını taşır; satış modelinin `Payments[].InstallmentCount` alanıyla karıştırılmamalıdır.
+
+`CreditCardTypeCode` kart tanımından alınır. Taksit sayısı ve banka/terminal desteği hedef kurulumda kontrol edilmelidir; 0 değerinin bütün kartlar için geçerli olduğu varsayılmaz. Tam kart numarası örneğe veya loga yazılmamalıdır. Cari para birimi ve kurunu işlem para biriminden ayrı değerlendirerek hesaplanan tutarları kontrol edin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 91,
+  "CreditCardPaymentTypeCode": 3,
+  "CurrAccTypeCode": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "PaymentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "CreditCardInstallmentCount": 1,
+      "Amount": 100,
+      "DocCurrencyCode": "TRY",
+      "CurrAccCurrencyCode": "TRY",
+      "CurrAccExchangeRate": 1
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -92,7 +127,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

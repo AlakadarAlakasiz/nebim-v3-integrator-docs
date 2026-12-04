@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'docs'
@@ -314,7 +315,16 @@ for m in data:
     text+='\n### Giriş / çıkış alanları\n\ntrue: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidir; salt okunur scalar ile getter-only koleksiyon ayrıdır. Uzunluk bilinmiyorsa sınırsızlık, alan listesi zorunluluk/varsayılan iddiası değildir.\n\n'+md_table(fields_for(registry['models'][m['code']]))
     if m['special']:text+='\nÖzel işlemde dinamik gövde esas alınır. Model163 tablosu yalnız doğrulanan baz header alanlarını,113 tablosu seçilen CustomerAttribute örneğini gösterir; selector ve özel nested gövdeler ayrıca ele alınır.\n'
     page=text.replace('](TYPES.md#','](../TYPES.md#').replace('](#hatalar)','](../HTTP-AND-ERRORS.md#hatalar)')
-    write(f'models/{m["code"]:03d}-{m["name"]}.md','[Model dizinine dön](../MODELS.md) · [HTTP ve hatalar](../HTTP-AND-ERRORS.md)\n'+page)
+    page='[Model dizinine dön](../MODELS.md) · [HTTP ve hatalar](../HTTP-AND-ERRORS.md)\n'+page
+    authored=ROOT/'data/model-pages'/f'{m["code"]:03d}-{m["name"]}.md'
+    if authored.exists():
+        page=authored.read_text(encoding='utf-8')
+        # Standalone pages use links relative to docs/models; the combined guide uses docs/.
+        text=page.split('\n',1)[1].replace('](../','](')
+        if re.search(r'^# ',text,flags=re.MULTILINE):
+            text=re.sub(r'^(#{1,5}) ',r'\1# ',text,flags=re.MULTILINE)
+        m['authoredPage']=f'models/{m["code"]:03d}-{m["name"]}.md'
+    write(f'models/{m["code"]:03d}-{m["name"]}.md',page)
     sections.append(text)
 write('HTTP-AND-ERRORS.md',header.split('## Model dizini')[0])
 index='# Özgün Nebim V3 Entegratör — model dizini\n\n[HTTP, giriş ve hata rehberi](HTTP-AND-ERRORS.md) · [Tam çevrimdışı Markdown](ALL-MODELS.md) · [Aranabilir HTML](index.html)\n\n238 modelin her biri ayrı sayfadadır. Örnekler kaynak/metadata şablonudur; canlı başarı garantisi değildir.\n\n| Kod | Model | Tanıtım |\n|---:|---|---|\n'
@@ -381,6 +391,8 @@ validation={'passed':True,'models':238,'types':len(types),'postmanModelFolders':
 write('validation.json',dump(validation)+'\n')
 node=shutil.which('node') or ('C:/Program Files/nodejs/node.exe' if Path('C:/Program Files/nodejs/node.exe').exists() else None)
 if node:subprocess.run([node,str(ROOT/'tools/verify_docs.mjs')],cwd=ROOT,check=True)
+if (ROOT/'data/enrichment-summary.json').exists():
+    subprocess.run([sys.executable,str(ROOT/'tools/verify_enriched_docs.py')],cwd=ROOT,check=True)
 archives=ROOT/'artifacts';archives.mkdir(exist_ok=True)
 with zipfile.ZipFile(archives/'nebim-v3-integrator-docs.zip','w',zipfile.ZIP_DEFLATED) as z:
     for p in sorted(OUT.rglob('*')):

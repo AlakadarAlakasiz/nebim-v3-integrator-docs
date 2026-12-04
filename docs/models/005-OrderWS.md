@@ -51,6 +51,55 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Toptan sipariş ve ürün seçimi
+
+Ürün kodu, renk ve boyut bilgileri `Lines` dizisinde gönderilir. Barkodla seçim yapılacaksa satırda string türündeki `UsedBarcode` kullanılır. Fiyat ve miktarı ayrı alanlarda belirtin.
+
+```json
+{
+  "ModelType": 5,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ]
+}
+```
+
+#### Lot ile sipariş girişi
+
+Lotlu sipariş aktarımında `SumLines` altında ürün, renk, `LotCode` ve lot miktarı gönderimi kullanılabilir. Bu özel girdinin şeması genel alan tablosunda bulunmaz; destek ve lotun satırlara açılımı hedef sürümde doğrulanmalıdır.
+
+```json
+{
+  "SumLines": [
+    {
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "LotCode": "{{LotCode}}",
+      "Qty1": 1,
+      "ITAtt01": "{{ITAtt01}}"
+    }
+  ]
+}
+```
+
+Bu bir kök alan parçasıdır; bağımsız sipariş isteği değildir. `Qty1` değerinin lot adedi/birim adedi karşılığı doğrulanmadan stok miktarı hesaplamayın.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -110,7 +159,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

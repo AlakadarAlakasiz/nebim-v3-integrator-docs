@@ -12,41 +12,37 @@ Somut kök: `NebimV3.ProductSupport.SupportRequest`. Grup: Ürün destek süreç
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 30,
+  "SupportTypeCode": 1,
+  "RequestDate": "2026-12-04T10:00:00",
+  "Description": "{{Description}}",
+  "CurrAccTypeCode": 3,
   "CurrAccCode": "{{CurrAccCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
-  "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "ColorCode": "{{ColorCode}}",
-  "ItemDim1Code": "{{ItemDim1Code}}",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "ItemDim2Code": "{{ItemDim2Code}}",
-  "ItemDim3Code": "{{ItemDim3Code}}",
-  "ProductTypeCode": 0,
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "IsCompleted": true,
+  "ProductTypeCode": 1,
+  "UsedBarcode": "{{UsedBarcode}}",
+  "PriorityCode": 1,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "Price": 1,
-      "DocCurrencyCode": "TRY",
-      "Qty2": 0,
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}"
+      "ItemTypeCode": 5,
+      "ServiceCode": "{{ServiceCode}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Ürün için servis/destek talebi
+
+`CurrAccCode` ve `CurrAccTypeCode` hizmetin bağlanacağı cariyi, `UsedBarcode` ilgili ürünü, `Lines[].ServiceCode` talep edilen hizmet tanımını belirtir. `UsedBarcode` string gönderilir; yalnız sayılardan oluşması sayısal alan olduğu anlamına gelmez. `SupportTypeCode`, `ProductTypeCode`, `PriorityCode` ve satır `ItemTypeCode` değerleri hedef iş akışına göre doğrulanmalıdır. `IsCompleted` kaydetme niyetini belirtir; kabul edilen kayıt ve belge numarası yanıttan kontrol edilir.
 
 ### Örnek response
 
@@ -106,7 +102,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

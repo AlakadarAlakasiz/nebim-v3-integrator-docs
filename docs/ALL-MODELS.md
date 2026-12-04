@@ -300,7 +300,7 @@ Somut kök: `Özel / dinamik işlem`. Grup: Giriş ve oturum. Örnek kanıtı: `
 
 `POST {{baseUrl}}/IntegratorService/Connect`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
@@ -312,6 +312,18 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "Validate": true
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Veritabanı ve kullanıcı grubuyla oturum açma
+
+`DatabaseName` hedef Nebim veritabanını, `UserGroupCode` kullanıcı grubunu ve `UserName` Nebim kullanıcısını seçer. Mağaza kullanıcısıyla bağlanırken de aynı alanlar kullanılır; kullanıcı adı mağaza kodu biçiminde olsa bile ayrı bir mağaza giriş modeli oluşmaz. Veritabanı hesabıyla Nebim kullanıcısını karıştırmayın. `DatabaseServer` gerekiyorsa yapılandırmadan eklenir.
+
+#### Token ve doğrulama
+
+`Validate: true` ile gerçek giriş doğrulanır. Başarı gövdesinde hata bulunmadığı ve `Token` değerinin boş olmadığı denetlenir; sonraki çağrılarda token URL segmentine yazılır. Parola ve tokenı belgeye, istemci arayüzüne veya loga taşımayın. Session/cookie kullanan kurulumun sözleşmesi ayrıca doğrulanmalıdır.
 
 ### Örnek response
 
@@ -329,12 +341,11 @@ Giriş başarı biçimi; token yer tutucudur.
 
 Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.
 
-
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=1` → `{"ModelType":1}`.
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -359,38 +370,37 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.CustomerController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 2,
   "CurrAccCode": "{{CurrAccCode}}",
-  "FirstName": "ÖRNEK FirstName",
-  "LastName": "ÖRNEK LastName",
-  "CurrAccDescription": "ÖRNEK CurrAccDescription",
-  "CompanyCode": 1,
+  "CurrAccDescription": "{{CustomerDescription}}",
   "OfficeCode": "{{OfficeCode}}",
   "CurrencyCode": "TRY",
-  "Descriptions": [
-    {
-      "Description": "ÖRNEK Description",
-      "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
-    }
-  ],
+  "RetailSalePriceGroupCode": "{{RetailSalePriceGroupCode}}",
+  "CreditLimit": 0,
   "PostalAddresses": [
     {
-      "PostalAddressID": "{{exampleGuid}}",
       "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
       "CountryCode": "{{CountryCode}}",
       "StateCode": "{{StateCode}}",
       "CityCode": "{{CityCode}}",
-      "DistrictCode": "{{DistrictCode}}",
-      "Address": "{{Address}}"
+      "DistrictCode": "{{DistrictCode}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Toptan müşteri kartı ve adresi
+
+`CurrAccCode` müşteri kartının iş anahtarıdır; aynı kodla güncelleme ve yeni kart oluşturma davranışı ayrılmalıdır. `CurrAccDescription` hesap açıklamasını, `CreditLimit` kredi limitini ve `RetailSalePriceGroupCode` ilgili fiyat grubu tanımını belirtir. Fiyat grubu kodunun adından evrensel bir fiyat politikası çıkarılamaz. `PostalAddresses` satırlarında adres türü ve ülke/bölge kodları hedef tanımlara karşılık gelmelidir. `AddressTypeCode` ve `AddressID` string alanlarıdır; GUID kimliği olan `PostalAddressID` ile karıştırılmamalıdır.
 
 ### Örnek response
 
@@ -449,7 +459,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -567,38 +577,114 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.RetailCustomerControl
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 3,
   "CurrAccCode": "{{CurrAccCode}}",
-  "FirstName": "ÖRNEK FirstName",
-  "LastName": "ÖRNEK LastName",
-  "CurrAccDescription": "ÖRNEK CurrAccDescription",
-  "CompanyCode": 1,
+  "FirstName": "{{FirstName}}",
+  "LastName": "{{LastName}}",
+  "IsIndividualAcc": true,
   "OfficeCode": "{{OfficeCode}}",
-  "CurrencyCode": "TRY",
-  "Descriptions": [
-    {
-      "Description": "ÖRNEK Description",
-      "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
-    }
-  ],
+  "DataLanguageCode": "TR",
+  "AccountOpeningDate": "2026-12-04T00:00:00",
   "PostalAddresses": [
     {
-      "PostalAddressID": "{{exampleGuid}}",
       "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
       "CountryCode": "{{CountryCode}}",
       "StateCode": "{{StateCode}}",
       "CityCode": "{{CityCode}}",
-      "DistrictCode": "{{DistrictCode}}",
-      "Address": "{{Address}}"
+      "DistrictCode": "{{DistrictCode}}"
+    }
+  ],
+  "Communications": [
+    {
+      "CommunicationTypeCode": "{{CommunicationTypeCode}}",
+      "CommAddress": "{{CommAddress}}",
+      "CanSendAdvert": false
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Müşteri oluşturma, adres ve iletişim
+
+`CurrAccCode` gerçek iş anahtarıdır. Otomatik müşteri kodu üretimi kurulumda doğrulanmadan boş kod göndermeyin. `PostalAddresses` birden fazla adres türünü, `Communications` birden fazla iletişim kanalını taşır. `CommunicationTypeCode` ve `AddressTypeCode` string tanım kodlarıdır; telefon ve e-posta kodlarını kurulumdan alın. Telefon, kimlik numarası ve barkod gibi değerler sayı yerine string tutulmalıdır. `CanSendAdvert` iletişim izni bilgisidir; izin verilmeden true yapılmamalıdır.
+
+#### Mevcut müşteriye adres ekleme
+
+Müşteriyi `CurrAccCode` ile hedefleyip adres koleksiyonunu gönderin. Mevcut adresi güncellerken mevcut `PostalAddressID` korunmalıdır. Koleksiyonda gönderilmeyen adresler otomatik silinmiş sayılmaz. Yeni adresin kimlik/varsayılan ataması kurulumun kayıt kurallarına bağlıdır.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "PostalAddresses": [
+    {
+      "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
+      "CountryCode": "{{CountryCode}}",
+      "StateCode": "{{StateCode}}",
+      "CityCode": "{{CityCode}}",
+      "DistrictCode": "{{DistrictCode}}"
+    }
+  ]
+}
+```
+
+#### Müşteri özellikleri
+
+`Attributes` müşteri özelliği bağlantılarını taşır. Satırda `AttributeTypeCode` ile özellik türü ve `AttributeCode` ile tanım kodu kullanımı vardır. Koleksiyonun somut satır şeması genel katalogda çözülemediği için hedef sürümde ayrıca doğrulanmalıdır; herhangi bir tür numarasının marka, cinsiyet veya segment anlamına geldiği varsayılmaz.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Attributes": [
+    {
+      "AttributeTypeCode": 1,
+      "AttributeCode": "{{AttributeCode}}"
+    }
+  ]
+}
+```
+
+#### Kişisel bilgiler ve müşteri kartları
+
+`CurrAccPersonalInfo` nesnesinde doğum tarihi, doğum yeri, `GenderCode` ve `IsMarried` alanlarının kullanımı bulunur. Kök sözleşme bu nesneyi genel bir element olarak sunar; somut `CurrAccPersonalInfo` tipindeki alanların bu kökteki çalışma zamanı eşlemesi ayrıca doğrulanmalıdır. Tarihler ISO biçimindedir. `CustomerPresentCards` içinde `PresentCardTypeCode`, `CardNumber`, `ActivationStatusCode` ve `LastValidDate` ile kart bilgisi verilebilir. Aktivasyon durum kodlarının anlamı hedef tanımlardan alınır; kart eklemek tek başına kullanılabilir bakiye veya aktif kart garantisi değildir.
+
+#### Kişisel veri onayları
+
+`CurrAccPersonalDataConfirmations` içinde form türü, durum, tarih ve iletişim izinleri tutulur. Form ve durum kodları kurulumdan alınmalıdır. Bu alanları yalnız mevcut ve doğrulanmış onaya göre doldurun; müşteri kaydının oluşturulması onay verilmesi anlamına gelmez. Parça müşteri gövdesinin köküne eklenir.
+
+```json
+{
+  "CurrAccPersonalDataConfirmations": [
+    {
+      "ConfirmationDate": "2026-12-04T10:00:00",
+      "ConfirmationFormTypeCode": "{{ConfirmationFormTypeCode}}",
+      "FormNumber": "{{FormNumber}}",
+      "ConfirmationFormStatusCode": "{{ConfirmationFormStatusCode}}",
+      "CanShareWithThirdParty": false,
+      "CanShareWithForeignCountries": false,
+      "CallPermission": false,
+      "SmsPermission": false,
+      "EmailPermission": false,
+      "AddressPermission": false
+    }
+  ]
+}
+```
+
+#### E-fatura mükellefiyeti ve yanıt kimlikleri
+
+`IsSubjectToEInvoice` mükellefiyet bilgisidir; adres, vergi/kimlik ve e-belge kuralları ayrıca sağlanmalıdır. True göndermek e-fatura oluşturma veya gönderme işlemi değildir. Yanıttaki `PostalAddressID` ve `CommunicationID` gibi kimlikleri daha sonraki güncellemeler için saklayın. Eski yanıt tarihleri `/Date(...)/` biçiminde gelebilir; bir yanıtı bütün alanlarıyla yeni müşteri isteğine kopyalamayın.
 
 ### Örnek response
 
@@ -656,7 +742,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -753,26 +839,91 @@ Somut kök: `NebimV3.Items.Product`. Grup: Ürün ve tanımlar. Örnek kanıtı:
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 4,
   "ItemCode": "{{ItemCode}}",
-  "ItemDescription": "ÖRNEK ItemDescription",
-  "ProductTypeCode": 0,
-  "ItemDimTypeCode": 0,
-  "UnitOfMeasureCode1": "{{UnitOfMeasureCode1}}",
+  "ProductTypeCode": 1,
+  "ItemDimTypeCode": 2,
+  "UnitOfMeasureCode1": "{{UnitOfMeasureCode}}",
   "ItemTaxGrCode": "{{ItemTaxGrCode}}",
+  "UseInternet": true,
+  "UsePOS": true,
+  "IsBlocked": false,
   "Descriptions": [
     {
-      "Description": "ÖRNEK Description",
       "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
+      "Description": "{{ProductDescription}}"
+    }
+  ],
+  "Variants": [
+    {
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}"
+    }
+  ],
+  "Barcodes": [
+    {
+      "Barcode": "{{Barcode}}",
+      "BarcodeTypeCode": "{{BarcodeTypeCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty": 1,
+      "UnitOfMeasureCode": "{{UnitOfMeasureCode}}"
+    }
+  ],
+  "BasePrices": [
+    {
+      "BasePriceCode": 2,
+      "CountryCode": "{{CountryCode}}",
+      "CurrencyCode": "TRY",
+      "Price": 100,
+      "PriceDate": "2026-12-04T00:00:00"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Ürün, varyant, barkod ve baz fiyat
+
+`ItemCode` ürünün iş anahtarıdır. `Variants` renk ve beden/boyut kombinasyonlarını, `Barcodes` bu kombinasyonların barkodlarını, `BasePrices` ise fiyat türü/ülke/para birimi bazındaki fiyatları taşır. Barkod string olmalıdır. `ProductTypeCode`, `ItemDimTypeCode` ve `BasePriceCode` için gösterilen sayılar hedef ürün yapısına göre doğrulanmalıdır. Vergi grubu, birim ve hiyerarşi kodlarını kurulumdan alın; sabit bir KDV oranını ürün şemasından çıkarmayın.
+
+#### Mevcut ürüne renk, beden ve lot ekleme
+
+Aynı `ItemCode` ile ilgili koleksiyon satırları gönderilir. `ProductLots[].LotCode` lot tanımını, `IsDefault` varsayılan lot seçimini belirtir. Lot içeriği ve beden dağılımı lot tanımında doğrulanmalıdır. Gönderilmeyen varyantların silineceği varsayılmaz.
+
+```json
+{
+  "ModelType": 4,
+  "ItemCode": "{{ItemCode}}",
+  "ProductLots": [
+    {
+      "LotCode": "{{LotCode}}",
+      "IsDefault": true
+    }
+  ],
+  "Variants": [
+    {
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}"
+    },
+    {
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{OtherItemDim1Code}}"
+    }
+  ]
+}
+```
+
+#### Özellikler ve set içeriği
+
+`Attributes` ürün özelliklerini, `LinkedProductProperties` bağlantı özelliklerini ve `Contents` set bileşenlerini taşır. `Contents` satırlarında `ContentItemCode`, renk/boyut ve `Qty1` alanları katalogda mevcuttur. Ürün özelliği koleksiyonunun somut satır eşlemesi dinamik olabilir. Set ürün türünün ve `LinkedProductTypeCode` değerinin anlamı hedef sürümde doğrulanmalıdır; burada set için sayısal tür tahmini yapılmaz. Set kartını tanımlamak, stokları birleştirme işlemi değildir; fiziksel bağlama/ayırma için Model 70/71 işlemleri ayrıca değerlendirilir.
 
 ### Örnek response
 
@@ -815,7 +966,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -964,6 +1115,55 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Toptan sipariş ve ürün seçimi
+
+Ürün kodu, renk ve boyut bilgileri `Lines` dizisinde gönderilir. Barkodla seçim yapılacaksa satırda string türündeki `UsedBarcode` kullanılır. Fiyat ve miktarı ayrı alanlarda belirtin.
+
+```json
+{
+  "ModelType": 5,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ]
+}
+```
+
+#### Lot ile sipariş girişi
+
+Lotlu sipariş aktarımında `SumLines` altında ürün, renk, `LotCode` ve lot miktarı gönderimi kullanılabilir. Bu özel girdinin şeması genel alan tablosunda bulunmaz; destek ve lotun satırlara açılımı hedef sürümde doğrulanmalıdır.
+
+```json
+{
+  "SumLines": [
+    {
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "LotCode": "{{LotCode}}",
+      "Qty1": 1,
+      "ITAtt01": "{{ITAtt01}}"
+    }
+  ]
+}
+```
+
+Bu bir kök alan parçasıdır; bağımsız sipariş isteği değildir. `Qty1` değerinin lot adedi/birim adedi karşılığı doğrulanmadan stok miktarı hesaplamayın.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -1023,7 +1223,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -1121,42 +1321,242 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ayrıca doldurulur. Ödeme içeren işlemlerde `Payments` kullanımı ve gerekliliği işlem türüne göre doğrulanmalıdır.
 
 ```json
 {
   "ModelType": 6,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
+    }
+  ],
+  "POSTerminalID": 1,
+  "StoreCode": "{{StoreCode}}",
+  "StoreWarehouseCode": "{{StoreWarehouseCode}}",
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Ürün kodu veya barkodla perakende sipariş
+
+Ürün ve varyant bilgileri `Lines` dizisinde, tahsilat `Payments` dizisinde belirtilir. Barkodla ürün seçmek için satırdaki ürün alanları yerine `UsedBarcode` kullanımı aşağıda gösterilir. `POSTerminalID` ve `StoreWarehouseCode` sipariş sözleşmesindeki alan adlarıdır.
+
+```json
+{
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1,
+      "PriceVI": 100,
+      "ITAtt01": "{{ITAtt01}}",
+      "SalespersonCode": "{{SalespersonCode}}"
+    }
+  ]
+}
+```
+
+Bu parça sipariş gövdesindeki `Lines` alanını tanımlar. Barkod string olarak korunur; baştaki sıfırlar silinmez. `ITAtt01` işlem satırı özelliği, `SalespersonCode` satış temsilcisi tanım kodudur; ürün ve kurulumla uyumları kontrol edilir.
+
+#### İndirim ve kampanya uygulama
+
+Satır indirimi `LDisRate1` gibi satır alanlarıyla, özel indirim aktarımı `Discounts` ile ifade edilir. Kampanya uygulama isteği `ApplyCampaign` alanıyla gönderilebilir.
+
+```json
+{
+  "ApplyCampaign": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100,
+      "LDisRate1": 10
+    }
+  ],
+  "Discounts": [
+    {
+      "DiscountTypeCode": 1,
+      "Value": 5,
+      "IsPercentage": true
+    }
+  ]
+}
+```
+
+`Discounts` ve `ApplyCampaign` genel metadata tablosunda tam şemayla tanımlı değildir; kodlar, kampanya ile manuel indirimin birleşme sırası ve fiyat hesaplama davranışı hedef sürümde doğrulanmalıdır. Bu parça tam istek değildir. Tahsilat tutarını indirim öncesi fiyattan kopyalamayın; hesaplanan toplamı esas alın.
+
+#### Puan, indirim kuponu ve kredi çeki
+
+Puan kullanımı `UsedPoints`, kupon kullanımı `UsedVouchers` alanlarında belirtilir. Aşağıdaki parçalar alternatif kullanım alanlarını gösterir; aynı işlemde birlikte gönderilmeleri gerektiği anlamına gelmez.
+
+```json
+{
+  "UsedPoints": [
+    {
+      "PointTypeCode": "{{PointTypeCode}}",
+      "UsedAmount": 10
+    }
+  ],
+  "UsedVouchers": [
+    {
+      "VoucherTypeCode": "{{VoucherTypeCode}}",
+      "Rate": 10,
+      "SerialNumber": "{{VoucherSerialNumber}}",
+      "UsedAmount": 0
+    }
+  ]
+}
+```
+
+Bu özel girdilerin tam şeması genel alan tablosunda yoktur. Puanın parasal karşılığı, `UsedAmount` birimi, kuponun oran/tutar önceliği ve seri doğrulaması hedef kurulumda kontrol edilir. `Payments` içinde `PaymentType: 7` ve `SerialNumber` ile kredi çeki kullanımı da hedef sürümde doğrulanması gereken ayrı bir ödeme senaryosudur. Kart tahsilatı ile bölüştürmede ödeme toplamı, hesaplanan belge toplamıyla uyumlu olmalıdır.
+
+#### İnternet siparişi ve teslimat adresi
+
+İnternet siparişinde `IsSalesViaInternet` true yapılır; satış sitesi ve ödeme açıklaması `OrdersViaInternetInfo` içinde, teslimat adresi `PostalAddress` içinde belirtilir.
+
+```json
+{
+  "IsSalesViaInternet": true,
+  "DeliveryCompanyCode": "{{DeliveryCompanyCode}}",
+  "OrdersViaInternetInfo": {
+    "SalesURL": "https://shop.example.com",
+    "PaymentTypeCode": 1,
+    "PaymentTypeDescription": "Kredi kartı",
+    "PaymentAgent": "{{PaymentAgent}}",
+    "PaymentDate": "2026-12-04T10:00:00"
+  },
+  "PostalAddress": {
+    "Address": "{{DeliveryAddress}}",
+    "CountryCode": "{{CountryCode}}",
+    "StateCode": "{{StateCode}}",
+    "CityCode": "{{CityCode}}",
+    "DistrictCode": "{{DistrictCode}}"
+  }
+}
+```
+
+Bu bir ek alan parçasıdır. Müşteri kartındaki adres kullanılacaksa `BillingPostalAddressID` ve `ShippingPostalAddressID` ilgili müşterinin GUID değerleriyle gönderilebilir. `OrdersViaInternetInfo.PaymentTypeCode`, e-belge ödeme açıklaması enum’udur; `Payments[].PaymentType` ile aynı kod listesi değildir. Kart için internet bilgisi kodu 1’dir; tahsilat bloğundaki 2 eşlemesi ayrıca doğrulanmalıdır.
+
+#### Dövizli sipariş
+
+Belge para birimi `DocCurrencyCode`, kur bilgisi `ExchangeRate` ve `ExchangeTypeCode` ile belirtilir; tahsilatta `Payments[].CurrencyCode` ayrıca dikkate alınır.
+
+```json
+{
+  "DocCurrencyCode": "USD",
+  "ExchangeRate": 2,
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "USD",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+Bu bir kök alan parçasıdır. Kur değeri gösterim amaçlıdır; güncel kur değildir. Fiyatın belge/yerel para karşılığı, kur tipi ve yuvarlama kuralları doğrulanmalıdır. Kurdan hareketle tutarı kendiliğinden bölmeyin veya çarpmayın.
+
+#### Optik ürün bağlantısı
+
+Optik sipariş bilgileri `OrderOpticalProducts` koleksiyonunda taşınır. `OrderOpticalProductID`, satır ile optik ürün bilgisinin ilişkilendirilmesinde kullanılan GUID’dir.
+
+```json
+{
+  "OrderOpticalProducts": [
+    {
+      "OrderOpticalProductID": "{{OrderOpticalProductID}}",
+      "ProtocolNumber": "{{ProtocolNumber}}"
+    }
+  ]
+}
+```
+
+Bu bir ek alan parçasıdır. Satırdaki `OrderOpticalProductLine` özel girdisi ile `LeftRightFrame` ve `DistanceReading` değerlerinin tam şeması genel katalogdan doğrulanmamıştır; doğru alt tip ve kodlar belirlenmeden üretime gönderilmemelidir.
+
+#### Teslimat yerini değiştirme
+
+Mevcut siparişin teslimat ofisi, mağazası ve deposu özel eylem üzerinden değiştirilir. Yalnız gönderilen `OfficeCode`, `StoreCode`, `StoreWarehouseCode` alanları koşullu güncellenir.
+
+`POST {{baseUrl}}/OrderService/ChangeDeliveryLocation/{{token}}`
+
+```json
+{
+  "ModelType": 6,
+  "OrderNumber": "{{OrderNumber}}",
+  "OfficeCode": "{{DeliveryOfficeCode}}",
+  "StoreCode": "{{DeliveryStoreCode}}",
+  "StoreWarehouseCode": "{{DeliveryWarehouseCode}}"
+}
+```
+
+Bu eylem ModelType 6 bekler. Siparişi numarayla yükleme desteği ve teslimat kısıtları hedef ortamda doğrulanmalıdır; yeni sipariş oluşturma isteği olarak kullanılmaz.
+
+#### Siparişi faturaya dönüştürme
+
+Fatura oluşturma ayrı bir servis işlemidir. `OrderHeaderID` siparişin başlık GUID’si, `OrderLineIDs[].LineID` faturalanacak mevcut sipariş satırının GUID’sidir.
+
+`POST {{baseUrl}}/OrderService/OrderRToInvoice/{{token}}`
+
+```json
+{
+  "ModelType": 0,
+  "OrderHeaderID": "{{OrderHeaderID}}",
+  "InvoiceDate": "2026-12-04",
+  "Series": "{{Series}}",
+  "SeriesNumber": 1,
+  "OrderLineIDs": [
+    {
+      "LineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+Bu özel eylemin gövdesi genel `/IntegratorService/Post` çağrısında kullanılmaz. Seçili satır miktarı kalan faturalanabilir miktarla uyumlu olmalıdır. Ödeme ve seri numarası gereklilikleri hedef sürümde doğrulanır.
+
+`Payments` özel entegratör girdisinin genel alan tablosunda tam şeması bulunmaz. Kart tanım kodu, ödeme türü eşlemesi, taksit sayısı ve tahsilat tutarı hedef sürümde doğrulanmalıdır; metadata’da görünmemesi isteğe bağlılık kanıtı değildir.
 
 ### Örnek response
 
@@ -1217,7 +1617,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -1325,7 +1725,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. K
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -1360,9 +1760,52 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Discounts": [
+    {
+      "DiscountTypeCode": 2,
+      "Value": 10,
+      "IsPercentage": true
+    }
   ]
 }
 ```
+
+
+### Barkodla toptan satış ve yüzde indirim
+
+Toptan satışta müşteri `CustomerCode`, ürün satırı `Lines` ile belirtilir. Barkod kullanıldığında `UsedBarcode` string gönderilir; baştaki sıfırlar korunur. Aşağıdaki senaryo 50 birim fiyatlı bir satır ve yüzde indirim girdisini birlikte gösterir.
+
+`Discounts` özel entegratör girdisi olarak gösterilmiştir; genel metadata tablosu bu bloğun şemasını veya `DiscountTypeCode: 2` kodunun işleme biçimini doğrulamaz. Hedef sürümde desteği ve yüzde indirimin uygulanacağı kapsam doğrulanmalıdır. İndirim sonrası toplamı yalnız fiyatın yüzde 10'unu çıkararak kesinleştirmeyin; vergi ve diğer indirimlerin sırası sonucu etkileyebilir. `IsCompleted` kayıt isteğinin bayrağıdır; başarı servis yanıtından değerlendirilir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 7,
+  "CustomerCode": "{{CustomerCode}}",
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1,
+      "Price": 50
+    }
+  ],
+  "Discounts": [
+    {
+      "DiscountTypeCode": 2,
+      "Value": 10,
+      "IsPercentage": true
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -1425,7 +1868,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -1553,17 +1996,30 @@ true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidi
 
 ## 8 — InvoiceR / Perakende satış faturası
 
-Perakende satış faturası için Entegratör özel satış modelleri grubundaki model. Somut factory tipi NebimV3.Integrator.Models.RetailInvoiceShipmentBase. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
+Perakende satış faturası oluşturmak için kullanılan, Entegratör özel satış modelleri grubundaki modeldir. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
 
-Somut kök: `NebimV3.Integrator.Models.RetailInvoiceShipmentBase`. Grup: Entegratör özel satış modelleri. Örnek kanıtı: `metadata-template`.
+Somut kök: `NebimV3.Integrator.Models.RetailInvoiceShipmentBase`. Grup: Entegratör özel satış modelleri. Genel istek şablonu metadata alanları ve özel ödeme girdisini birlikte gösterir; yanıt şablonu metadata’dan türetilmiştir.
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
-### Örnek request
+Bu sayfa 25.4.1.0 sözleşmesini temel alır. Örnekler canlı serviste çalıştırılmamıştır; özel ödeme ve puan alanlarının desteği hedef sürümde ayrıca doğrulanmalıdır. Müşteri, adres, barkod, hesap ve belge kimlikleri yer tutucularla gösterilmiştir.
+
+### Bağlantı ve istek biçimi
+
+```http
+POST {{baseUrl}}/IntegratorService/Post/{{token}}
+Content-Type: application/json; charset=utf-8
+```
+
+Önce `ModelType: 1` ve `Validate: true` ile Connect çağrısı yapılır. Dönen token, istek adresindeki `{{token}}` alanına yerleştirilir. JSON nesnesi doğrudan gövdeye yazılır.
+
+### Genel istek şablonu
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel alanları ve kart tahsilatı için `Payments` bölümünü birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve iş kuralları ayrıca tamamlanır. Satış ve ödeme senaryoları sonraki bölümlerde açıklanır.
+
+`Payments`, ödeme içeren satışlarda kullanılır; gerekliliği işlem türüne ve kurulumun iş kurallarına göre doğrulanmalıdır. Genel metadata alan tablosunda bulunmaması, isteğe bağlı olduğu anlamına gelmez. Özel ödeme girdisinin tam şeması ve aşağıdaki `PaymentType: 2` kart eşlemesi hedef sürümde ayrıca doğrulanmalıdır.
 
 ```json
 {
@@ -1598,11 +2054,227 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
   ]
 }
 ```
 
-### Örnek response
+Bu şablonda `Price`, `Amount` ve `CurrencyCode` alanları alan kapsamını göstermek için birlikte yer alır. Kullanım senaryolarında `PriceVI` ile fiyat gönderimi de gösterilmiştir. Bu alanların hesaplama önceliğini doğrulamadan hepsini bağımsız tutarlar olarak doldurmayın. `InvoiceNumber` ve `LineID` yer tutucularını sabit değerlerle kullanmayın; yeni kayıt ve güncelleme için numara/kimlik davranışı ayrıca doğrulanmalıdır.
+
+`Payments[].Amount` tahsilat tutarını, `CurrencyCode` tahsilatın para birimini belirtir. Buradaki 1 TRY gösterim değeridir; tahsilat tutarı faturanın hesaplanan toplamına, indirim ve puan kullanımına göre belirlenmelidir. `CreditCardTypeCode` hedef kurulumdaki kart tanımından alınır. Ödeme yöntemi değiştiğinde ilgili senaryodaki ödeme alanları kullanılır.
+
+### Kullanım senaryoları
+
+| Senaryo | İlgili alanlar | Kullanım açıklaması |
+|---|---|---|
+| Ürün koduyla satış ve kart tahsilatı | `Lines`, `Payments` | Ürün ve varyant bilgileriyle satış satırları, kart bilgileriyle tahsilat hazırlanır |
+| Barkodla satış ve puan kullanımı | `UsedBarcode`, `UsedPoints`, `Payments` | Ürün barkodla seçilir; puan kullanımından sonra kalan tutar tahsil edilir |
+| Havale ile satış | `Payments`, adres ID'leri | Banka/ödeme tanımı ve müşteri adresleri faturaya bağlanır |
+| İnternet satışı | `SalesViaInternetInfo`, kargo ve e-posta alanları | Satış sitesi, ödeme yöntemi ve gönderim bilgileri belirtilir |
+| İrsaliyeye bağlı fatura | `IsShipmentBase`, `ShipmentLineID` | Fatura satırı mevcut irsaliye satırına bağlanır |
+| Dövizli fiyat bilgisi | `ActualPrice`, `ActualPriceCurrencyCode`, `ActualPriceExchangeRate` | Fiyatın para birimi ve kur bilgileri belirtilir; hesaplama önceliği hedef sürümde doğrulanmalıdır |
+| Mevcut faturaya ödeme gönderme | `InvoiceNumber`, `Payments` | Fatura numarasıyla belge hedeflenir; ödeme ekleme/güncelleme ve tekrar davranışı doğrulanmadan kullanılmamalıdır |
+
+### 1. Ürün koduyla satış ve kart ödemesi
+
+Satış satırları `Lines`, kart tahsilatı `Payments` dizisinde tanımlanır. Aşağıdaki istek bir adet ürünün 100 TRY tutarında kartla satılmasını gösterir. **Asgari zorunlu alan listesi veya canlıda doğrulanmış istek değildir.** `Payments` özel entegratör girdisidir; genel alan tablosunda tam şeması bulunmadığından hedef sürümdeki desteği ayrıca doğrulanmalıdır.
+
+```json
+{
+  "ModelType": 8,
+  "CustomerCode": "{{CustomerCode}}",
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "PosTerminalID": 1,
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "Description": "Örnek perakende satış",
+  "IsSalesViaInternet": false,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+`CompanyCode: 1`, `PosTerminalID: 1` ve diğer kodlar hedef kurulumdan alınmalıdır. `IsCompleted: true`, işlemin tamamlanması amacıyla gönderilir; kayıt başarısı servis yanıtından kontrol edilir.
+
+#### Kullanılan alanların açıklaması
+
+| Alan | Kullanım | Doğrulama durumu |
+|---|---|---|
+| `CustomerCode` | Satışın bağlanacağı perakende müşteri kodu | Katalogda string, en fazla 30 karakter |
+| `OfficeCode`, `StoreCode`, `WarehouseCode` | İşlemin ofis, mağaza ve depo bağlamı | Katalogda string; sırasıyla 20, 30, 10 karakter |
+| `PosTerminalID` | Örnekte kullanılan POS terminali | Katalogda Int16; gerçek değer kuruluma bağlı |
+| `Lines[].ItemCode` ve varyant alanları | Ürün, renk ve beden/boyut seçimi | Satır sözleşmesinde mevcut; varyant gereksinimi ürüne bağlı |
+| `Lines[].Qty1` | Birinci birimde miktar | Satır sözleşmesinde mevcut |
+| `Lines[].PriceVI` | Satış satırının fiyatı | Decimal giriş alanı; `Price` ile hesaplama önceliği doğrulanmış değil |
+| `Payments[].PaymentType` | Kart tahsilatı için 2, havale için 4 kullanımı gösterilir | Özel ödeme bloğunun tam şeması katalogda yok; kod eşlemesi hedef sürümde doğrulanmalı |
+| `Payments[].CreditCardTypeCode` | Tahsilatta kullanılacak kart tanım kodu | Gerçek kod kuruluma bağlı |
+| `Payments[].InstallmentCount` | Ödeme bloğundaki taksit sayısı | Tek çekim için 1 kullanımı gösterilir; desteklenen değerler ayrıca doğrulanmalı |
+
+Bu örnekte 1 × 100 fiyat ve 100 ödeme aynı tutarı anlatır. İndirim, puan, vergi veya döviz devreye girdiğinde tahsilat toplamını bu basit çarpımdan türetmeyin; hesaplanmış belge toplamıyla karşılaştırın.
+
+### 2. Barkodla satış ve puan kullanımı
+
+Barkodla ürün seçmek için satış satırında `UsedBarcode` kullanılır. `Lines` dizisine barkod, miktar ve fiyat bilgileri yazılır:
+
+```json
+{
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ]
+}
+```
+
+`UsedBarcode` katalogda string ve en fazla 60 karakterdir. Barkodu sayı olarak göndermeyin; baştaki sıfırlar kaybolabilir. Barkodun ürün ve varyanta çözülmesi hedef kurulumda kontrol edilmelidir.
+
+Puan kullanımı `UsedPoints` dizisinde, kalan tahsilat `Payments` dizisinde belirtilir. Aşağıdaki senaryo, 100 TRY tutarındaki satışta puan karşılığının 10 TRY kabul edildiği ve kalan 90 TRY'nin kartla tahsil edildiği durumu gösterir. Bu alanlar fatura gövdesinin köküne eklenir; parça bağımsız bir fatura isteği değildir:
+
+```json
+{
+  "UsedPoints": [
+    {
+      "PointTypeCode": "{{PointTypeCode}}",
+      "UsedAmount": 10
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 90
+    }
+  ]
+}
+```
+
+`PointTypeCode` kullanılacak puan türünü, `UsedAmount` kullanım değerini belirtir. Bu özel bloğun şeması mevcut genel alan tablosunda doğrulanmamıştır. Puanın parasal karşılığı ve `UsedAmount` birimi hedef kurulumda doğrulanmalıdır; 10 puanın her kurulumda 10 TRY karşılığı olduğu varsayılmaz.
+
+### 3. Havale ile ödeme
+
+Havale tahsilatı için `Payments` dizisinde ödeme türü ve banka/ödeme tanım kodu belirtilir. Aşağıdaki parça 236 TRY tahsilatı gösterir. Fatura gövdesine eklenirken tutar, faturanın hesaplanan toplamına uyarlanmalıdır. `PaymentType: 4` eşlemesi hedef sürümde doğrulanmalıdır.
+
+```json
+{
+  "Payments": [
+    {
+      "PaymentType": 4,
+      "Code": "{{BankPaymentCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 236
+    }
+  ]
+}
+```
+
+`Code` alanındaki değerin hedef kurulumda hangi banka/ödeme tanımına karşılık geldiği doğrulanmalıdır. Bu blok Model 98 banka havalesi kaydıyla aynı sözleşme sayılmaz. Fatura adresi `BillingPostalAddressID`, teslimat adresi `ShippingPostalAddressID` GUID alanlarıyla belirtilebilir; adres kimlikleri ilgili müşteriden alınmalıdır.
+
+### 4. İnternet satışı bilgileri
+
+İnternet satışı için `IsSalesViaInternet` true yapılır. Satış sitesi ve ödeme bilgileri `SalesViaInternetInfo` içinde; kargo ve e-posta bilgileri fatura gövdesinin kökünde belirtilir. Aşağıdaki parça bu ek alanları gösterir:
+
+```json
+{
+  "IsSalesViaInternet": true,
+  "DeliveryCompanyCode": "{{DeliveryCompanyCode}}",
+  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "EMailAddress": "customer@example.com",
+  "SendInvoiceByEMail": true,
+  "SalesViaInternetInfo": {
+    "SalesURL": "https://shop.example.com",
+    "PaymentTypeCode": 1,
+    "PaymentTypeDescription": "Kredi kartı ile ödeme",
+    "PaymentDate": "2026-12-04T10:00:00",
+    "SendDate": "2026-12-04T14:00:00"
+  }
+}
+```
+
+Bu parçanın alanları katalogda mevcuttur. `SalesViaInternetInfo.PaymentTypeCode`, `eArchivePaymentType` enum'udur: 1 CreditCard, 2 EFT, 3 Door, 4 Mediator, 5 Other, 0 None. **Bu kodlar `Payments[].PaymentType` ile aynı kod listesi değildir.** İnternet satışı bilgisinde kart için 1 kullanılır; kart tahsilatı bloğunda gösterilen değer 2'dir ve hedef sürümde doğrulanmalıdır.
+
+E-posta gönderme isteği ve internet satışı bilgileri, e-Arşiv oluşturma/gönderme işleminin başarıyla tamamlandığını tek başına göstermez. Kurulumun e-belge süreci ayrıca doğrulanır.
+
+### 5. İrsaliyeye bağlı fatura
+
+İrsaliyeye bağlı fatura oluştururken `IsShipmentBase` true yapılır ve fatura satırı `ShipmentLineID` ile mevcut irsaliye satırına bağlanır. Aşağıdaki senaryoda sipariş bağlantısı için `IsOrderBase` de true gönderilir. İki bayrağın birlikte gerekip gerekmediği belgenin işlem akışına göre doğrulanmalıdır.
+
+```json
+{
+  "ModelType": 8,
+  "CustomerCode": "{{CustomerCode}}",
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "PosTerminalID": 1,
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "IsOrderBase": true,
+  "IsShipmentBase": true,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ShipmentLineID": "{{ShipmentLineID}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ]
+}
+```
+
+`ShipmentLineID` mevcut irsaliyenin satır GUID'sidir; irsaliye başlık ID'si veya yeni üretilen GUID kullanılamaz. Alanın girişte kabulü katalogda vardır; müşterinin, satırın ve kalan faturalanabilir miktarın uyumu hedef ortamda doğrulanmalıdır.
+
+İrsaliyeyi faturaya dönüştüren `ShipmentService/ShipmentRToInvoice` ve siparişi faturaya dönüştüren `OrderService/OrderRToInvoice` ayrı servis eylemleridir. Bu eylemlerin özel işlem gövdeleri genel `/IntegratorService/Post` çağrısında kullanılmamalıdır. Perakende hediye kartı faturası ise `ModelType: 77` ile ayrı bir modeldir.
+
+### Alan biçimleri ve hesaplama kuralları
+
+| Konu | Kullanım kuralı |
+|---|---|
+| JSON yapısı | Dizi elemanlarını uygun nesne yapısıyla yazın; aynı nesnede bir alan adını tekrar etmeyin |
+| Alan adları | `WarehouseCode` ve `PosTerminalID` yazımlarını kullanın |
+| Sayısal değerler | `CompanyCode` ve `SeriesNumber` gibi sayısal alanları JSON sayı olarak gönderin |
+| Kod alanları | `ShipmentMethodCode` string'dir; sayısal görünümlü kodları da metin olarak gönderin |
+| Tarihler | İsteklerde ISO tarih kullanın; eski yanıt tarih biçimleri için HTTP rehberine bakın |
+| Dövizli fiyat | `ActualPrice`, `ActualPriceCurrencyCode` ve `ActualPriceExchangeRate` alanları katalogda vardır; `PriceVI`, vergi ve tahsilat tutarıyla hesaplama ilişkisini hedef sürümde doğrulayın |
+| Özel entegratör girdileri | `Payments`, `Discounts`, `UsedPoints` ve `ApplyCampaign` için genel alan tablosu tam şema sağlamaz; destek ve işleme kurallarını ayrıca doğrulayın |
+
+### Örnek yanıt
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
 
@@ -1644,9 +2316,11 @@ Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canl
 }
 ```
 
+Kayıt sonrasında dönen fatura numarası, başlık kimliği, hesaplanan satırlar ve varsa ödeme sonucu kontrol edilmelidir. Aşağıdaki alan tablosunda `HeaderID` yalnız çıkış alanıdır; oluşturma isteğine başlık kimliği olarak eklenmez.
+
 ### Okuma / silme / şablon
 
-Yazılabilir anahtar yok; kaynak LoadEntity normal setter yolundan aday belge numarası gösterilir. Model bazında yükleme akışı doğrulanmış değildir.
+Metadata’da anahtar olarak işaretlenen `HeaderID` salt okunurdur. Okuma için `InvoiceNumber` alanı aşağıda aday iş anahtarı olarak gösterilmiştir; bu modelin belge yükleme akışı canlı serviste doğrulanmamıştır.
 
 `POST {{baseUrl}}/IntegratorService/GetModel/{{token}}`
 
@@ -1657,17 +2331,23 @@ Yazılabilir anahtar yok; kaynak LoadEntity normal setter yolundan aday belge nu
 }
 ```
 
-Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden modelin kaynak silme kurallarını uygular. Lisans/yetki, kilitli/korunan kayıtlar ve FK davranışı ayrıca geçerlidir; generic cascade varsayılmaz.
+Silme eylemi `POST {{baseUrl}}/IntegratorService/Delete/{{token}}` yolundadır. Kullanılacak iş anahtarı ve modelin silme desteği hedef ortamda doğrulanmalıdır. Lisans/yetki, kilitli/korunan kayıtlar ve ilişkili kayıt kısıtları ayrıca geçerlidir; ilişkili kayıtların otomatik silineceği varsayılmaz.
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=8` → `{"ModelType":8}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir fatura şablonu sağlamaz.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+İstemci HTTP durumuyla birlikte gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanlarını değerlendirmelidir; bazı iş hataları HTTP 200 ile dönebilir. Yazma isteği zaman aşımına uğrarsa sonuç belirsiz kabul edilir. İlk işlem kontrol edilmeden yeni kimlik veya yeni kuyruk anahtarıyla tekrar fatura gönderilmez.
 
 ### Giriş / çıkış alanları
 
-true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidir; salt okunur scalar ile getter-only koleksiyon ayrıdır. Uzunluk bilinmiyorsa sınırsızlık, alan listesi zorunluluk/varsayılan iddiası değildir.
+`true`: ilgili yönde sözleşmede var; `false`: yok; diğer değerler: koşullu. Anahtar sütunu metadata bilgisidir; salt okunur tekil alan ile yalnız getter içeren koleksiyon aynı değerlendirilmez. Uzunluğun belirtilmemesi sınırsızlık anlamına gelmez. Alan listesi, zorunluluk veya varsayılan değer listesi değildir.
+
+`Lines` satırlarının alanları aşağıdaki tablodaki tip bağlantısından incelenebilir. `Payments`, `UsedPoints`, `Discounts` ve `ApplyCampaign` gibi özel entegratör girdilerinin tam şeması bu genel tabloda bulunmaz; bu alanlar için kullanım bölümlerindeki doğrulama notları geçerlidir.
 
 | Alan | CLR / JSON türü | Giriş | Çıkış | Anahtar | En fazla karakter | Not |
 |---|---|---|---|---|---:|---|
@@ -1849,6 +2529,37 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Tedarikçiye toplu alış siparişi
+
+Alış siparişi `VendorCode` ile tedarikçiye bağlanır. Ürün ve varyant, miktar ve fiyat `Lines` içinde belirtilir.
+
+```json
+{
+  "ModelType": 9,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ],
+  "VendorCode": "{{VendorCode}}"
+}
+```
+
+`PriceVI` fiyat girdisi ile `Price`, vergi ve hesaplanan tutarlar arasındaki öncelik hedef sürümde doğrulanmalıdır. Yanıttaki `AmountVI`, `NetAmount`, vergi ve indirim alanları istek tutarlarının aynısı varsayılmaz; dönen sipariş numarası ve hesaplanan değerler kontrol edilir.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -1908,7 +2619,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -2241,6 +2952,39 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Müşteri deposuna konsinye sipariş
+
+`CustomerCode` müşteri hesabını, `CustomerWarehouseCode` müşteriye ait depo tanımını belirtir. Kaynak stok deposu `WarehouseCode` ile ayrı tanımlanır.
+
+```json
+{
+  "ModelType": 11,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ],
+  "CustomerWarehouseCode": "{{CustomerWarehouseCode}}",
+  "IsCreditSale": true
+}
+```
+
+`SubCurrAccID` kullanılacaksa müşteriye bağlı alt cari GUID’si gönderilir; sıfır GUID’nin tüm kurulumlarda geçerli olduğu varsayılmaz. Bu model mağazalar arası transfer siparişi Model 18 ile aynı süreç değildir.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -2300,7 +3044,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -2399,42 +3143,51 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ayrıca doldurulur. Ödeme içeren işlemlerde `Payments` kullanımı ve gerekliliği işlem türüne göre doğrulanmalıdır.
 
 ```json
 {
   "ModelType": 12,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Distribütör siparişi ve tahsilat
+
+Distribütör siparişinde müşteri, depo, ürün varyantı ve miktar belirtilir. Tahsilat gönderilecekse `Payments` özel ödeme girdisi kullanılır.
+
+
+`PriceVI` ile satır fiyatı gönderimi kullanılabilir; `Price` ile hesaplama önceliği doğrulanmalıdır. Kart için `PaymentType: 2`, kart tanımı ve taksit sayısı kullanım örneğidir; hedef sürümün bu özel ödeme bloğunu kabulü ayrıca kontrol edilir.
+
+`Payments` özel entegratör girdisinin genel alan tablosunda tam şeması bulunmaz. Kart tanım kodu, ödeme türü eşlemesi, taksit sayısı ve tahsilat tutarı hedef sürümde doğrulanmalıdır; metadata’da görünmemesi isteğe bağlılık kanıtı değildir.
 
 ### Örnek response
 
@@ -2495,7 +3248,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -2789,42 +3542,51 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ayrıca doldurulur. Ödeme içeren işlemlerde `Payments` kullanımı ve gerekliliği işlem türüne göre doğrulanmalıdır.
 
 ```json
 {
   "ModelType": 14,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İhracat satış siparişi
+
+Model 14 ihracat satış siparişidir. Barkod veya ürün/varyant bilgileriyle satır oluşturulabilir; tahsilat bilgileri özel `Payments` bloğunda gönderilebilir.
+
+
+Bu modelin farklı bir müşteri türüne ait alanları otomatik kabul ettiği varsayılmaz. `StoreWarehouseCode` ve `OrdererStoreCode` gibi perakende süreci alanları genel ihracat siparişi sözleşmesinde doğrulanmamıştır; gövdeye körlemesine eklenmez. İnternet siparişi bilgileri için katalogdaki `OrdersViaInternetInfo` kullanılır; ödeme türü ile tahsilat türünün kod listeleri ayrıdır. Kampanya ve `Discounts` desteği hedef sürümde ayrıca doğrulanmalıdır.
+
+`Payments` özel entegratör girdisinin genel alan tablosunda tam şeması bulunmaz. Kart tanım kodu, ödeme türü eşlemesi, taksit sayısı ve tahsilat tutarı hedef sürümde doğrulanmalıdır; metadata’da görünmemesi isteğe bağlılık kanıtı değildir.
 
 ### Örnek response
 
@@ -2885,7 +3647,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -3187,42 +3949,45 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 16,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100,
+      "PaymentPlanCode": "{{PaymentPlanCode}}"
     }
-  ]
+  ],
+  "POSTerminalID": 1,
+  "StoreCode": "{{StoreCode}}",
+  "StoreWarehouseCode": "{{StoreWarehouseCode}}",
+  "PaymentPlanCode": "{{PaymentPlanCode}}",
+  "IsCreditSale": true
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Ödeme planlı taksitli sipariş
+
+Taksitli siparişte `PaymentPlanCode` ödeme planını belirtir. Başlık ve satırdaki ödeme planı kodları string gönderilir; sayısal görünümlü kodlar da metin olarak korunur.
+
+
+`IsCreditSale` ve `IsCreditableConfirmed` finansal süreç bayraklarıdır; kabul ve onay kuralları kuruluma bağlıdır. Ödeme planı tanımlamak tahsilat yapmakla aynı işlem değildir. Kefil bağlantısı gerekiyorsa katalogdaki `GuarantorContactID` / `GuarantorContactID2` alanlarına müşteriye bağlı mevcut kişi GUID’leri gönderilir.
 
 ### Örnek response
 
@@ -3283,7 +4048,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -3586,36 +4351,42 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 18,
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
   "CompanyCode": 1,
-  "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
-  "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OfficeCode": "{{SourceOfficeCode}}",
+  "StoreCode": "{{SourceStoreCode}}",
+  "WarehouseCode": "{{SourceWarehouseCode}}",
+  "ToStoreCode": "{{DestinationStoreCode}}",
+  "ToWarehouseCode": "{{DestinationWarehouseCode}}",
+  "OrderDate": "2026-12-04",
+  "StoreOrderRequestTypes": 2,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Mağazalar arası ürün talebi
+
+`CompanyCode`, `OfficeCode`, `StoreCode` ve `WarehouseCode` ürünün talep edildiği kaynak tarafı; `ToStoreCode` ve `ToWarehouseCode` ürünü talep eden hedef mağaza/depo tarafını tanımlar.
+
+
+`StoreOrderRequestTypes` enum’u: 0 None, 1 RequestFromMainOffice, 2 RequestFromStore. İşlem yönüne uygun değer seçilir; mağazadan talep için 2 gösterilmiştir. Barkodla seçimde `UsedBarcode` kullanılabilir; miktarı boş bırakmanın 1 kabul edileceği varsayılmaz. Kaynak ve hedef kodları ile şirket ilişkileri doğrulanmalıdır.
 
 ### Örnek response
 
@@ -3670,7 +4441,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -3788,6 +4559,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Tedarikçiden ürün alış faturası
+
+Tedarikçi `VendorCode` ile, türü `VendorTypeCode` ile belirtilir. `VendorTypeCode: 1` katalogdaki Vendor değeridir. `Lines` içinde ürün/varyant, miktar, fiyat ve gerekiyorsa vergi bilgileri gönderilir. Alış satırları `InvoicePurchaseLine` sözleşmesindedir.
+
+`Price: 0` ve `VatRate: 18` gibi değerler genel varsayılan değildir. Fiyatı, vergi oranını ve belge türünü gerçek işlemin tanımlarından alın. `DocumentTypeCode` bir belge türü kodudur; kabul edilen iş anlamı kuruluma göre doğrulanmalıdır. `IsCreditSale` ve `IsCompleted` işlem bayrakları tek başına ödeme yapıldığını veya faturanın başarıyla kaydedildiğini kanıtlamaz.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 19,
+  "VendorCode": "{{VendorCode}}",
+  "VendorTypeCode": 1,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "Price": 100
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -3849,7 +4655,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -4706,7 +5512,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. K
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -4741,9 +5547,74 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 1,
+      "Code": "{{CashAccountCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
   ]
 }
 ```
+
+
+### Masraf faturası, cari türü ve ödeme
+
+Masraf faturası `VendorCode` ile belirlenen hesaba bağlanır. `VendorTypeCode: 1` tedarikçi, `8` personel anlamındadır. Personel giderinde personel hesabı; tedarikçi giderinde tedarikçi hesabı kullanılmalıdır. `ExpenseTypeCode` masraf tipini belirtir; kodun iş anlamını hedef kurulumdan alın.
+
+Masraf satırında `ItemCode`, `ItemTypeCode`, `Qty1` ve fiyat kullanılır. `ItemTypeCode: 4` kullanımını masraf kartının gerçek tipiyle doğrulayın. Satırlara `CostCenterCode` ve `CostCenterRates` ile masraf merkezi bilgisi verilebildiği gösterilmiştir; `CostCenterCode` alanı satırın genel metadata şemasında görünmediğinden desteği ayrıca doğrulanmalıdır. Dağıtım oranlarının birimi ve toplamı için kurulum kuralları geçerlidir.
+
+`Discounts` ile yüzde indirim aktarımı özel bir girdi biçimidir. `DiscountTypeCode`, `Value` ve `IsPercentage` alanlarının kabulü ve hesaplama sırası genel metadata'da doğrulanmış değildir; yalnız bu alanları göndererek indirimin kesin uygulanacağı varsayılmaz.
+
+`Payments` ödeme içeren masraf faturasıyla birlikte gösterilir; genel metadata tablosunda görünmemesi isteğe bağlı olduğunu göstermez. Desteği, zorunluluğu ve ödeme kodları işlem türüne göre doğrulanmalıdır. Nakit için `PaymentType: 1`, kasa hesabı için `Code` gösterilmiştir. Tahsilat/ödeme tutarı vergi ve indirimlerden sonraki hesaplanan belge toplamıyla eşleştirilmelidir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 23,
+  "VendorCode": "{{VendorCode}}",
+  "VendorTypeCode": 1,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "ExpenseTypeCode": 1,
+  "Lines": [
+    {
+      "ItemCode": "{{ExpenseItemCode}}",
+      "ItemTypeCode": 4,
+      "Qty1": 1,
+      "Price": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 1,
+      "Code": "{{CashAccountCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+### Ödeme yöntemleri ve tutar kontrolü
+
+`Payments` bloğunda 1 nakit, 2 kredi kartı, 3 satışta kredi çeki/hediye kartı, 4 banka havalesi/EFT, 7 iadede kredi çeki/hediye kartı kullanımı gösterilir. Bu özel kodların kabulü ve işlem türüyle uyumu hedef sürümde doğrulanmalıdır; her yöntem her modelde destekleniyor sayılmaz.
+
+Nakit için `Code` kasa hesabıdır; havalede banka/ödeme hesabını, kartla ödemede `CreditCardTypeCode` kart tanımını, kredi çeki kullanımında `Code` seri numarasını taşır. Boş kod ile geçerli hesap kodunu eşdeğer saymayın. Kredi çeki satış faturasıyla kartın ödeme aracı olarak kullanılması ayrı işlemlerdir.
+
+`Amount` JSON sayı, `CurrencyCode` string gönderilir. Para tutarını kültüre bağlı virgüllü metne çevirmeyin. Taksit sayısı için kabul edilen değerleri kurulumdan alın. Birden fazla ödeme satırı kullanılacaksa toplam ödeme, indirim/puan ve hesaplanan belge toplamıyla birlikte kontrol edilir.
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -4806,7 +5677,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -6169,41 +7040,37 @@ Somut kök: `NebimV3.ProductSupport.SupportRequest`. Grup: Ürün destek süreç
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 30,
+  "SupportTypeCode": 1,
+  "RequestDate": "2026-12-04T10:00:00",
+  "Description": "{{Description}}",
+  "CurrAccTypeCode": 3,
   "CurrAccCode": "{{CurrAccCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
-  "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "ColorCode": "{{ColorCode}}",
-  "ItemDim1Code": "{{ItemDim1Code}}",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "ItemDim2Code": "{{ItemDim2Code}}",
-  "ItemDim3Code": "{{ItemDim3Code}}",
-  "ProductTypeCode": 0,
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "IsCompleted": true,
+  "ProductTypeCode": 1,
+  "UsedBarcode": "{{UsedBarcode}}",
+  "PriorityCode": 1,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "Price": 1,
-      "DocCurrencyCode": "TRY",
-      "Qty2": 0,
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}"
+      "ItemTypeCode": 5,
+      "ServiceCode": "{{ServiceCode}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Ürün için servis/destek talebi
+
+`CurrAccCode` ve `CurrAccTypeCode` hizmetin bağlanacağı cariyi, `UsedBarcode` ilgili ürünü, `Lines[].ServiceCode` talep edilen hizmet tanımını belirtir. `UsedBarcode` string gönderilir; yalnız sayılardan oluşması sayısal alan olduğu anlamına gelmez. `SupportTypeCode`, `ProductTypeCode`, `PriorityCode` ve satır `ItemTypeCode` değerleri hedef iş akışına göre doğrulanmalıdır. `IsCompleted` kaydetme niyetini belirtir; kabul edilen kayıt ve belge numarası yanıttan kontrol edilir.
 
 ### Örnek response
 
@@ -6263,7 +7130,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -6386,6 +7253,31 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Personel için günlük izin oluşturma
+
+İzin girişi personel kartının genel Post işlemiyle karıştırılmamalıdır. `POST {{baseUrl}}/EmployeeService/CreateLeaveDay/{{token}}` özel eylemi kullanılır. Bu eylem için aşağıdaki doğrudan gövde gönderilir; `ModelType: 0` alanının eklenmesi gerekli bir model seçimi değildir.
+
+```json
+{
+  "EmployeeCode": "{{EmployeeCode}}",
+  "StartDate": "2026-12-04",
+  "DayCount": 7,
+  "LeaveTypeCode": "{{LeaveTypeCode}}",
+  "Description": "{{Description}}",
+  "IgnoreSaturday": false,
+  "IgnoreSunday": true,
+  "IsUsed": false
+}
+```
+
+#### İzin alanlarının anlamı
+
+`EmployeeCode` personeli seçer. `StartDate`, `DayCount` ve `LeaveTypeCode` için boşluk doğrulaması vardır; başlangıç tarihini ve izin türünü tamamlayın. `IgnoreSaturday`/`IgnoreSunday` gün hesabı seçenekleri, `IsUsed` kullanım durumudur; sonuç hesabı personel/izin kurallarına bağlıdır. `MissingWorkReasonCode` koşullu olarak gerekebilir. Yanıt güncellenmiş personel nesnesidir ve `ModelType: 31` olabilir; istek gövdesinin geri dönmesi tek başına izin kaydının kontrolü yerine geçmez.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -6442,7 +7334,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -6539,18 +7431,34 @@ Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `s
 
 `POST {{baseUrl}}/IntegratorService/RunQuery/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 32,
-  "ReportName": "V3Integrator",
+  "ReportName": "{{ReportName}}",
   "QueryName": "{{QueryName}}",
-  "Criteria": "",
+  "Criteria": "{{Criteria}}",
   "Skip": 0,
   "Take": 100
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Kayıtlı fiyat, stok ve adres sorguları
+
+`ReportName` ve `QueryName`, sunucuda tanımlı rapor/sorguyu seçer. `Criteria` bu tanımın beklediği filtre metnidir; keyfi SQL veya her sorguda geçerli tek bir filtre dili değildir. Ürün filtresi kullanılacaksa kolon adı, operatör ve kaçış kuralları ilgili sorgu tanımından alınmalıdır. `Skip` ve `Take` sayısal sayfalama alanlarıdır; `Take: 0` değerinin tüm kayıtları döndüreceği doğrulanmadan varsayılmaz.
+
+#### Sorgu sonucunun okunması
+
+Normal sonuç satır nesnelerinden oluşan bir dizidir; kolonlar seçilen tanıma bağlıdır. Stok/fiyat sorgusunun kolonlarını adres sorgusuna sabitlemeyin. GUID, null ve eski `/Date(...)/` tarih değerlerini koruyarak dönüştürün. Dönen kullanıcı, adres, vergi ve kimlik alanlarını gereksiz yere loglamayın. HTTP 200 içindeki iş hatalarını da kontrol edin.
+
+#### Sonuç tablosunu entity modeliyle karıştırmama
+
+Bir sonuç tablosunda `OrderHeaderID` veya `OrderNumber` bulunması, tablonun fatura entity şeması olduğu anlamına gelmez. Sorgu adından da Model 8 veya Model 7 için giriş/çıkış sözleşmesi çıkarılmaz. Kolonlar kayıtlı raporun seçtiği tablolara ve ilişkilere bağlıdır; aktarımı bu raporun tanımıyla eşleştirin. Büyük sonuçlarda `Skip`/`Take` ile sayfalama davranışını ve sıralamanın kararlılığını doğrulayın; eldeki satır sayısını bütün verinin döndüğü kanıtı saymayın.
 
 ### Örnek response
 
@@ -6568,12 +7476,11 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 
 Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.
 
-
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=32` → `{"ModelType":32}`.
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -6596,7 +7503,7 @@ Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `s
 
 `POST {{baseUrl}}/IntegratorService/RunProc/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
@@ -6604,12 +7511,74 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "ProcName": "{{ProcName}}",
   "Parameters": [
     {
-      "Name": "@Kod",
+      "Name": "{{ParameterName}}",
       "Value": "{{ParameterValue}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Parametreli prosedür çalıştırma
+
+`ProcName` izin verilen prosedür adını seçer; parametreler `Parameters` dizisinde `Name`/`Value` çiftleri olarak gönderilir. Parametre adlarını, @ önekini ve değer türlerini gerçek prosedür imzasıyla eşleştirin. Aynı parametreyi farkında olmadan birden çok kez göndermeyin. Prosedür adı URL’ye konacaksa dördüncü path segmenti yerine ilgili query sözleşmesi kullanılmalıdır.
+
+#### Mağaza siparişlerini tarih aralığında listeleme
+
+Sipariş listeleyen bir kurulum prosedürü `StartDate` ve `FinishDate` parametreleri alabilir. Aşağıdaki gövde bu parametre düzenini gösterir; prosedür adı, parametre yazımı ve tarih biçimi kurulumdaki tanımdan alınmalıdır.
+
+```json
+{
+  "ModelType": 33,
+  "ProcName": "{{StoreOrdersProcedure}}",
+  "Parameters": [
+    {
+      "Name": "StartDate",
+      "Value": "2026-12-01"
+    },
+    {
+      "Name": "FinishDate",
+      "Value": "2026-12-04"
+    }
+  ]
+}
+```
+
+#### Siparişin mağaza ve ofis bilgisini değiştirme
+
+Sipariş bağlamını güncelleyen bir kurulum prosedürü `OrderNumber`, `StoreCode` ve `OfficeCode` parametreleri alabilir. Bu işlem veri değiştirir; salt okunur listeleme çağrısı gibi değerlendirilmemelidir. Prosedürün varlığı, izinleri ve siparişin değiştirilebilir durumu doğrulanmalıdır.
+
+```json
+{
+  "ModelType": 33,
+  "ProcName": "{{UpdateOrderContextProcedure}}",
+  "Parameters": [
+    {
+      "Name": "OrderNumber",
+      "Value": "{{OrderNumber}}"
+    },
+    {
+      "Name": "StoreCode",
+      "Value": "{{StoreCode}}"
+    },
+    {
+      "Name": "OfficeCode",
+      "Value": "{{OfficeCode}}"
+    }
+  ]
+}
+```
+
+#### Personel izin sonuçları ve tek satır yanıt
+
+İzin hakkı hesaplayan bir prosedür kıdem, hak edilen/kullanılan gün ve devreden izin kolonları döndürebilir; bu kolonlar her prosedürün standart yanıtı değildir. Normal RunProc ilk tabloyu satır dizisi olarak, RunProcReturnSingle ilk satırı nesne veya null olarak döndürebilir. Veri değiştiren prosedürlerde zaman aşımı sonrası tekrar çalıştırmadan önce işlem durumu kontrol edilir.
+
+#### Kiosk taksit tahsilatı öncesinde borç seçimi
+
+Kiosk akışında önce `IdentityNum` ile müşteri borçları ve ilgili mağazalar sorgulanabilir. Ardından seçilen müşterinin `CurrAccCode` ve `OfficeCode` değerleriyle taksitler listelenir; tahsil edilecek taksidin `DebitID` değeri bu sonuçtan alınır. Bu sorgular için kullanılacak `ProcName`, parametre adları ve sonuç kolonları kurulumda tanımlı prosedür sözleşmesine bağlıdır; evrensel bir prosedür adı varsayılmaz. `IdentityNum` string tutulur ve loglanmaz. Borç listelemek ile ödemeyi kaydetmek ayrı işlemlerdir; taksit kapatma/tahsilat için Model 45 akışı ayrıca değerlendirilir.
 
 ### Örnek response
 
@@ -6629,12 +7598,11 @@ RunProcReturnSingle aynı gövdeyle ilk satır nesnesi veya null döndürür. Pr
 
 Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.
 
-
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=33` → `{"ModelType":33}`.
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -6659,7 +7627,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ayrıca doldurulur. Ödeme içeren işlemlerde `Payments` kullanımı ve gerekliliği işlem türüne göre doğrulanmalıdır.
 
 ```json
 {
@@ -6675,9 +7643,66 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "LineDescription": "ÖRNEK İPTAL"
     }
   ],
-  "Description": "ÖRNEK İPTAL"
+  "Description": "ÖRNEK İPTAL",
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
+  ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Kısmi veya satır bazında sipariş iptali
+
+Sipariş `OrderNumber` ya da desteklenen `OrderHeaderID` ile seçilir. `Lines[].LineID` mevcut sipariş satırının kimliği, `Qty1` iptal miktarı, `OrderCancelReasonCode` iptal nedenidir.
+
+```json
+{
+  "ModelType": 34,
+  "OrderNumber": "{{OrderNumber}}",
+  "Lines": [
+    {
+      "LineID": "{{OrderLineID}}",
+      "Qty1": 1,
+      "OrderCancelReasonCode": "{{OrderCancelReasonCode}}"
+    }
+  ]
+}
+```
+
+`HeaderID` yerine bu özel işlemin tanımladığı `OrderHeaderID` kullanımı esas alınır; kimlik seçme önceliği doğrulanmadan iki alanı çelişkili göndermeyin. İptal edilen miktar ve önceki sevkiyat/faturalama durumu kontrol edilmelidir. Aynı iptal isteğini tekrar göndermek güvenli varsayılmaz.
+
+#### İptalde ödeme bilgileri
+
+İptal sırasında ödeme işlemi gerekiyorsa `Payments` özel girdisi gönderilebilir. Aşağıdaki parça yalnız ödeme alanlarını gösterir.
+
+```json
+{
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+`PaymentType: 2` kart, 1 nakit kullanımını gösterir; bu özel girdinin tam şeması, ödeme yönü ve iade tutarı hedef sürümde doğrulanmalıdır. `Payments` bölümünün genel metadata tablosunda olmaması isteğe bağlı olduğunu kanıtlamaz. Tahsilatı iptal tutarıyla ilişkilendirmeden otomatik iade yapılmamalıdır.
+
+`Payments` özel entegratör girdisinin genel alan tablosunda tam şeması bulunmaz. Kart tanım kodu, ödeme türü eşlemesi, taksit sayısı ve tahsilat tutarı hedef sürümde doğrulanmalıdır; metadata’da görünmemesi isteğe bağlılık kanıtı değildir.
 
 ### Örnek response
 
@@ -6710,7 +7735,7 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -7156,7 +8181,7 @@ Somut kök: `NebimV3.Payments.Virement`. Grup: Ödemeler. Örnek kanıtı: `meta
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -7168,18 +8193,56 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "DocumentDate": "2026-01-01T00:00:00",
   "LocalCurrencyCode": "TRY",
   "DocumentNumber": "{{DocumentNumber}}",
-  "Lines": [
+  "LineSource": [
     {
-      "LineID": "{{exampleGuid}}",
-      "CreditDebitHeaderID": "{{exampleGuid}}",
-      "DebitDebitHeaderID": "{{exampleGuid}}",
-      "DebitReasonCode": "{{DebitReasonCode}}",
-      "FTAtt01": "{{FTAtt01}}",
-      "FTAtt02": "{{FTAtt02}}"
+      "CreditCurrAccTypeCode": 3,
+      "CreditCurrAccCode": "{{CreditCurrAccCode}}",
+      "CreditDocCurrencyCode": "TRY",
+      "CreditExchangeRate": 1,
+      "CreditAmount": 100,
+      "DebitCurrAccTypeCode": 3,
+      "DebitCurrAccCode": "{{DebitCurrAccCode}}",
+      "DebitDocCurrencyCode": "TRY",
+      "DebitExchangeRate": 1,
+      "DebitAmount": 100
     }
   ]
 }
 ```
+
+
+### İki cari hesap arasında borç/alacak aktarımı
+
+Virman satırları `LineSource` dizisinde borç ve alacak taraflarını birlikte tanımlar. `CreditCurrAccCode` ve `DebitCurrAccCode` farklı taraflardır; ters yazılması aktarım yönünü değiştirir. Hesap türü 3 Customer, 4 RetailCustomer, 1 Vendor değeridir.
+
+Her tarafın para birimi, kuru ve tutarı ayrı belirtilir. Aynı para biriminde 100 TRY alacak ve 100 TRY borç basit bir aktarım gösterir; farklı para birimlerinde yalnız tutarları eşitlemek yeterli değildir. Kullanılacak kur ve yerel para dengesi doğrulanmalıdır. `LineSource` girdi biçimini `Lines` koleksiyonuyla aynı JSON şeması saymayın.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 38,
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "LineSource": [
+    {
+      "CreditCurrAccTypeCode": 3,
+      "CreditCurrAccCode": "{{CreditCurrAccCode}}",
+      "CreditDocCurrencyCode": "TRY",
+      "CreditExchangeRate": 1,
+      "CreditAmount": 100,
+      "DebitCurrAccTypeCode": 3,
+      "DebitCurrAccCode": "{{DebitCurrAccCode}}",
+      "DebitDocCurrencyCode": "TRY",
+      "DebitExchangeRate": 1,
+      "DebitAmount": 100
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -7228,7 +8291,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -7274,7 +8337,7 @@ Somut kök: `NebimV3.Orders.RetailOrderDiscountOffer`. Grup: Siparişler. Örnek
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel alan şablonu ödeme bilgisiyle birlikte gösterilmiştir; asgari zorunlu alan listesi değildir. `Payments` gerekliliği, nakit ödeme için `PaymentType: 1` eşlemesi ve hesaplama eyleminin bu bloğu kabulü hedef sürümde doğrulanmalıdır.
 
 ```json
 {
@@ -7307,9 +8370,32 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 1,
+      "Code": "{{CashAccountCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Kampanya indirim sonucunu değerlendirme
+
+Perakende sipariş indirimi modeli, ürün ve müşteri bağlamıyla kampanya sonucunu değerlendirmede kullanılır. Hesaplama isteği için `GetModel` kullanımının hedef sürümdeki özel davranışı doğrulanmalıdır; genel kayıt yükleme çağrısıyla aynı olduğu varsayılmaz.
+
+
+Hesaplanan `WinningDiscountOfferSummary` koleksiyonunda `Amount` indirim tutarı, `DiscountOfferCode` kampanya kodu, `DiscountOfferDescription` açıklama, `IsRate` oran/tutar ayrımı, `Rate` oran, `Point` puan ve `SortOrder` sıralama bilgisini taşır. Bu alanlar tüm kurulumlarda dolu veya mevcut varsayılmaz. Kampanya sonucunu okumak satış siparişi Model 6 kaydının oluştuğunu göstermez.
+
+
+`Payments` genel metadata tablosunda tam şemayla tanımlı değildir. `Code` nakit kasa tanımını belirtmek için gösterilmiştir; bu kodun müşteri veya banka hesap koduyla aynı olduğu varsayılmaz.
 
 ### Örnek response
 
@@ -7370,7 +8456,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -7479,7 +8565,7 @@ Somut kök: `NebimV3.Invoices.RetailInvoiceDiscountOffer`. Grup: Faturalar. Örn
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -7514,9 +8600,66 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
   ]
 }
 ```
+
+
+### Satış satırlarına göre kampanya ve indirim değerlendirmesi
+
+Müşteri, fatura tarihi, depo/POS bağlamı ve ürün satırları kampanya değerlendirmesinin girdileridir. Barkod ve `PriceVI` ile verilen satırlar için ödeme yöntemi de `Payments` içinde gösterilebilir. `Payments` özel girdi biçiminin desteği ve gerekliliği hedef sürümde doğrulanmalıdır.
+
+Kampanya değerlendirme akışında `POST {{baseUrl}}/IntegratorService/GetModel/{{token}}` aynı satış gövdesiyle kullanılabilir; bu işlem, kayıtlı bir faturayı yalnız numarasıyla okumaktan farklı bir kullanım senaryosudur ve hedef sürümde doğrulanmalıdır. Dönen `WinningDiscountOfferSummary` alanında kampanya kodu/açıklaması, `Amount`, `IsRate`, `Rate` ve `Point` gibi bilgiler değerlendirilir. Bu alanlar katalogda vardır; her kampanyanın tümünü dolduracağı varsayılmaz. Hesaplanan kampanya sonucunu satış kaydının tamamlandığına kanıt saymayın; `Post` veri değiştirebilir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 40,
+  "CustomerCode": "{{CustomerCode}}",
+  "PosTerminalID": 1,
+  "WarehouseCode": "{{WarehouseCode}}",
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1,
+      "PriceVI": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+### Ödeme yöntemleri ve tutar kontrolü
+
+`Payments` bloğunda 1 nakit, 2 kredi kartı, 3 satışta kredi çeki/hediye kartı, 4 banka havalesi/EFT, 7 iadede kredi çeki/hediye kartı kullanımı gösterilir. Bu özel kodların kabulü ve işlem türüyle uyumu hedef sürümde doğrulanmalıdır; her yöntem her modelde destekleniyor sayılmaz.
+
+Nakit için `Code` kasa hesabıdır; havalede banka/ödeme hesabını, kartla ödemede `CreditCardTypeCode` kart tanımını, kredi çeki kullanımında `Code` seri numarasını taşır. Boş kod ile geçerli hesap kodunu eşdeğer saymayın. Kredi çeki satış faturasıyla kartın ödeme aracı olarak kullanılması ayrı işlemlerdir.
+
+`Amount` JSON sayı, `CurrencyCode` string gönderilir. Para tutarını kültüre bağlı virgüllü metne çevirmeyin. Taksit sayısı için kabul edilen değerleri kurulumdan alın. Birden fazla ödeme satırı kullanılacaksa toplam ödeme, indirim/puan ve hesaplanan belge toplamıyla birlikte kontrol edilir.
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -7579,7 +8722,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -8112,42 +9255,49 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 43,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "POSTerminalID": 1,
+  "OrderDate": "2026-12-04T10:00:00",
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
+      "UsedBarcode": "{{UsedBarcode}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
     }
-  ]
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Barkod veya ürün koduyla rezervasyon
+
+Rezervasyon satırı `UsedBarcode` ile ya da `ItemCode` ve renk/boyut alanlarıyla hazırlanır. `Qty1` ayrılacak miktarı, `PriceVI` fiyat bilgisini taşır. Kök tarih alanı `OrderDate`, terminal alanı `POSTerminalID` olarak katalogda mevcuttur; fatura modeliyle aynı alan adları varsayılmaz. Rezervasyonun stok ayırma ve kullanılabilir miktara etkisi hedef iş akışında kontrol edilmelidir.
+
+#### Ödeme içeren rezervasyon akışı
+
+Genel şablon ödeme içeren akışı görünür kılmak için `Payments` içerir. Bu özel girdinin Model 43 için tam şeması ve işleme desteği metadata’da doğrulanmış değildir; hedef sürümde doğrulanmadan ödeme kaydı yapılacağı varsayılmaz. Bölümün bulunması her rezervasyonda zorunlu olduğu, genel alan tablosunda bulunmaması isteğe bağlı olduğu anlamına gelmez. Kart kodu 2 eşlemesi, kart tanımı ve tahsilat tutarı ayrıca doğrulanmalıdır. Ödeme desteği bulunmayan akışta bu bloğu kullanmayın.
 
 ### Örnek response
 
@@ -8208,7 +9358,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -8563,7 +9713,7 @@ Somut kök: `NebimV3.UIWindowsForm.CloseInstallmentPaymentModel`. Grup: Taksit �
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -8573,9 +9723,85 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "StoreCode": "{{StoreCode}}",
   "OperationDate": "2026-01-01T00:00:00",
   "DocumentNumber": "{{DocumentNumber}}",
-  "CustomerTypeCode": 0
+  "CustomerTypeCode": 4,
+  "DebitLines": [
+    {
+      "DebitID": "{{DebitID}}"
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 4,
+      "Code": "{{BankPaymentCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "PosTerminalID": 1,
+  "ForceLateCharge": false,
+  "ForcePrePaidDiscount": false
 }
 ```
+
+
+### Belirli taksitleri veya müşteri borcunu ödeme
+
+Taksit ödeme isteği müşteri türü/kodu, ofis-mağaza-POS bağlamı, işlem tarihi ve ödeme bilgilerini taşır. `CustomerTypeCode: 4` perakende müşteridir. `PosTerminalID` katalogdaki alan yazımıdır.
+
+Belirli taksitleri hedeflemek için `DebitLines` içinde mevcut borç satırlarının `DebitID` GUID'leri gösterilir. Yeni GUID üretmek borcu seçmez. `DebitLines` gönderilmeden müşteri borcuna ödeme dağıtımı da ayrı bir kullanım biçimidir. Vadeye ve satır sırasına göre dağıtım, kısmi ödeme ve kalan borcun kapanma davranışı hedef kurulumda doğrulanmalıdır; ödeme tutarının bütün taksitleri kapatacağını varsaymayın.
+
+`DebitLines` ve `Payments`, özel istek girdileridir. Genel metadata modelinde `DebitIDs` ve `PaymentDataSource` bulunur; bu alanlar aynı JSON yapıları değildir. Bu nedenle genel metadata tablosundaki eksiklik, özel blokların isteğe bağlı olduğunu kanıtlamaz. Hedef endpoint'in bu biçimi kabul ettiği doğrulanmalıdır.
+
+`ForceLateCharge: true` vade farkı uygulama, `ForcePrePaidDiscount: true` erken ödeme indirimi uygulama amacıyla kullanılır. Bu alanlar katalogda vardır. Vade farkı faturası oluşturma ve indirim tutarı; vade, bakiye ve kurulumun hesaplama kurallarına bağlıdır. Bayrağı göndermek tek başına yeni fatura oluşacağını garanti etmez. `IsRefundPayment` ve `RefundPayment` genel metadata giriş alanlarında doğrulanmadığından bu şablona eklenmemiştir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 45,
+  "CustomerTypeCode": 4,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "PosTerminalID": 1,
+  "OperationDate": "2026-12-04T10:00:00",
+  "ForceLateCharge": false,
+  "ForcePrePaidDiscount": false,
+  "DebitLines": [
+    {
+      "DebitID": "{{DebitID}}"
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 4,
+      "Code": "{{BankPaymentCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+### Ödeme yöntemleri ve tutar kontrolü
+
+`Payments` bloğunda 1 nakit, 2 kredi kartı, 3 satışta kredi çeki/hediye kartı, 4 banka havalesi/EFT, 7 iadede kredi çeki/hediye kartı kullanımı gösterilir. Bu özel kodların kabulü ve işlem türüyle uyumu hedef sürümde doğrulanmalıdır; her yöntem her modelde destekleniyor sayılmaz.
+
+Nakit için `Code` kasa hesabıdır; havalede banka/ödeme hesabını, kartla ödemede `CreditCardTypeCode` kart tanımını, kredi çeki kullanımında `Code` seri numarasını taşır. Boş kod ile geçerli hesap kodunu eşdeğer saymayın. Kredi çeki satış faturasıyla kartın ödeme aracı olarak kullanılması ayrı işlemlerdir.
+
+`Amount` JSON sayı, `CurrencyCode` string gönderilir. Para tutarını kültüre bağlı virgüllü metne çevirmeyin. Taksit sayısı için kabul edilen değerleri kurulumdan alın. Birden fazla ödeme satırı kullanılacaksa toplam ödeme, indirim/puan ve hesaplanan belge toplamıyla birlikte kontrol edilir.
+
+### Kiosk akışında borç seçimi ve ödeme sırası
+
+Önce mağaza kullanıcısıyla Connect yapılır. Borç ve taksit bilgileri, hedef kurulumda tanımlı sorgu/prosedürlerden müşteri ve ofis bağlamında alınır. Model33 kullanılacaksa gerçek kayıtlı prosedür adı ve parametre sözleşmesi bilinmelidir; kimlik bilgisiyle sorgulayan evrensel bir prosedür adı varsayılmaz.
+
+Kullanıcının seçtiği taksitlerin mevcut `DebitID` değerleri `DebitLines` dizisine seçim/ödeme sırası korunarak yazılır. Sıralamanın ödeme dağıtımına etkisi hedef sürümde doğrulanmalıdır. Ödeme toplamı seçilen borcun tamamını karşılamıyorsa bütün taksitlerin kapandığını varsaymayın. Başarıda dönen sonucu kontrol edin; zaman aşımında aynı ödeme için yeni istek göndermeden önce ilk tahsilatın gerçekleşip gerçekleşmediğini sorgulayın.
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -8612,7 +9838,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -8650,32 +9876,47 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.PriceListController`.
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 46,
-  "Description": "ÖRNEK Description",
   "CompanyCode": 1,
-  "OfficeCode": "{{OfficeCode}}",
+  "PriceGroupCode": "{{PriceGroupCode}}",
+  "PriceListDate": "2026-12-04T00:00:00",
+  "ValidDate": "2026-12-04T00:00:00",
+  "AutoGenerateUniqueNumber": true,
+  "IsTaxIncluded": false,
+  "IsCompleted": true,
+  "IsConfirmed": false,
   "DocCurrencyCode": "TRY",
-  "PriceListNumber": "{{PriceListNumber}}",
-  "ApplicationCode": "{{ApplicationCode}}",
+  "Description": "{{Description}}",
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Price": 1,
-      "DocCurrencyCode": "TRY"
+      "DocCurrencyCode": "TRY",
+      "PaymentPlanCode": "{{PaymentPlanCode}}",
+      "Price": 100.5,
+      "UnitOfMeasureCode": "{{UnitOfMeasureCode}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Varyant ve ödeme planına göre fiyat listesi
+
+`PriceGroupCode` hedef fiyat grubunu, `PriceListDate` belge tarihini, `ValidDate` geçerlilik başlangıcını belirtir. `Lines` satırları ürün, varyant, ödeme planı, birim ve para birimine göre fiyat taşır. Fiyat listesi baz fiyat kaydıyla aynı model değildir; ürün kartındaki `BasePrices` ile karıştırmayın. `IsTaxIncluded` verginin fiyata dahil olma seçeneğidir; vergi oranı ürün/kurulum tanımlarından gelir.
+
+#### Numara, onay ve güncelleme
+
+`AutoGenerateUniqueNumber` otomatik numaralama talebidir; gerçek numara üretimi kurulumda doğrulanmalıdır. `IsCompleted` ve `IsConfirmed` ayrı durum alanlarıdır; tamamlanan listenin mutlaka onaylandığı varsayılmaz. Yeni kayıt isteğine salt okunur `HeaderID` eklemeyin. Mevcut listeyi güncellemek için belge anahtarı ve satır kimliklerini koruyun; `LineID` içeren bir yanıt yeni liste oluşturma gövdesi olarak kopyalanmamalıdır. Saat alanları `PriceListTime` ve `ValidTime` süre/saat metniyle ele alınır; ayrıntılı Ticks nesnesini zorunlu istek biçimi saymayın.
 
 ### Örnek response
 
@@ -8725,7 +9966,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -8786,6 +10027,29 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Müşteri puanı ekleme ve azaltma
+
+Puan hareketinde müşteri türü/kodu, puan türü, hareket türü, neden kodu ve `Point` tutarı birlikte belirtilir. `CustomerTypeCode` ile `PointRecordTypeCode` byte değerleridir; JSON sayı gönderilir. `DiscountPointTypeCode` ve `PointModifyReasonCode` metin kodlardır.
+
+Puan ekleme için hareket türü 3, azaltma için 4 kullanımı gösterilir. Bunların iş anlamı ve neden kodlarının kabulü hedef kurulumda doğrulanmalıdır; yalnız hareket kodunu değiştirerek her ortamda aynı sonucun alınacağı varsayılmaz. `Point` değerinin puan mı parasal karşılık mı olduğu kurulumdan doğrulanmalıdır. Hareket yeniden gönderildiğinde puanın tekrar değişebilme riski vardır; aynı işlemi körlemesine tekrarlamayın.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 47,
+  "CustomerTypeCode": 4,
+  "CustomerCode": "{{CustomerCode}}",
+  "DiscountPointTypeCode": "{{DiscountPointTypeCode}}",
+  "PointRecordTypeCode": 3,
+  "PointModifyReasonCode": "{{PointModifyReasonCode}}",
+  "Point": 10
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -8811,7 +10075,7 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -8857,6 +10121,32 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### İade satırlarını ilk satışın indirimleriyle ilişkilendirme
+
+İlk faturanın `InvoiceHeaderID` değeri ile iade faturasının `ReturnInvoiceHeaderID` değeri farklı belgeleri gösterir. `ReturnInvoiceLines` her satış satırı ile onun iade satırını eşler: `InvoiceLine` ilk satır GUID'si, `ReturnInvoiceLine` iade satır GUID'sidir.
+
+`ProcessCode` işlem bağlamını belirtir; perakende işlem için `R` kullanımı gösterilir ve hedef kurulumda doğrulanmalıdır. Bu istek yeni bir iade faturasının ürün/miktar gövdesi değildir; önceden oluşturulmuş belgeler arasındaki indirim ilişkisini işler. Kimlikleri yeni üretmek yerine ilgili belgelerden alın.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 48,
+  "ProcessCode": "R",
+  "InvoiceHeaderID": "{{InvoiceHeaderID}}",
+  "ReturnInvoiceHeaderID": "{{ReturnInvoiceHeaderID}}",
+  "ReturnInvoiceLines": [
+    {
+      "InvoiceLine": "{{InvoiceLineID}}",
+      "ReturnInvoiceLine": "{{ReturnInvoiceLineID}}"
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -8879,7 +10169,7 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -9204,9 +10494,75 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=51` → `{"ModelType":51}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Tedarikçiden ürün kabulü. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Barkod veya ürün varyantıyla giriş
+
+Tedarikçi `VendorCode` ile, mal kabul deposu `WarehouseCode` ile belirtilir. Her satırda barkod veya ürün/varyant bilgisi ve kabul edilen `Qty1` gönderilir. Barkod metindir; miktarı açıkça yazın, varsayılan bir adet kabul edildiğini varsaymayın.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 51,
+  "VendorCode": "{{VendorCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    },
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### Sipariş satırına bağlı kabul
+
+`IsOrderBase: true` ile `OrderLineID` mevcut alış siparişinin satırına bağlanır. Sipariş başlık kimliği yerine satır GUID’sini kullanın. Miktar, ilgili siparişin teslim alınabilir kalan miktarına göre belirlenir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 51,
+  "VendorCode": "{{VendorCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsOrderBase": true,
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`ShippingNumber` belgenin numarasıdır; satır kimliği değildir. Yanıtta barkodun çözüldüğü ürün/varyantlar ve kaydedilen miktarlar kontrol edilir; bir istek gövdesinin geri dönmesi tek başına başarı kanıtı sayılmaz.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -9368,9 +10724,48 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=52` → `{"ModelType":52}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Konsinye müşteriye sipariş bazlı sevk. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Müşteri deposuna siparişten sevkiyat
+
+`CustomerCode` konsinye müşteriyi, `CustomerWarehouseCode` müşterinin teslim alacak deposunu belirtir. `WarehouseCode` ise sevkin kaynak deposudur. `OrderLineID` ve `Qty1` ile hangi sipariş satırından ne kadar sevk edileceği seçilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 52,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "CustomerWarehouseCode": "{{CustomerWarehouseCode}}",
+  "IsOrderBase": true,
+  "ShippingPostalAddressID": "{{ShippingPostalAddressID}}",
+  "BillingPostalAddressID": "{{BillingPostalAddressID}}",
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Adres ID’leri ilgili müşterinin kayıtlı GUID değerlerinden alınmalıdır. Kaynak depo ile müşteri deposunu birbirine karıştırmayın; satış ve konsinye süreçlerindeki stok etkileri kurulum kurallarıyla doğrulanır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -9700,9 +11095,48 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=54` → `{"ModelType":54}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+İhracat sevk emrinden irsaliye. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Sevk emri satırlarını sevk etme
+
+`DispOrderLineID` sevk emrinin satır kimliğidir. `IsOrderBase` ve önceki süreç bağlantısının birlikte nasıl uygulanacağı hedef işlem akışında doğrulanmalıdır; örnek kombinasyon her ihracat sevkiyatına zorunluluk olarak uygulanmaz.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 54,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsOrderBase": true,
+  "ExportFileNumber": "{{ExportFileNumber}}",
+  "ShippingPostalAddressID": "{{ShippingPostalAddressID}}",
+  "BillingPostalAddressID": "{{BillingPostalAddressID}}",
+  "Lines": [
+    {
+      "DispOrderLineID": "{{DispOrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+İhracat dosyası `ExportFileNumber` ile ilişkilendirilir. Boş veya sıfır GUID bir sevk emri satırını seçmez; gerçek satır kimliği ve sevk edilebilir miktar alınmalıdır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -9865,9 +11299,51 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=55` → `{"ModelType":55}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+İthalat mal kabulü. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Barkod ve varyantla mal kabul satırları
+
+`VendorCode` ithalat tedarikçisini belirtir. Barkodla seçilen veya ürün/renk/beden bilgileriyle tanımlanan satırlar aynı `Lines` dizisinde bulunabilir. Her satır için miktar açıkça gönderilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 55,
+  "VendorCode": "{{VendorCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    },
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+İthalat dosyası, lisans, yetki ve gümrük süreçlerine ait ek koşullar bu örnekten çıkarılamaz. Gereken referanslar kurulumdan alınır; kayıt sonucu yanıt ve belge kontrolüyle değerlendirilir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -10361,9 +11837,96 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=58` → `{"ModelType":58}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Perakende sipariş ve sevk emri bağlantıları. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Siparişten perakende irsaliye
+
+`IsOrderBase: true` ve mevcut `OrderLineID` ile sevk edilecek sipariş satırı seçilir. `UseOrderPrice` fiyatın siparişten kullanılmasıyla ilgili bayraktır; fiyat önceliği ve desteklenen akış ayrıca doğrulanmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 58,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "StoreCode": "{{StoreCode}}",
+  "IsOrderBase": true,
+  "UseOrderPrice": false,
+  "ShippingPostalAddressID": "{{ShippingPostalAddressID}}",
+  "BillingPostalAddressID": "{{BillingPostalAddressID}}",
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### Sevk emri üzerinden işlem
+
+Sevk emrine bağlı akışta `DispOrderLineID` kullanılır. `UseProcessFlow` süreç akışına ilişkin bayraktır; müşteri, depo ve sevk emrinin aynı işleme uygunluğu kontrol edilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 58,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "StoreCode": "{{StoreCode}}",
+  "IsOrderBase": true,
+  "UseProcessFlow": true,
+  "Lines": [
+    {
+      "DispOrderLineID": "{{DispOrderLineID}}",
+      "Qty1": 1,
+      "SalespersonCode": "{{SalespersonCode}}"
+    }
+  ]
+}
+```
+
+#### İrsaliyeyi faturaya dönüştürme
+
+Mevcut perakende irsaliyesinden fatura oluşturmak ayrı bir servis eylemidir. `ShippingNumber` dönüştürülecek irsaliyenin numarasıdır; `InvoiceDate`, `Series` ve `SeriesNumber` oluşacak faturanın tarih ve seri bilgilerini belirtir.
+
+`POST {{baseUrl}}/ShipmentService/ShipmentRToInvoice/{{token}}`
+
+```json
+{
+  "ModelType": 0,
+  "ShippingNumber": "{{ShippingNumber}}",
+  "POSTerminalID": 1,
+  "InvoiceDate": "2026-12-04",
+  "Series": "{{Series}}",
+  "SeriesNumber": 1,
+  "IsCompleted": true
+}
+```
+
+Bu gövde yalnız belirtilen özel eylem içindir; Model 58 ile genel kayıt isteği olarak gönderilmez. `POSTerminalID` alanının bu özel eylemdeki kabulü, numaralandırma kuralları ve irsaliyenin faturalanabilir durumu hedef sürümde doğrulanmalıdır. Başarı yanıtının biçimi canlıda doğrulanmamıştır. Zaman aşımında mevcut fatura oluşup oluşmadığı kontrol edilmeden tekrar dönüşüm istenmez.
+
+#### İşlem ve doğrulama notları
+
+Sipariş satırı ve sevk emri satırı farklı kimliklerdir. İrsaliyeyi faturaya dönüştürmek için ayrı `ShipmentService/ShipmentRToInvoice` eylemi bulunur; özel eylemin gövdesi `ModelType: 58` ile genel kayıt gövdesinin yerine kullanılmaz. Fatura oluşturma ayrı bir veri değiştirme işlemidir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -10529,9 +12092,50 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=59` → `{"ModelType":59}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Mağazalar arası siparişe bağlı transfer. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Kaynak ve hedef mağazayı seçme
+
+`StoreCode`/`WarehouseCode` kaynak, `ToStoreCode`/`ToWarehouseCode` hedef bağlamıdır. `OrderLineID` ile transfer siparişindeki satır seçilir; her satırın `Qty1` değeri ayrı belirlenir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 59,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToStoreCode": "{{ToStoreCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsOrderBase": true,
+  "IsTransferApproved": false,
+  "IsCompleted": true,
+  "StoreTransferType": 0,
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 5
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`IsCompleted` ile `IsTransferApproved` farklı alanlardır; belgeyi tamamlamak transferin onaylandığı anlamına gelmez. `StoreTransferType` enum değerleri: 0 None, 1 TransferToMainOffice, 2 StoreShipmentOrderBaseS2S. İşlem türü kurulum akışına uygun seçilir; 0 tüm transferler için evrensel seçim değildir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -10693,9 +12297,73 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=60` → `{"ModelType":60}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Toptan satış irsaliyesi. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Barkodla doğrudan sevk
+
+Doğrudan sevkiyat için ürün barkodu ve sevk miktarı gönderilir. `IsOrderBase: false` sipariş bazlı akışın kullanılmadığı senaryoyu gösterir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 60,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsOrderBase": false,
+  "UseOrderPrice": false,
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### Sevk emri satırından sevk
+
+Önceki süreç üzerinden sevkiyatta `DispOrderLineID` gerçek sevk emri satırına bağlanır. `SubCurrAccID` alt cari seçimi için GUID’dir; ilgili müşterinin kaydından alınmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 60,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsOrderBase": true,
+  "SubCurrAccID": "{{SubCurrAccID}}",
+  "ShippingPostalAddressID": "{{ShippingPostalAddressID}}",
+  "BillingPostalAddressID": "{{BillingPostalAddressID}}",
+  "Lines": [
+    {
+      "DispOrderLineID": "{{DispOrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Doğrudan ürün seçimiyle önceki süreç satırından sevk farklı senaryolardır. Fiyat devralma ve sipariş/sevk emri ilişkisinin kuralları ayrıca doğrulanır; adres, alt cari ve satır GUID’leri yeni üretilmez.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -11033,33 +12701,35 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 63,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
+  "IsOrderBase": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
-  ]
+  ],
+  "AddRemainingOrdersOnInventory": true
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Sipariş satırına bağlı rezervasyon
+
+`IsOrderBase` sipariş bağlantısını belirtir. `Lines[].OrderLineID` rezervasyon ayrılacak mevcut sipariş satırını, `Qty1` ayrılacak miktarı tanımlar.
+
+
+Sipariş satırının müşteri, ürün ve depo bağlamı rezervasyonla uyumlu olmalıdır. Yeni GUID üretmek mevcut satır bağlantısı oluşturmaz. `AddRemainingOrdersOnInventory` kalan siparişlerin stok değerlendirmesine dahil edilmesini isteyen bayraktır; fiili stok hesabı ve sınırları hedef kurulumda doğrulanır. `ReserveTypeCode: 1` gösterim değeridir; anlamı ve kullanılabilirliği kurulum/sözleşmeden kontrol edilir. Rezervasyon tahsilat veya sevkiyat işlemi değildir.
 
 ### Örnek response
 
@@ -11101,7 +12771,7 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -11282,33 +12952,38 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 65,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
+  "IsOrderBase": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
-  ]
+  ],
+  "StoreCode": "{{StoreCode}}",
+  "ReserveDate": "2026-12-04",
+  "ReserveTypeCode": 1,
+  "IsCompleted": true
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Sipariş satırına bağlı rezervasyon
+
+`IsOrderBase` sipariş bağlantısını belirtir. `Lines[].OrderLineID` rezervasyon ayrılacak mevcut sipariş satırını, `Qty1` ayrılacak miktarı tanımlar.
+
+
+Sipariş satırının müşteri, ürün ve depo bağlamı rezervasyonla uyumlu olmalıdır. Yeni GUID üretmek mevcut satır bağlantısı oluşturmaz. `AddRemainingOrdersOnInventory` kalan siparişlerin stok değerlendirmesine dahil edilmesini isteyen bayraktır; fiili stok hesabı ve sınırları hedef kurulumda doğrulanır. `ReserveTypeCode: 1` gösterim değeridir; anlamı ve kullanılabilirliği kurulum/sözleşmeden kontrol edilir. Rezervasyon tahsilat veya sevkiyat işlemi değildir.
 
 ### Örnek response
 
@@ -11350,7 +13025,7 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -11527,33 +13202,35 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 67,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
+  "IsOrderBase": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
-  ]
+  ],
+  "AddRemainingOrdersOnInventory": true
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Sipariş satırına bağlı rezervasyon
+
+`IsOrderBase` sipariş bağlantısını belirtir. `Lines[].OrderLineID` rezervasyon ayrılacak mevcut sipariş satırını, `Qty1` ayrılacak miktarı tanımlar.
+
+
+Sipariş satırının müşteri, ürün ve depo bağlamı rezervasyonla uyumlu olmalıdır. Yeni GUID üretmek mevcut satır bağlantısı oluşturmaz. `AddRemainingOrdersOnInventory` kalan siparişlerin stok değerlendirmesine dahil edilmesini isteyen bayraktır; fiili stok hesabı ve sınırları hedef kurulumda doğrulanır. `ReserveTypeCode: 1` gösterim değeridir; anlamı ve kullanılabilirliği kurulum/sözleşmeden kontrol edilir. Rezervasyon tahsilat veya sevkiyat işlemi değildir.
 
 ### Örnek response
 
@@ -11595,7 +13272,7 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -11665,6 +13342,32 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Seri numaralı kredi çeki veya hediye kartı
+
+Kart `SerialNumber` ile tanımlanır. `Amount` kart tutarını, `UsedAmount` kullanılan tutarı, `FirstValidDate` ve `LastValidDate` geçerlilik aralığını ifade eder. `IsSold` satış durumunu belirtir. Ürün tanımı `ItemCode` ve `ItemTypeCode` ile bağlanır; para birimi açıkça belirtilmelidir.
+
+Kullanılmış tutarı değiştiren bir istekte `SerialNumber` ile mevcut kart hedeflenir ve yeni `UsedAmount` değeri gönderilir. Bunun bir artırma komutu mu yoksa alan ataması mı olduğu ve bakiye hesaplama kuralları hedef sürümde doğrulanmalıdır. Aynı tutarı yeniden göndermek için güvenli tekrar garantisi varsaymayın. Kart kaydı Model68, kartın satış faturası Model77 ve satışta kartla ödeme farklı işlemlerdir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 68,
+  "SerialNumber": "{{GiftCardSerialNumber}}",
+  "ItemCode": "{{GiftCardItemCode}}",
+  "ItemTypeCode": 1,
+  "CurrencyCode": "TRY",
+  "Amount": 100,
+  "UsedAmount": 0,
+  "FirstValidDate": "2026-12-04T00:00:00",
+  "LastValidDate": "2027-12-04T00:00:00",
+  "IsSold": true
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -11700,7 +13403,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -11931,13 +13634,13 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InnerController`. Kab
 
 `POST {{baseUrl}}/InnerService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 70,
-  "OperationDate": "2026-01-01",
-  "OperationTime": "00:00:00",
+  "OperationDate": "2026-12-04T00:00:00",
+  "OperationTime": "10:00:00",
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
   "InWarehouseCode": "{{InWarehouseCode}}",
@@ -11947,6 +13650,18 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "ITAttributes": {}
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Set ürünün stok işlemi
+
+Bu işlem set ürün için birleştirme akışını yürütür. `POST {{baseUrl}}/InnerService/Post/{{token}}` kullanılır; genel entity kaydıyla karıştırılmamalıdır. `ProductCode` set ürününü, `Qty1` işlem miktarını, `InWarehouseCode` ve `OutWarehouseCode` giriş/çıkış depo bağlamını belirtir. Set kartının bileşenleri Model 4 ürün tanımında önceden hazırlanmalıdır. Giriş ve çıkış depolarının aynı veya farklı seçilmesinin kabulü, stok hareketinin yönü ve miktarı hedef iş akışında doğrulanmalıdır.
+
+#### İşlem saati ve dinamik özellikler
+
+`OperationDate` ISO tarih, `OperationTime` saat/süre metni olarak gösterilir. `ITAttributes` nesnesinin anahtarları kurulumdaki özellik tiplerinden türetilir; `ITAttNN` adlarını rastgele üretmeyin. Kullanılacak özellik kodları doğrulanmadığında nesne boş bırakılmıştır; bu, her kurulumda özelliklerin isteğe bağlı olduğu anlamına gelmez. Yanıt giriş nesnesini geri verebilir; stok işleminin sonucunu yalnız aynı gövdenin dönmesine bakarak doğrulamayın.
 
 ### Örnek response
 
@@ -11971,12 +13686,11 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.
 
-
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=70` → `{"ModelType":70}`.
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -12001,13 +13715,13 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InnerController`. Kab
 
 `POST {{baseUrl}}/InnerService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 71,
-  "OperationDate": "2026-01-01",
-  "OperationTime": "00:00:00",
+  "OperationDate": "2026-12-04T00:00:00",
+  "OperationTime": "10:00:00",
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
   "InWarehouseCode": "{{InWarehouseCode}}",
@@ -12017,6 +13731,18 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "ITAttributes": {}
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Set ürünün stok işlemi
+
+Bu işlem set ürün için ayırma akışını yürütür. `POST {{baseUrl}}/InnerService/Post/{{token}}` kullanılır; genel entity kaydıyla karıştırılmamalıdır. `ProductCode` set ürününü, `Qty1` işlem miktarını, `InWarehouseCode` ve `OutWarehouseCode` giriş/çıkış depo bağlamını belirtir. Set kartının bileşenleri Model 4 ürün tanımında önceden hazırlanmalıdır. Giriş ve çıkış depolarının aynı veya farklı seçilmesinin kabulü, stok hareketinin yönü ve miktarı hedef iş akışında doğrulanmalıdır.
+
+#### İşlem saati ve dinamik özellikler
+
+`OperationDate` ISO tarih, `OperationTime` saat/süre metni olarak gösterilir. `ITAttributes` nesnesinin anahtarları kurulumdaki özellik tiplerinden türetilir; `ITAttNN` adlarını rastgele üretmeyin. Kullanılacak özellik kodları doğrulanmadığında nesne boş bırakılmıştır; bu, her kurulumda özelliklerin isteğe bağlı olduğu anlamına gelmez. Yanıt giriş nesnesini geri verebilir; stok işleminin sonucunu yalnız aynı gövdenin dönmesine bakarak doğrulamayın.
 
 ### Örnek response
 
@@ -12041,12 +13767,11 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.
 
-
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=71` → `{"ModelType":71}`.
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -12104,6 +13829,37 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Gider pusulası ve muhasebe karşılığı
+
+Cari hesap `CurrAccCode` ile, muhasebe karşılığı `Lines[].GLAccCode` ile belirtilir. Satırdaki `Amount` işlem tutarıdır; `CostCenterCode` gerekiyorsa masraf merkezi tanımını taşır. Belge tarihini, ofisi ve para birimini işlem bağlamına uygun doldurun.
+
+Model 72, diğer dekont ve gider modelleriyle ortak alanlar taşısa da aynı işlem değildir. Model72 gider pusulası, Model100 borç dekontu, Model101 alacak dekontudur. Yönü değiştirmek için yalnız tutarın işaretini değiştirmeyin; doğru modeli ve cari türünü seçin. Muhasebe hesap kodu ve masraf merkezi gerçek kurulum tanımlarından alınır.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 72,
+  "CurrAccTypeCode": 1,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocumentNumber": "{{DocumentNumber}}",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "Lines": [
+    {
+      "GLAccCode": "{{GLAccCode}}",
+      "CostCenterCode": "{{CostCenterCode}}",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -12159,7 +13915,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -12217,19 +13973,31 @@ Somut kök: `NebimV3.CurrentAccounts.StoreVisitors`. Grup: Cari hesaplar. Örnek
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 73,
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
-  "CurrentDate": "2026-01-01T00:00:00",
-  "CurrentHour": 0,
-  "InVisitorCount": 0
+  "CurrentDate": "2026-12-04T00:00:00",
+  "CurrentHour": 10,
+  "InVisitorCount": 22,
+  "OutVisitorCount": 20
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Saatlik mağaza ziyaretçi sayısı
+
+`CurrentDate` sayım gününü, `CurrentHour` saat dilimini, `InVisitorCount` ve `OutVisitorCount` giriş/çıkış sayılarını taşır. Saat byte, sayaçlar Int32 sayısal alanlardır; string gönderilmez. Aynı mağaza/gün/saat için tekrar isteğin üzerine yazma mı toplama mı yaptığı katalogdan kesinleşmez; sayaç aktarımını tekrarlamadan önce hedef kaydı kontrol edin.
+
+#### Mağaza ve zaman dilimini eşleştirme
+
+`OfficeCode` ve `StoreCode` sayacın bağlı olduğu ofis ve mağazayı belirtir. `CurrentDate` ile `CurrentHour` birlikte saatlik zaman dilimini tanımlar. Ofis, mağaza ve saat bağlamını her aktarımda aynı biçimde kurun; giriş/çıkış sayılarının dönem toplamı mı yoksa artış değeri mi olduğunu hedef kayıt davranışıyla doğrulayın. `StoreTypeCode` bu modelin katalogdaki giriş alanı değildir; mağaza türü seçmek amacıyla gövdeye eklenmez. Alan uzunluklarında aşağıdaki sürümlü sözleşme tablosu esas alınır.
 
 ### Örnek response
 
@@ -12270,7 +14038,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -12318,6 +14086,32 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Kasadan merkezin banka hesabına nakit gönderme
+
+Kaynak kasa `CashAccountCode`, hedef banka hesabı `BankAccountCode` ile belirtilir. `Amount` gönderilen tutar, `TransferCharges` transfer masrafıdır. Bu modelde para birimi alanının adı `DocumentCurrencyCode` şeklindedir; diğer banka modellerindeki `DocCurrencyCode` ile değiştirilmez.
+
+`ExchangeRate` işlem kuru, `GLTypeCode` muhasebe türü tanımıdır. Kur ve masrafın toplam nakit/banka etkisine nasıl yansıtıldığı hedef kurulumda doğrulanmalıdır. `BankTransNumber` için yeni kayıt numaralama ve mevcut kaydı hedefleme davranışını doğrulamadan sabit bir belge numarası kullanmayın.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 74,
+  "CashAccountCode": "{{CashAccountCode}}",
+  "BankAccountCode": "{{BankAccountCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocumentNumber": "{{DocumentNumber}}",
+  "DocumentCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "Amount": 100,
+  "TransferCharges": 5
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -12356,7 +14150,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -12639,7 +14433,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. K
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -12661,22 +14455,73 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "ShipmentMethodCode": "{{ShipmentMethodCode}}",
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "SerialNumber": "{{GiftCardSerialNumber}}",
+      "GiftCardChargeAmount": 1
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
     }
   ]
 }
 ```
+
+
+### Hediye kartı satışı, yükleme tutarı ve ödeme
+
+Bu model kartın perakende satış faturasını oluşturmak için kullanılır. Müşteri ve mağaza/depo bağlamı üst seviyede, kartın seri numarası ve yükleme tutarı `Lines` içinde, tahsilat `Payments` içinde gösterilir.
+
+`SerialNumber`, `InvoiceLineGiftCard` tipinde giriş alanıdır; genel `InvoiceLine` alan tablosu kart satırının tüm özel alanlarını açıklamaz. `GiftCardChargeAmount` ve `Payments` özel girdileri için hedef sürümdeki destek ayrıca doğrulanmalıdır. Alanın genel tabloda olmaması isteğe bağlı olduğunu göstermez. Tahsilat tutarı ile karta yüklenen tutarın ilişkisini vergi ve kurulum kurallarıyla kontrol edin.
+
+İade senaryosu `IsReturn: true` ile gösterilebilir; kart bakiyesi, kullanım geçmişi ve iade kısıtları ayrıca kontrol edilir. Kartı oluşturmak/güncellemek Model68 işlemidir; müşterinin başka bir satışında kartı ödeme aracı olarak kullanmak bu fatura modeliyle aynı işlem değildir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 77,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "PosTerminalID": 1,
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsReturn": false,
+  "Lines": [
+    {
+      "SerialNumber": "{{GiftCardSerialNumber}}",
+      "GiftCardChargeAmount": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+### Ödeme yöntemleri ve tutar kontrolü
+
+`Payments` bloğunda 1 nakit, 2 kredi kartı, 3 satışta kredi çeki/hediye kartı, 4 banka havalesi/EFT, 7 iadede kredi çeki/hediye kartı kullanımı gösterilir. Bu özel kodların kabulü ve işlem türüyle uyumu hedef sürümde doğrulanmalıdır; her yöntem her modelde destekleniyor sayılmaz.
+
+Nakit için `Code` kasa hesabıdır; havalede banka/ödeme hesabını, kartla ödemede `CreditCardTypeCode` kart tanımını, kredi çeki kullanımında `Code` seri numarasını taşır. Boş kod ile geçerli hesap kodunu eşdeğer saymayın. Kredi çeki satış faturasıyla kartın ödeme aracı olarak kullanılması ayrı işlemlerdir.
+
+`Amount` JSON sayı, `CurrencyCode` string gönderilir. Para tutarını kültüre bağlı virgüllü metne çevirmeyin. Taksit sayısı için kabul edilen değerleri kurulumdan alın. Birden fazla ödeme satırı kullanılacaksa toplam ödeme, indirim/puan ve hesaplanan belge toplamıyla birlikte kontrol edilir.
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -12739,7 +14584,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -13437,33 +15282,37 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.DispatchOrderControll
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 82,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
+  "DispOrderDate": "2026-12-04",
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
+  "IsReturn": true,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İade yönünde perakende sevk emri
+
+`IsReturn: true` iade yönünü belirtir. `Lines[].OrderLineID` işlemle ilişkilendirilecek sipariş satırıdır; mevcut satırın GUID’si kullanılır.
+
+
+Belgenin iade yönünde oluşturulabilmesi, sipariş ilişkisi, kalan miktar ve depo kurallarına bağlıdır. Bu işlem doğrudan iade faturası veya ödeme iadesi oluşturduğu anlamına gelmez.
 
 ### Örnek response
 
@@ -13515,7 +15364,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -14712,39 +16561,44 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ProposalController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 90,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
   "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
+  "ProposalDate": "2026-12-04",
+  "ExpiredDate": "2026-12-31",
   "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "ProposalNumber": "{{ProposalNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "IsCompleted": true,
+  "IsCreditSale": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100,
+      "ITAtt01": "{{ITAtt01}}"
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Satış teklifi hazırlama
+
+`ProposalDate` teklif tarihi, `ExpiredDate` geçerlilik sonudur. `CustomerCode` müşteri hesabını belirtir. Ürün/varyant, miktar ve fiyat `Lines` dizisinde taşınır.
+
+
+`ITAtt01` satıra ait işlem özelliğidir; ürün kartı özelliğiyle aynı kabul edilmez. Teklif oluşturma sipariş veya fatura oluşturma değildir. Onay için Model 157; siparişe dönüşüm için Model 158 kullanımı ayrıca incelenir.
 
 ### Örnek response
 
@@ -14802,7 +16656,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -14912,6 +16766,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Cari hesaba kredi kartı ödemesi
+
+Cari hesap türü ve kodu üst seviyede, kart tanımı ve tutarı `Lines` içinde belirtilir. `CreditCardPaymentTypeCode: 3`, katalogdaki SalePayment değeridir. Model91 satırındaki taksit alanı `CreditCardInstallmentCount` adını taşır; satış modelinin `Payments[].InstallmentCount` alanıyla karıştırılmamalıdır.
+
+`CreditCardTypeCode` kart tanımından alınır. Taksit sayısı ve banka/terminal desteği hedef kurulumda kontrol edilmelidir; 0 değerinin bütün kartlar için geçerli olduğu varsayılmaz. Tam kart numarası örneğe veya loga yazılmamalıdır. Cari para birimi ve kurunu işlem para biriminden ayrı değerlendirerek hesaplanan tutarları kontrol edin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 91,
+  "CreditCardPaymentTypeCode": 3,
+  "CurrAccTypeCode": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "PaymentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "CreditCardInstallmentCount": 1,
+      "Amount": 100,
+      "DocCurrencyCode": "TRY",
+      "CurrAccCurrencyCode": "TRY",
+      "CurrAccExchangeRate": 1
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -14962,7 +16851,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -15049,6 +16938,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Müşteriye ek borç veya alacak hareketi
+
+Müşteri hesabı `CurrAccCode`, hareket türü `DebitTypeCode` ile belirtilir. `DebitTypeCode: 1`, katalogdaki Other değeridir. Satırda `DebitAmount` borç, `CreditAmount` alacak tutarını; `DebitReasonCode` kurulumda tanımlı neden kodunu taşır.
+
+Aynı satırda borç ve alacak taraflarını çelişen tutarlarla doldurmayın. Bir alacak hareketi için aşağıdaki gibi `CreditAmount: 100`, `DebitAmount: 0` gösterilebilir; hesap yönü ve muhasebe etkisi hedef kurulumda doğrulanmalıdır. `DueDate` satır vadesidir; belge tarihinden farklı olabilir. Neden kodunu genel bir sabit kabul etmeyin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 92,
+  "CurrAccTypeCode": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DebitTypeCode": 1,
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "Lines": [
+    {
+      "CreditAmount": 100,
+      "DebitAmount": 0,
+      "DebitReasonCode": "{{DebitReasonCode}}",
+      "DueDate": "2026-12-05T00:00:00",
+      "DocCurrencyCode": "TRY",
+      "ExchangeRate": 1
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -15100,7 +17024,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -15449,35 +17373,40 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ShipmentController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 95,
   "VendorCode": "{{VendorCode}}",
-  "InvoiceNumber": "{{InvoiceNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderAsnDate": "2026-12-04",
+  "IsReturn": true,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İade yönünde sipariş ASN bildirimi
+
+`IsReturn: true` ile iade yönü belirtilir. Tedarikçi `VendorCode`, bağlantılı alış siparişi satırı `OrderLineID`, ürün/varyant ve miktar `Lines` içinde tanımlanır.
+
+
+`OrderLineID` mevcut sipariş satırının GUID’sidir; yeni satırın kimliği olan `LineID` ile karıştırılmaz. Miktarın uygunluğu, sipariş bağlantısı ve belgenin iade yönündeki desteği hedef kurulumda doğrulanmalıdır. `DisableBeforeDoSave` gibi iç davranışa müdahale eden alanlar normal iş verisi olarak eklenmez.
 
 ### Örnek response
 
@@ -15531,7 +17460,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -15755,35 +17684,40 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ShipmentController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 97,
   "VendorCode": "{{VendorCode}}",
-  "InvoiceNumber": "{{InvoiceNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderAsnDate": "2026-12-04",
+  "IsReturn": true,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İade yönünde sipariş ASN bildirimi
+
+`IsReturn: true` ile iade yönü belirtilir. Tedarikçi `VendorCode`, bağlantılı alış siparişi satırı `OrderLineID`, ürün/varyant ve miktar `Lines` içinde tanımlanır.
+
+
+`OrderLineID` mevcut sipariş satırının GUID’sidir; yeni satırın kimliği olan `LineID` ile karıştırılmaz. Miktarın uygunluğu, sipariş bağlantısı ve belgenin iade yönündeki desteği hedef kurulumda doğrulanmalıdır. `DisableBeforeDoSave` gibi iç davranışa müdahale eden alanlar normal iş verisi olarak eklenmez.
 
 ### Örnek response
 
@@ -15837,7 +17771,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -15945,6 +17879,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Gelen havale / EFT ile cari hesap hareketi
+
+Model98 gelen havale/EFT işlemidir. Banka hesabı `Lines[].BankAccountCode`, karşı cari hesap `CurrAccCode` ve `CurrAccTypeCode` ile belirtilir. Satırlar somut `NebimV3.Banks.BankRemittanceEFTLine` sözleşmesindedir; genel banka satırının her alanını bu işlemde aynı şekilde yorumlamayın.
+
+`Amount` işlem tutarıdır. `CurrAccCurrencyCode` ve `CurrAccExchangeRate` cari tarafın para birimi ve kurunu belirtir. `TransferCharges` masraf tutarı, `IsTransferChargeIncluded` masrafın tutara dahil edilmesine ilişkin bayraktır; sonuçtaki net/brüt banka etkisi hedef kurulumda kontrol edilmelidir. `BankTransTypeCode: 4` kullanımını modelin belirlediği yönün yerine geçen serbest bir seçim saymayın. Gelen/gönderilen yönünü değiştirmek için doğru modeli seçin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 98,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "Amount": 100,
+      "BankAccountCode": "{{BankAccountCode}}",
+      "CurrAccCode": "{{CurrAccCode}}",
+      "CurrAccTypeCode": 1,
+      "CurrAccCurrencyCode": "TRY",
+      "CurrAccExchangeRate": 1,
+      "TransferCharges": 0,
+      "IsTransferChargeIncluded": false
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -16000,7 +17969,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -16088,6 +18057,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Kasa tahsilatı veya tediye
+
+`CashAccountCode` işlem yapılacak kasayı, `CashTransTypeCode` yönü belirler. Katalogdaki değerler 1 PaymentsIn (tahsilat), 2 PaymentsOut (tediye) şeklindedir. Karşı cari hesap ve tutar `Lines` içinde belirtilir.
+
+Kasa ve cari tarafın para birimi/kur bilgileri ayrı alanlarla taşınabilir. Tahsilat ile tediye yönünü yalnız tutarın işaretini değiştirerek belirlemeyin. `IsCompleted` gönderimi tek başına kasa hareketinin kaydedildiği anlamına gelmez; servis yanıtını ve hesaplanan hareketi kontrol edin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 99,
+  "CashTransTypeCode": 1,
+  "CashAccountCode": "{{CashAccountCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "CurrAccTypeCode": 3,
+      "CurrAccCode": "{{CurrAccCode}}",
+      "Amount": 100,
+      "DocCurrencyCode": "TRY",
+      "ExchangeRate": 1,
+      "CurrAccCurrencyCode": "TRY",
+      "CurrAccExchangeRate": 1
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -16138,7 +18142,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -16231,6 +18235,37 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Borç dekontu ve muhasebe satırları
+
+Cari hesap `CurrAccCode` ile, muhasebe karşılığı `Lines[].GLAccCode` ile belirtilir. Satırdaki `Amount` işlem tutarıdır; `CostCenterCode` gerekiyorsa masraf merkezi tanımını taşır. Belge tarihini, ofisi ve para birimini işlem bağlamına uygun doldurun.
+
+Model 100, diğer dekont ve gider modelleriyle ortak alanlar taşısa da aynı işlem değildir. Model72 gider pusulası, Model100 borç dekontu, Model101 alacak dekontudur. Yönü değiştirmek için yalnız tutarın işaretini değiştirmeyin; doğru modeli ve cari türünü seçin. Muhasebe hesap kodu ve masraf merkezi gerçek kurulum tanımlarından alınır.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 100,
+  "CurrAccTypeCode": 1,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocumentNumber": "{{DocumentNumber}}",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "Lines": [
+    {
+      "GLAccCode": "{{GLAccCode}}",
+      "CostCenterCode": "{{CostCenterCode}}",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -16286,7 +18321,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -16380,6 +18415,37 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Alacak dekontu ve muhasebe satırları
+
+Cari hesap `CurrAccCode` ile, muhasebe karşılığı `Lines[].GLAccCode` ile belirtilir. Satırdaki `Amount` işlem tutarıdır; `CostCenterCode` gerekiyorsa masraf merkezi tanımını taşır. Belge tarihini, ofisi ve para birimini işlem bağlamına uygun doldurun.
+
+Model 101, diğer dekont ve gider modelleriyle ortak alanlar taşısa da aynı işlem değildir. Model72 gider pusulası, Model100 borç dekontu, Model101 alacak dekontudur. Yönü değiştirmek için yalnız tutarın işaretini değiştirmeyin; doğru modeli ve cari türünü seçin. Muhasebe hesap kodu ve masraf merkezi gerçek kurulum tanımlarından alınır.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 101,
+  "CurrAccTypeCode": 1,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocumentNumber": "{{DocumentNumber}}",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "Lines": [
+    {
+      "GLAccCode": "{{GLAccCode}}",
+      "CostCenterCode": "{{CostCenterCode}}",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -16435,7 +18501,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -17550,9 +19616,49 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=109` → `{"ModelType":109}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Depolar arasında stok transferi. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Kaynak depodan hedef depoya barkodla transfer
+
+`WarehouseCode` kaynak depo, `ToWarehouseCode` hedef depodur. `ToOfficeCode` hedef ofisi belirtir. `InnerProcessType: 4`, sözleşmedeki TransferBetweenWarehouses işlem türüdür.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 109,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToOfficeCode": "{{ToOfficeCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "InnerProcessType": 4,
+  "AutoGenerateUniqueNumber": true,
+  "OperationDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsTransferApproved": true,
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`IsTransferApproved: true` onay bayrağını da gönderir; bu seçim iş akışına göre yapılmalıdır. Sadece belge oluşturmak amaçlanıyorsa otomatik onay verileceği varsayılmamalıdır. Barkodun hedef birim/varyant eşlemesi ve depo stok kuralları ayrıca uygulanır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -17802,9 +19908,62 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=111` → `{"ModelType":111}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Mağazalara ürün dağıtımı. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Kanal, ürün ve miktar eşleştirmesi
+
+`AllocationChannels` dağıtım hedeflerini, `AllocationProducts` dağıtılacak ürünleri, `AllocationProductQtys` ürün-hedef bazındaki miktarları taşır. Mağaza hedefi için `CurrAccTypeCode: 5` kullanılır.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 111,
+  "AllocationRuleCode": "{{AllocationRuleCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "AllocationChannels": [
+    {
+      "CurrAccTypeCode": 5,
+      "CurrAccCode": "{{StoreCode}}",
+      "SortOrder": 1
+    }
+  ],
+  "AllocationProducts": [
+    {
+      "SortOrder": 1,
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "AllocationQty1": 1
+    }
+  ],
+  "AllocationProductQtys": [
+    {
+      "CurrAccTypeCode": 5,
+      "CurrAccCode": "{{StoreCode}}",
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Aynı ürün ve hedef kodlarını üç koleksiyonda tutarlı eşleştirin. `AllocationQty1` ürün düzeyindeki dağıtım miktarını, `Qty1` hedefe ayrılan miktarı gösterir; kuralın miktarları nasıl hesapladığı ve hangi değerleri esas aldığı ayrıca doğrulanmalıdır. `ExtensionInfo` genel giriş sözleşmesinde bulunmaz; stok/satış istatistiklerini bu ad altında kaydedilebilir alanlar gibi göndermeyin.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -17887,9 +20046,59 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=112` → `{"ModelType":112}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Mağazalar arası transfer planı. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Planın mağaza ve ürün satırları
+
+`TransferPlanChannels` planın mağaza kapsamını, `TransferPlanProducts` ürünleri belirtir. `TransferPlanProductQtys` içinde kaynak ve hedef mağaza ile planlanan miktar eşleştirilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 112,
+  "TransferPlanRuleCode": "{{TransferPlanRuleCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "TransferPlanChannels": [
+    {
+      "StoreCode": "{{ToStoreCode}}",
+      "SortOrder": 1
+    }
+  ],
+  "TransferPlanProducts": [
+    {
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "SortOrder": 1
+    }
+  ],
+  "TransferPlanProductQtys": [
+    {
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "FromStoreCode": "{{FromStoreCode}}",
+      "ToStoreCode": "{{ToStoreCode}}",
+      "TransferQty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Plan oluşturmak, fiziksel stok transferinin tamamlandığı anlamına gelmez. `TransferPlanRuleCode` geçerli planlama tanımından alınır. `ExtensionInfo` genel giriş sözleşmesinde yoktur; istatistik/öneri bilgilerini kayıt alanı olarak varsaymayın.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -18003,26 +20212,36 @@ Somut kök: `NebimV3.Items.Color`. Grup: Ürün ve tanımlar. Örnek kanıtı: `
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 114,
   "ColorCode": "{{ColorCode}}",
-  "ColorCatalogCode1": "{{ColorCatalogCode1}}",
-  "ColorCatalogCode2": "{{ColorCatalogCode2}}",
-  "ColorCatalogCode3": "{{ColorCatalogCode3}}",
   "ColorDescription": "{{ColorDescription}}",
+  "ColorCatalogCode1": "{{ColorCatalogCode1}}",
   "ColorHex": "{{ColorHex}}",
   "Descriptions": [
     {
-      "Description": "ÖRNEK Description",
       "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
+      "Description": "{{ColorDescription}}"
+    },
+    {
+      "DataLanguageCode": "EN",
+      "Description": "{{ColorDescriptionEN}}"
     }
-  ]
+  ],
+  "IsBlocked": false
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Çok dilli renk tanımı
+
+`ColorCode` renk tanımının anahtarıdır. `ColorDescription` açıklamayı, `Descriptions` farklı dillerdeki karşılıkları, `ColorCatalogCode1/2/3` katalog sınıflarını taşır. `ColorHex` string alanıdır; kabul edilen renk gösterim biçimini hedef uygulamada doğrulayın. Tanımlanan kod ürünün `Variants` ve `Barcodes` renk alanlarında kullanılabilir; renk tanımı oluşturmak kendiliğinden ürün varyantı eklemez.
 
 ### Örnek response
 
@@ -18065,7 +20284,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -18096,26 +20315,35 @@ Somut kök: `NebimV3.Items.ItemDim1`. Grup: Ürün ve tanımlar. Örnek kanıtı
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 115,
   "ItemDim1Code": "{{ItemDim1Code}}",
-  "EraID": "{{exampleGuid}}",
   "ItemDim1Description": "{{ItemDim1Description}}",
-  "ItemDimType1": "{{ItemDimType1}}",
-  "ItemDimType10": "{{ItemDimType10}}",
-  "ItemDimType2": "{{ItemDimType2}}",
   "Descriptions": [
     {
-      "Description": "ÖRNEK Description",
       "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
+      "Description": "{{ItemDim1Description}}"
+    },
+    {
+      "DataLanguageCode": "EN",
+      "Description": "{{ItemDim1DescriptionEN}}"
     }
-  ]
+  ],
+  "SortOrder": 100,
+  "IsBlocked": false
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Beden/birinci boyut tanımı
+
+`ItemDim1Code` birinci boyut kodudur; sayısal görünümlü bedenler de string gönderilir. `Descriptions` dil bazında açıklama, `SortOrder` sıralama bilgisidir. `ItemDimType1`–`ItemDimType10` sınıflama alanları string değerlerdir ve hedef tanımlara göre doldurulur. Boyut tanımı ürün kartındaki varyantın yerine geçmez; ürün için renk/boyut kombinasyonu Model 4 üzerinden ayrıca tanımlanır.
 
 ### Örnek response
 
@@ -18158,7 +20386,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -18530,9 +20758,42 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=119` → `{"ModelType":119}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Ofis/mağaza deposunda sayım. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Barkodla sayım satırı
+
+`WarehouseCode` sayım yapılacak depoyu belirtir. Barkod ürün/varyantı, `Qty1` sayılan miktarı ifade eder. Ofis/mağaza deposu `OfficeCode` bağlamında seçilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 119,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Miktarı açıkça yazın; yalnız barkod göndermenin otomatik bir adet sayacağı varsayılmaz. Sayım fişi oluşturma ile stok sayım farklarını denkleştirme ayrı işlemlerdir; sayım kaydını otomatik stok düzeltmesi olarak değerlendirmeyin.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -18669,9 +20930,42 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=120` → `{"ModelType":120}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Müşteri deposunda sayım. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Barkodla sayım satırı
+
+`WarehouseCode` sayım yapılacak depoyu belirtir. Barkod ürün/varyantı, `Qty1` sayılan miktarı ifade eder. Müşteri deposu `CustomerCode` bağlamında seçilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 120,
+  "CustomerCode": "{{CustomerCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Miktarı açıkça yazın; yalnız barkod göndermenin otomatik bir adet sayacağı varsayılmaz. Sayım fişi oluşturma ile stok sayım farklarını denkleştirme ayrı işlemlerdir; sayım kaydını otomatik stok düzeltmesi olarak değerlendirmeyin.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -18935,6 +21229,41 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Gönderilen havale / EFT ile cari hesap hareketi
+
+Model122 gönderilen havale/EFT işlemidir. Banka hesabı `Lines[].BankAccountCode`, karşı cari hesap `CurrAccCode` ve `CurrAccTypeCode` ile belirtilir. Satırlar somut `NebimV3.Banks.BankRemittanceOfFundsEFTLine` sözleşmesindedir; genel banka satırının her alanını bu işlemde aynı şekilde yorumlamayın.
+
+`Amount` işlem tutarıdır. `CurrAccCurrencyCode` ve `CurrAccExchangeRate` cari tarafın para birimi ve kurunu belirtir. `TransferCharges` masraf tutarı, `IsTransferChargeIncluded` masrafın tutara dahil edilmesine ilişkin bayraktır; sonuçtaki net/brüt banka etkisi hedef kurulumda kontrol edilmelidir. `BankTransTypeCode: 5` kullanımını modelin belirlediği yönün yerine geçen serbest bir seçim saymayın. Gelen/gönderilen yönünü değiştirmek için doğru modeli seçin.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 122,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "DocCurrencyCode": "TRY",
+  "ExchangeRate": 1,
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "Amount": 100,
+      "BankAccountCode": "{{BankAccountCode}}",
+      "CurrAccCode": "{{CurrAccCode}}",
+      "CurrAccTypeCode": 1,
+      "CurrAccCurrencyCode": "TRY",
+      "CurrAccExchangeRate": 1,
+      "TransferCharges": 0,
+      "IsTransferChargeIncluded": false
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -18990,7 +21319,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -19227,9 +21556,47 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=124` → `{"ModelType":124}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Sair sarf çıkışı. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Ürün ve varyantla stok hareketi
+
+Sarf edilen ürünler kaynak depodan çıkış için seçilir. `ItemCode`, renk ve beden/boyut alanları ürünü; `Qty1` işlem miktarını belirtir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 124,
+  "InnerProcessType": 5,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`InnerProcessType: 5`, sözleşmedeki OtherConsumption değeridir. Model kodu ve işlem türü farklı kavramlardır; birini değiştirerek diğer modelin davranışı elde edileceği varsayılmaz. İşlemin stok/muhasebe etkileri kurulum kurallarına bağlıdır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -19368,9 +21735,47 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=125` → `{"ModelType":125}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Sair imalat girişi. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Ürün ve varyantla stok hareketi
+
+Üretilen ürünler giriş yapılacak depo için seçilir. `ItemCode`, renk ve beden/boyut alanları ürünü; `Qty1` işlem miktarını belirtir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 125,
+  "InnerProcessType": 6,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`InnerProcessType: 6`, sözleşmedeki OtherProduction değeridir. Model kodu ve işlem türü farklı kavramlardır; birini değiştirerek diğer modelin davranışı elde edileceği varsayılmaz. İşlemin stok/muhasebe etkileri kurulum kurallarına bağlıdır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -19755,38 +22160,60 @@ Somut kök: `NebimV3.CurrentAccounts.PotentialCustomer`. Grup: Cari hesaplar. Ö
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 129,
   "CurrAccCode": "{{CurrAccCode}}",
-  "FirstName": "ÖRNEK FirstName",
-  "LastName": "ÖRNEK LastName",
-  "CurrAccDescription": "ÖRNEK CurrAccDescription",
-  "CompanyCode": 1,
+  "PotentialCustomerDescription": "{{PotentialCustomerDescription}}",
+  "CurrAccDescription": "{{PotentialCustomerDescription}}",
   "OfficeCode": "{{OfficeCode}}",
-  "CurrencyCode": "TRY",
-  "Descriptions": [
+  "AccountOpeningDate": "2026-12-04T00:00:00",
+  "Communications": [
     {
-      "Description": "ÖRNEK Description",
-      "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
+      "CommunicationTypeCode": "{{CommunicationTypeCode}}",
+      "CommAddress": "{{CommAddress}}",
+      "CanSendAdvert": false
     }
   ],
   "PostalAddresses": [
     {
-      "PostalAddressID": "{{exampleGuid}}",
       "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
       "CountryCode": "{{CountryCode}}",
       "StateCode": "{{StateCode}}",
       "CityCode": "{{CityCode}}",
-      "DistrictCode": "{{DistrictCode}}",
-      "Address": "{{Address}}"
+      "DistrictCode": "{{DistrictCode}}"
+    }
+  ],
+  "CurrAccInformations": [
+    {
+      "Information": "{{Information}}"
+    }
+  ],
+  "CurrAccNotes": [
+    {
+      "PlainText": "{{PlainText}}",
+      "LangCode": "TR"
+    }
+  ],
+  "Salespersons": [
+    {
+      "SalespersonCode": "{{SalespersonCode}}",
+      "StartDate": "2026-12-04T00:00:00"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Müşteri adayı, not ve satış temsilcisi
+
+`PotentialCustomerDescription` aday açıklamasını, `CurrAccInformations` kısa bilgileri ve `CurrAccNotes` dil bazında notları taşır. `PlainText` düz metindir; `Notes` alanının zengin metin biçimi gerekiyorsa istemcinin RTF üretimi ayrıca doğrulanmalıdır. `Salespersons` temsilci kodu ve başlangıç tarihiyle ilişki kurar. İletişim/adres tür kodları string gönderilir. Aday oluşturmak otomatik olarak gerçek müşteri ve sipariş oluşturmaz; dönüştürme ayrı bir iş akışıdır.
 
 ### Örnek response
 
@@ -19845,7 +22272,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -20995,9 +23422,51 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=136` → `{"ModelType":136}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Önceki süreçlerin kalanlarıyla mağazaya anlık sevk. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Ürün ve hedef mağazayla anlık sevkiyat
+
+`ToStoreCode` ve `ToWarehouseCode` hedefi, `WarehouseCode` kaynak depoyu belirtir. Satırlarda sevk edilecek ürün/varyant ve miktar gönderilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 136,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToStoreCode": "{{ToStoreCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "UseOrderPrice": false,
+  "StoreTransferType": 0,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Bu model önceki süreçlerin kalanlarıyla anlık sevk akışına aittir. Hangi sipariş/rezervasyon kayıtlarının seçildiği ve kalan miktarın nasıl dağıtıldığı hedef ortamda doğrulanmalıdır; yalnız ürün göndermek belirli bir sipariş satırının seçildiğini kanıtlamaz. `StoreTransferType: 0` None değeridir; iş akışına göre uygun tür seçilir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
@@ -22495,6 +24964,29 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Alacak senedi oluşturma
+
+Senet kartında `ChequeCode` belge kodu, `CurrAccTypeCode` ve `CurrAccCode` ilgili cari hesap, `Amount` tutar, `CurrencyCode` para birimi ve `DueDate` vade tarihidir. Bu model senet belgesini tanımlar; portföye alma veya senet çıkış bordrosu oluşturma ayrı Model147 işlemidir.
+
+Belge kodunun otomatik üretileceği varsayılmaz; boş kod kabulünü ve numaralama kurallarını hedef kurulumda doğrulayın. Vade ISO tarih olarak, tutar JSON sayı olarak gönderilir. Aynı senet kodunun yeniden gönderilmesinin yeni kayıt mı güncelleme mi oluşturacağı kontrol edilmeden işlem tekrarlanmaz.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 145,
+  "ChequeCode": "{{ChequeCode}}",
+  "CurrAccTypeCode": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "CurrencyCode": "TRY",
+  "Amount": 100,
+  "DueDate": "2027-01-04T00:00:00"
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -22544,7 +25036,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -22621,6 +25113,29 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Borç senedi oluşturma
+
+Senet kartında `ChequeCode` belge kodu, `CurrAccTypeCode` ve `CurrAccCode` ilgili cari hesap, `Amount` tutar, `CurrencyCode` para birimi ve `DueDate` vade tarihidir. Bu model senet belgesini tanımlar; portföye alma veya senet çıkış bordrosu oluşturma ayrı Model147 işlemidir.
+
+Belge kodunun otomatik üretileceği varsayılmaz; boş kod kabulünü ve numaralama kurallarını hedef kurulumda doğrulayın. Vade ISO tarih olarak, tutar JSON sayı olarak gönderilir. Aynı senet kodunun yeniden gönderilmesinin yeni kayıt mı güncelleme mi oluşturacağı kontrol edilmeden işlem tekrarlanmaz.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 146,
+  "ChequeCode": "{{ChequeCode}}",
+  "CurrAccTypeCode": 1,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "CurrencyCode": "TRY",
+  "Amount": 100,
+  "DueDate": "2027-01-04T00:00:00"
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -22670,7 +25185,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -22750,6 +25265,35 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Alacak senedini portföye alma veya borç senedi çıkışı
+
+Senet hareketinde `ChequeTransTypeCode` bordro türünü, `Lines[].ChequeTypeCode` senet türünü ve `ChequeCode` önceden oluşturulan senedi seçer. Katalogda işlem türü 21 NR_InHand (alacak senedi portföye giriş), 51 NP_PresentedThirdPartyAccount (borç senedi çıkışı) değeridir.
+
+Portföye giriş için satırdaki `ChequeTypeCode: 2`, borç senedi çıkışı için `ChequeTypeCode: 4` kullanımı gösterilir. Tür kodlarını hedef kurulumun senet türleriyle doğrulayın. Alacak senedi Model145, borç senedi Model146 ile tanımlanır; hareket isteğinde yeni bir senet kimliği uydurulmaz.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 147,
+  "ChequeTransTypeCode": 21,
+  "CurrAccTypeCode": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "Lines": [
+    {
+      "ChequeTypeCode": 2,
+      "ChequeCode": "{{ChequeCode}}"
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -22801,7 +25345,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -23427,39 +25971,44 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ProposalController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 152,
   "CustomerCode": "{{CustomerCode}}",
-  "Description": "ÖRNEK Description",
   "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
+  "ProposalDate": "2026-12-04",
+  "ExpiredDate": "2026-12-31",
   "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "ProposalNumber": "{{ProposalNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "IsCompleted": true,
+  "IsCreditSale": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100,
+      "ITAtt01": "{{ITAtt01}}"
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Müşteri adayına satış teklifi
+
+`ProposalDate` teklif tarihi, `ExpiredDate` geçerlilik sonudur. `CustomerCode` bu işlemde müşteri adayı hesabını belirtir. Ürün/varyant, miktar ve fiyat `Lines` dizisinde taşınır.
+
+
+`ITAtt01` satıra ait işlem özelliğidir; ürün kartı özelliğiyle aynı kabul edilmez. Teklif oluşturma sipariş veya fatura oluşturma değildir. Onay için Model 157; adayı müşteriye ve teklifi siparişe dönüştürme için Model 159 kullanımı ayrıca incelenir.
 
 ### Örnek response
 
@@ -23517,7 +26066,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -24197,6 +26746,28 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Teklifleri onaylama ve onayı kaldırma
+
+`HeaderIDs` dizisine bir veya birden fazla mevcut teklifin `ProposalHeaderID` GUID’si yazılır. `IsConfirmed: true` onay, false onay kaldırma talebidir.
+
+```json
+{
+  "ModelType": 157,
+  "IsConfirmed": false,
+  "HeaderIDs": [
+    {
+      "ProposalHeaderID": "{{ProposalHeaderID}}"
+    }
+  ]
+}
+```
+
+`HeaderIDs` boş gönderilmez. Dizi birden fazla teklif alabilir; tümünün tek işlemde atomik tamamlanacağı veya kısmi başarının otomatik geri alınacağı varsayılmaz. Yanıtın istek gövdesini döndürmesi yeni sipariş kimliği anlamına gelmez.
+
 ### Örnek response
 
 Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğu kanıtı değildir.
@@ -24222,7 +26793,7 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -24263,6 +26834,17 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Tekliften sipariş oluşturma seçenekleri
+
+`ProposalNumber` dönüşecek teklifi seçer. `OrderDate` ve `OrderTime` yeni siparişin tarih/saatini, `OfficeCode` ve `WarehouseCode` işlem bağlamını belirler.
+
+
+`CreateReservation` rezervasyon oluşturma, `ReApplyDiscountOffers` kampanyaları yeniden uygulama talebidir. `PriceOption` için 0 teklif fiyatını kullanma, 1 fiyatı yeniden bulma kullanımını gösterir; desteklenen değerler ve hesaplama kuralları hedef sürümde doğrulanmalıdır. Başarı gövdesi istek nesnesi olabilir; oluşan sipariş kimliğinin otomatik ekleneceği varsayılmaz. Zaman aşımında yeni sipariş oluşturma isteği körlemesine tekrarlanmaz. İstek `POST {{baseUrl}}/ProposalService/Post/{{token}}` yoluna gönderilir.
+
 ### Örnek response
 
 Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğu kanıtı değildir.
@@ -24290,7 +26872,7 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -24331,6 +26913,17 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Tekliften sipariş oluşturma seçenekleri
+
+`ProposalNumber` dönüşecek teklifi seçer. `OrderDate` ve `OrderTime` yeni siparişin tarih/saatini, `OfficeCode` ve `WarehouseCode` işlem bağlamını belirler.
+
+
+`CreateReservation` rezervasyon oluşturma, `ReApplyDiscountOffers` kampanyaları yeniden uygulama talebidir. `PriceOption` için 0 teklif fiyatını kullanma, 1 fiyatı yeniden bulma kullanımını gösterir; desteklenen değerler ve hesaplama kuralları hedef sürümde doğrulanmalıdır. Bu işlem müşteri adayını müşteriye dönüştürme adımını da içerir; aday/müşteri eşleştirme kuralları ayrıca kontrol edilir. Başarı gövdesi istek nesnesi olabilir; oluşan sipariş kimliğinin otomatik ekleneceği varsayılmaz. Zaman aşımında yeni sipariş oluşturma isteği körlemesine tekrarlanmaz. İstek `POST {{baseUrl}}/ProposalService/Post/{{token}}` yoluna gönderilir.
+
 ### Örnek response
 
 Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğu kanıtı değildir.
@@ -24358,7 +26951,7 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

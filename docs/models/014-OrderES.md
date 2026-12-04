@@ -14,42 +14,51 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ayrıca doldurulur. Ödeme içeren işlemlerde `Payments` kullanımı ve gerekliliği işlem türüne göre doğrulanmalıdır.
 
 ```json
 {
   "ModelType": 14,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İhracat satış siparişi
+
+Model 14 ihracat satış siparişidir. Barkod veya ürün/varyant bilgileriyle satır oluşturulabilir; tahsilat bilgileri özel `Payments` bloğunda gönderilebilir.
+
+
+Bu modelin farklı bir müşteri türüne ait alanları otomatik kabul ettiği varsayılmaz. `StoreWarehouseCode` ve `OrdererStoreCode` gibi perakende süreci alanları genel ihracat siparişi sözleşmesinde doğrulanmamıştır; gövdeye körlemesine eklenmez. İnternet siparişi bilgileri için katalogdaki `OrdersViaInternetInfo` kullanılır; ödeme türü ile tahsilat türünün kod listeleri ayrıdır. Kampanya ve `Discounts` desteği hedef sürümde ayrıca doğrulanmalıdır.
+
+`Payments` özel entegratör girdisinin genel alan tablosunda tam şeması bulunmaz. Kart tanım kodu, ödeme türü eşlemesi, taksit sayısı ve tahsilat tutarı hedef sürümde doğrulanmalıdır; metadata’da görünmemesi isteğe bağlılık kanıtı değildir.
 
 ### Örnek response
 
@@ -110,7 +119,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

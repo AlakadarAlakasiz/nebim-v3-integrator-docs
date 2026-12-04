@@ -12,7 +12,7 @@ Somut kök: `NebimV3.Orders.RetailOrderDiscountOffer`. Grup: Siparişler. Örnek
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel alan şablonu ödeme bilgisiyle birlikte gösterilmiştir; asgari zorunlu alan listesi değildir. `Payments` gerekliliği, nakit ödeme için `PaymentType: 1` eşlemesi ve hesaplama eyleminin bu bloğu kabulü hedef sürümde doğrulanmalıdır.
 
 ```json
 {
@@ -45,9 +45,32 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 1,
+      "Code": "{{CashAccountCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Kampanya indirim sonucunu değerlendirme
+
+Perakende sipariş indirimi modeli, ürün ve müşteri bağlamıyla kampanya sonucunu değerlendirmede kullanılır. Hesaplama isteği için `GetModel` kullanımının hedef sürümdeki özel davranışı doğrulanmalıdır; genel kayıt yükleme çağrısıyla aynı olduğu varsayılmaz.
+
+
+Hesaplanan `WinningDiscountOfferSummary` koleksiyonunda `Amount` indirim tutarı, `DiscountOfferCode` kampanya kodu, `DiscountOfferDescription` açıklama, `IsRate` oran/tutar ayrımı, `Rate` oran, `Point` puan ve `SortOrder` sıralama bilgisini taşır. Bu alanlar tüm kurulumlarda dolu veya mevcut varsayılmaz. Kampanya sonucunu okumak satış siparişi Model 6 kaydının oluştuğunu göstermez.
+
+
+`Payments` genel metadata tablosunda tam şemayla tanımlı değildir. `Code` nakit kasa tanımını belirtmek için gösterilmiştir; bu kodun müşteri veya banka hesap koduyla aynı olduğu varsayılmaz.
 
 ### Örnek response
 
@@ -108,7 +131,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

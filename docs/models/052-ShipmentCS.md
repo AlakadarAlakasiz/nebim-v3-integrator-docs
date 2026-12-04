@@ -88,9 +88,48 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=52` → `{"ModelType":52}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Konsinye müşteriye sipariş bazlı sevk. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Müşteri deposuna siparişten sevkiyat
+
+`CustomerCode` konsinye müşteriyi, `CustomerWarehouseCode` müşterinin teslim alacak deposunu belirtir. `WarehouseCode` ise sevkin kaynak deposudur. `OrderLineID` ve `Qty1` ile hangi sipariş satırından ne kadar sevk edileceği seçilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 52,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "CustomerWarehouseCode": "{{CustomerWarehouseCode}}",
+  "IsOrderBase": true,
+  "ShippingPostalAddressID": "{{ShippingPostalAddressID}}",
+  "BillingPostalAddressID": "{{BillingPostalAddressID}}",
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Adres ID’leri ilgili müşterinin kayıtlı GUID değerlerinden alınmalıdır. Kaynak depo ile müşteri deposunu birbirine karıştırmayın; satış ve konsinye süreçlerindeki stok etkileri kurulum kurallarıyla doğrulanır.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

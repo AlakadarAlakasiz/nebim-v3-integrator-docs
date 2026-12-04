@@ -14,7 +14,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. K
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -49,9 +49,74 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
       "Amount": 1,
       "CurrencyCode": "TRY"
     }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 1,
+      "Code": "{{CashAccountCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
+    }
   ]
 }
 ```
+
+
+### Masraf faturası, cari türü ve ödeme
+
+Masraf faturası `VendorCode` ile belirlenen hesaba bağlanır. `VendorTypeCode: 1` tedarikçi, `8` personel anlamındadır. Personel giderinde personel hesabı; tedarikçi giderinde tedarikçi hesabı kullanılmalıdır. `ExpenseTypeCode` masraf tipini belirtir; kodun iş anlamını hedef kurulumdan alın.
+
+Masraf satırında `ItemCode`, `ItemTypeCode`, `Qty1` ve fiyat kullanılır. `ItemTypeCode: 4` kullanımını masraf kartının gerçek tipiyle doğrulayın. Satırlara `CostCenterCode` ve `CostCenterRates` ile masraf merkezi bilgisi verilebildiği gösterilmiştir; `CostCenterCode` alanı satırın genel metadata şemasında görünmediğinden desteği ayrıca doğrulanmalıdır. Dağıtım oranlarının birimi ve toplamı için kurulum kuralları geçerlidir.
+
+`Discounts` ile yüzde indirim aktarımı özel bir girdi biçimidir. `DiscountTypeCode`, `Value` ve `IsPercentage` alanlarının kabulü ve hesaplama sırası genel metadata'da doğrulanmış değildir; yalnız bu alanları göndererek indirimin kesin uygulanacağı varsayılmaz.
+
+`Payments` ödeme içeren masraf faturasıyla birlikte gösterilir; genel metadata tablosunda görünmemesi isteğe bağlı olduğunu göstermez. Desteği, zorunluluğu ve ödeme kodları işlem türüne göre doğrulanmalıdır. Nakit için `PaymentType: 1`, kasa hesabı için `Code` gösterilmiştir. Tahsilat/ödeme tutarı vergi ve indirimlerden sonraki hesaplanan belge toplamıyla eşleştirilmelidir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 23,
+  "VendorCode": "{{VendorCode}}",
+  "VendorTypeCode": 1,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "ExpenseTypeCode": 1,
+  "Lines": [
+    {
+      "ItemCode": "{{ExpenseItemCode}}",
+      "ItemTypeCode": 4,
+      "Qty1": 1,
+      "Price": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 1,
+      "Code": "{{CashAccountCode}}",
+      "CreditCardTypeCode": "",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+### Ödeme yöntemleri ve tutar kontrolü
+
+`Payments` bloğunda 1 nakit, 2 kredi kartı, 3 satışta kredi çeki/hediye kartı, 4 banka havalesi/EFT, 7 iadede kredi çeki/hediye kartı kullanımı gösterilir. Bu özel kodların kabulü ve işlem türüyle uyumu hedef sürümde doğrulanmalıdır; her yöntem her modelde destekleniyor sayılmaz.
+
+Nakit için `Code` kasa hesabıdır; havalede banka/ödeme hesabını, kartla ödemede `CreditCardTypeCode` kart tanımını, kredi çeki kullanımında `Code` seri numarasını taşır. Boş kod ile geçerli hesap kodunu eşdeğer saymayın. Kredi çeki satış faturasıyla kartın ödeme aracı olarak kullanılması ayrı işlemlerdir.
+
+`Amount` JSON sayı, `CurrencyCode` string gönderilir. Para tutarını kültüre bağlı virgüllü metne çevirmeyin. Taksit sayısı için kabul edilen değerleri kurulumdan alın. Birden fazla ödeme satırı kullanılacaksa toplam ödeme, indirim/puan ve hesaplanan belge toplamıyla birlikte kontrol edilir.
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -114,7 +179,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

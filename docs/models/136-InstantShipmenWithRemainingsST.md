@@ -84,9 +84,51 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=136` → `{"ModelType":136}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Önceki süreçlerin kalanlarıyla mağazaya anlık sevk. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Ürün ve hedef mağazayla anlık sevkiyat
+
+`ToStoreCode` ve `ToWarehouseCode` hedefi, `WarehouseCode` kaynak depoyu belirtir. Satırlarda sevk edilecek ürün/varyant ve miktar gönderilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 136,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToStoreCode": "{{ToStoreCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "UseOrderPrice": false,
+  "StoreTransferType": 0,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Bu model önceki süreçlerin kalanlarıyla anlık sevk akışına aittir. Hangi sipariş/rezervasyon kayıtlarının seçildiği ve kalan miktarın nasıl dağıtıldığı hedef ortamda doğrulanmalıdır; yalnız ürün göndermek belirli bir sipariş satırının seçildiğini kanıtlamaz. `StoreTransferType: 0` None değeridir; iş akışına göre uygun tür seçilir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

@@ -14,35 +14,40 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ShipmentController`. 
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ve işlem kuralları ayrıca doğrulanır.
 
 ```json
 {
   "ModelType": 95,
   "VendorCode": "{{VendorCode}}",
-  "InvoiceNumber": "{{InvoiceNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "IsReturn": false,
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderAsnDate": "2026-12-04",
+  "IsReturn": true,
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### İade yönünde sipariş ASN bildirimi
+
+`IsReturn: true` ile iade yönü belirtilir. Tedarikçi `VendorCode`, bağlantılı alış siparişi satırı `OrderLineID`, ürün/varyant ve miktar `Lines` içinde tanımlanır.
+
+
+`OrderLineID` mevcut sipariş satırının GUID’sidir; yeni satırın kimliği olan `LineID` ile karıştırılmaz. Miktarın uygunluğu, sipariş bağlantısı ve belgenin iade yönündeki desteği hedef kurulumda doğrulanmalıdır. `DisableBeforeDoSave` gibi iç davranışa müdahale eden alanlar normal iş verisi olarak eklenmez.
 
 ### Örnek response
 
@@ -96,7 +101,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

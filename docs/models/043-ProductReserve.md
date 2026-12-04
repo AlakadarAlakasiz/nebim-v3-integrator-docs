@@ -14,42 +14,49 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 43,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
   "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "POSTerminalID": 1,
+  "OrderDate": "2026-12-04T10:00:00",
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
+      "UsedBarcode": "{{UsedBarcode}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
     }
-  ]
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Barkod veya ürün koduyla rezervasyon
+
+Rezervasyon satırı `UsedBarcode` ile ya da `ItemCode` ve renk/boyut alanlarıyla hazırlanır. `Qty1` ayrılacak miktarı, `PriceVI` fiyat bilgisini taşır. Kök tarih alanı `OrderDate`, terminal alanı `POSTerminalID` olarak katalogda mevcuttur; fatura modeliyle aynı alan adları varsayılmaz. Rezervasyonun stok ayırma ve kullanılabilir miktara etkisi hedef iş akışında kontrol edilmelidir.
+
+#### Ödeme içeren rezervasyon akışı
+
+Genel şablon ödeme içeren akışı görünür kılmak için `Payments` içerir. Bu özel girdinin Model 43 için tam şeması ve işleme desteği metadata’da doğrulanmış değildir; hedef sürümde doğrulanmadan ödeme kaydı yapılacağı varsayılmaz. Bölümün bulunması her rezervasyonda zorunlu olduğu, genel alan tablosunda bulunmaması isteğe bağlı olduğu anlamına gelmez. Kart kodu 2 eşlemesi, kart tanımı ve tahsilat tutarı ayrıca doğrulanmalıdır. Ödeme desteği bulunmayan akışta bu bloğu kullanmayın.
 
 ### Örnek response
 
@@ -110,7 +117,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

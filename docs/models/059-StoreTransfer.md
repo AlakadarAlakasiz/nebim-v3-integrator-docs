@@ -84,9 +84,50 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=59` → `{"ModelType":59}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Mağazalar arası siparişe bağlı transfer. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Kaynak ve hedef mağazayı seçme
+
+`StoreCode`/`WarehouseCode` kaynak, `ToStoreCode`/`ToWarehouseCode` hedef bağlamıdır. `OrderLineID` ile transfer siparişindeki satır seçilir; her satırın `Qty1` değeri ayrı belirlenir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 59,
+  "CompanyCode": 1,
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToStoreCode": "{{ToStoreCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsOrderBase": true,
+  "IsTransferApproved": false,
+  "IsCompleted": true,
+  "StoreTransferType": 0,
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 5
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+`IsCompleted` ile `IsTransferApproved` farklı alanlardır; belgeyi tamamlamak transferin onaylandığı anlamına gelmez. `StoreTransferType` enum değerleri: 0 None, 1 TransferToMainOffice, 2 StoreShipmentOrderBaseS2S. İşlem türü kurulum akışına uygun seçilir; 0 tüm transferler için evrensel seçim değildir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

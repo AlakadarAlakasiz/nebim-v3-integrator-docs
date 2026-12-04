@@ -5,6 +5,7 @@
 ## İçerik
 
 - [238 modelin dizini ve ayrı model sayfaları](docs/MODELS.md)
+- [Kullanım açıklamalarıyla genişletilen 74 model](docs/ENRICHED-MODELS.md)
 - [HTTP, giriş ve hata rehberi](docs/HTTP-AND-ERRORS.md)
 - [Tüm modelleri içeren çevrimdışı Markdown](docs/ALL-MODELS.md)
 - [Aranabilir çevrimdışı HTML rehber](docs/index.html) — dosyayı indirdikten sonra tarayıcıda açın; GitHub HTML’yi doğrudan uygulama olarak çalıştırmaz.
@@ -33,6 +34,6 @@ python tools/build_docs.py
 node tools/verify_docs.mjs
 ```
 
-Girdi data/source-contracts.json içindeki sürümlü özgün sözleşme snapshot’ıdır; başka bir projeye veya yerel Nebim kurulumuna bağımlılık yoktur. Üretim çevrimdışıdır. Kaynak hash’leri ve doğrulama sınırları JSON raporunda bulunur. ZIP artifacts/ altında üretilir ve Git’e eklenmez.
+Girdi data/source-contracts.json içindeki sürümlü özgün sözleşme snapshot’ıdır; başka bir projeye veya yerel Nebim kurulumuna bağımlılık yoktur. Genişletilmiş model sayfaları `data/model-pages/` altında tutulur; üretici bu sayfaları ayrı model sayfasına ve toplu Markdown rehberine aktarır. Bu sayfalardaki düzenlemeleri üretimde kaybolmamaları için kaynak dosyaya uygulayın. Üretim çevrimdışıdır. Kaynak hash’leri ve doğrulama sınırları JSON raporunda bulunur. ZIP artifacts/ altında üretilir ve Git’e eklenmez.
 
 Nebim ve Nebim V3 adları ilgili hak sahiplerine aittir. Bu depo API kullanım bilgisini belgeler; ürünün kendisini veya resmi destek garantisini dağıtmaz.

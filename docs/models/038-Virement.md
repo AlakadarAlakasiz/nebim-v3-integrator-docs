@@ -12,7 +12,7 @@ Somut kök: `NebimV3.Payments.Virement`. Grup: Ödemeler. Örnek kanıtı: `meta
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -24,18 +24,56 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "DocumentDate": "2026-01-01T00:00:00",
   "LocalCurrencyCode": "TRY",
   "DocumentNumber": "{{DocumentNumber}}",
-  "Lines": [
+  "LineSource": [
     {
-      "LineID": "{{exampleGuid}}",
-      "CreditDebitHeaderID": "{{exampleGuid}}",
-      "DebitDebitHeaderID": "{{exampleGuid}}",
-      "DebitReasonCode": "{{DebitReasonCode}}",
-      "FTAtt01": "{{FTAtt01}}",
-      "FTAtt02": "{{FTAtt02}}"
+      "CreditCurrAccTypeCode": 3,
+      "CreditCurrAccCode": "{{CreditCurrAccCode}}",
+      "CreditDocCurrencyCode": "TRY",
+      "CreditExchangeRate": 1,
+      "CreditAmount": 100,
+      "DebitCurrAccTypeCode": 3,
+      "DebitCurrAccCode": "{{DebitCurrAccCode}}",
+      "DebitDocCurrencyCode": "TRY",
+      "DebitExchangeRate": 1,
+      "DebitAmount": 100
     }
   ]
 }
 ```
+
+
+### İki cari hesap arasında borç/alacak aktarımı
+
+Virman satırları `LineSource` dizisinde borç ve alacak taraflarını birlikte tanımlar. `CreditCurrAccCode` ve `DebitCurrAccCode` farklı taraflardır; ters yazılması aktarım yönünü değiştirir. Hesap türü 3 Customer, 4 RetailCustomer, 1 Vendor değeridir.
+
+Her tarafın para birimi, kuru ve tutarı ayrı belirtilir. Aynı para biriminde 100 TRY alacak ve 100 TRY borç basit bir aktarım gösterir; farklı para birimlerinde yalnız tutarları eşitlemek yeterli değildir. Kullanılacak kur ve yerel para dengesi doğrulanmalıdır. `LineSource` girdi biçimini `Lines` koleksiyonuyla aynı JSON şeması saymayın.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 38,
+  "OfficeCode": "{{OfficeCode}}",
+  "DocumentDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "LineSource": [
+    {
+      "CreditCurrAccTypeCode": 3,
+      "CreditCurrAccCode": "{{CreditCurrAccCode}}",
+      "CreditDocCurrencyCode": "TRY",
+      "CreditExchangeRate": 1,
+      "CreditAmount": 100,
+      "DebitCurrAccTypeCode": 3,
+      "DebitCurrAccCode": "{{DebitCurrAccCode}}",
+      "DebitDocCurrencyCode": "TRY",
+      "DebitExchangeRate": 1,
+      "DebitAmount": 100
+    }
+  ]
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -84,7 +122,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

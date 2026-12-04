@@ -14,7 +14,7 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. K
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel metadata alanları ve kullanım girdilerini birlikte gösteren şablondur; asgari zorunlu alan listesi değildir. Özel ödeme, indirim veya satır girdilerinin gerekliliği işlem türüne ve hedef sürüme göre doğrulanmalıdır. Kurulumdaki kodlar ayrıca doldurulur.
 
 ```json
 {
@@ -36,22 +36,73 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
   "ShipmentMethodCode": "{{ShipmentMethodCode}}",
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
-      "ItemTypeCode": 1,
-      "ItemCode": "{{ItemCode}}",
-      "ColorCode": "{{ColorCode}}",
-      "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "SerialNumber": "{{GiftCardSerialNumber}}",
+      "GiftCardChargeAmount": 1
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 1
     }
   ]
 }
 ```
+
+
+### Hediye kartı satışı, yükleme tutarı ve ödeme
+
+Bu model kartın perakende satış faturasını oluşturmak için kullanılır. Müşteri ve mağaza/depo bağlamı üst seviyede, kartın seri numarası ve yükleme tutarı `Lines` içinde, tahsilat `Payments` içinde gösterilir.
+
+`SerialNumber`, `InvoiceLineGiftCard` tipinde giriş alanıdır; genel `InvoiceLine` alan tablosu kart satırının tüm özel alanlarını açıklamaz. `GiftCardChargeAmount` ve `Payments` özel girdileri için hedef sürümdeki destek ayrıca doğrulanmalıdır. Alanın genel tabloda olmaması isteğe bağlı olduğunu göstermez. Tahsilat tutarı ile karta yüklenen tutarın ilişkisini vergi ve kurulum kurallarıyla kontrol edin.
+
+İade senaryosu `IsReturn: true` ile gösterilebilir; kart bakiyesi, kullanım geçmişi ve iade kısıtları ayrıca kontrol edilir. Kartı oluşturmak/güncellemek Model68 işlemidir; müşterinin başka bir satışında kartı ödeme aracı olarak kullanmak bu fatura modeliyle aynı işlem değildir.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 77,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "PosTerminalID": 1,
+  "InvoiceDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "IsReturn": false,
+  "Lines": [
+    {
+      "SerialNumber": "{{GiftCardSerialNumber}}",
+      "GiftCardChargeAmount": 100
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+### Ödeme yöntemleri ve tutar kontrolü
+
+`Payments` bloğunda 1 nakit, 2 kredi kartı, 3 satışta kredi çeki/hediye kartı, 4 banka havalesi/EFT, 7 iadede kredi çeki/hediye kartı kullanımı gösterilir. Bu özel kodların kabulü ve işlem türüyle uyumu hedef sürümde doğrulanmalıdır; her yöntem her modelde destekleniyor sayılmaz.
+
+Nakit için `Code` kasa hesabıdır; havalede banka/ödeme hesabını, kartla ödemede `CreditCardTypeCode` kart tanımını, kredi çeki kullanımında `Code` seri numarasını taşır. Boş kod ile geçerli hesap kodunu eşdeğer saymayın. Kredi çeki satış faturasıyla kartın ödeme aracı olarak kullanılması ayrı işlemlerdir.
+
+`Amount` JSON sayı, `CurrencyCode` string gönderilir. Para tutarını kültüre bağlı virgüllü metne çevirmeyin. Taksit sayısı için kabul edilen değerleri kurulumdan alın. Birden fazla ödeme satırı kullanılacaksa toplam ödeme, indirim/puan ve hesaplanan belge toplamıyla birlikte kontrol edilir.
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
 
 ### Örnek response
 
@@ -114,7 +165,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

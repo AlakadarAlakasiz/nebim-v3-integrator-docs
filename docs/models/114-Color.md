@@ -12,26 +12,36 @@ Somut kök: `NebimV3.Items.Color`. Grup: Ürün ve tanımlar. Örnek kanıtı: `
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 114,
   "ColorCode": "{{ColorCode}}",
-  "ColorCatalogCode1": "{{ColorCatalogCode1}}",
-  "ColorCatalogCode2": "{{ColorCatalogCode2}}",
-  "ColorCatalogCode3": "{{ColorCatalogCode3}}",
   "ColorDescription": "{{ColorDescription}}",
+  "ColorCatalogCode1": "{{ColorCatalogCode1}}",
   "ColorHex": "{{ColorHex}}",
   "Descriptions": [
     {
-      "Description": "ÖRNEK Description",
       "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
+      "Description": "{{ColorDescription}}"
+    },
+    {
+      "DataLanguageCode": "EN",
+      "Description": "{{ColorDescriptionEN}}"
     }
-  ]
+  ],
+  "IsBlocked": false
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Çok dilli renk tanımı
+
+`ColorCode` renk tanımının anahtarıdır. `ColorDescription` açıklamayı, `Descriptions` farklı dillerdeki karşılıkları, `ColorCatalogCode1/2/3` katalog sınıflarını taşır. `ColorHex` string alanıdır; kabul edilen renk gösterim biçimini hedef uygulamada doğrulayın. Tanımlanan kod ürünün `Variants` ve `Barcodes` renk alanlarında kullanılabilir; renk tanımı oluşturmak kendiliğinden ürün varyantı eklemez.
 
 ### Örnek response
 
@@ -74,7 +84,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

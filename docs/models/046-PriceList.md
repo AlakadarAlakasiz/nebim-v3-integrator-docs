@@ -14,32 +14,47 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.PriceListController`.
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 46,
-  "Description": "ÖRNEK Description",
   "CompanyCode": 1,
-  "OfficeCode": "{{OfficeCode}}",
+  "PriceGroupCode": "{{PriceGroupCode}}",
+  "PriceListDate": "2026-12-04T00:00:00",
+  "ValidDate": "2026-12-04T00:00:00",
+  "AutoGenerateUniqueNumber": true,
+  "IsTaxIncluded": false,
+  "IsCompleted": true,
+  "IsConfirmed": false,
   "DocCurrencyCode": "TRY",
-  "PriceListNumber": "{{PriceListNumber}}",
-  "ApplicationCode": "{{ApplicationCode}}",
+  "Description": "{{Description}}",
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
-      "Price": 1,
-      "DocCurrencyCode": "TRY"
+      "DocCurrencyCode": "TRY",
+      "PaymentPlanCode": "{{PaymentPlanCode}}",
+      "Price": 100.5,
+      "UnitOfMeasureCode": "{{UnitOfMeasureCode}}"
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Varyant ve ödeme planına göre fiyat listesi
+
+`PriceGroupCode` hedef fiyat grubunu, `PriceListDate` belge tarihini, `ValidDate` geçerlilik başlangıcını belirtir. `Lines` satırları ürün, varyant, ödeme planı, birim ve para birimine göre fiyat taşır. Fiyat listesi baz fiyat kaydıyla aynı model değildir; ürün kartındaki `BasePrices` ile karıştırmayın. `IsTaxIncluded` verginin fiyata dahil olma seçeneğidir; vergi oranı ürün/kurulum tanımlarından gelir.
+
+#### Numara, onay ve güncelleme
+
+`AutoGenerateUniqueNumber` otomatik numaralama talebidir; gerçek numara üretimi kurulumda doğrulanmalıdır. `IsCompleted` ve `IsConfirmed` ayrı durum alanlarıdır; tamamlanan listenin mutlaka onaylandığı varsayılmaz. Yeni kayıt isteğine salt okunur `HeaderID` eklemeyin. Mevcut listeyi güncellemek için belge anahtarı ve satır kimliklerini koruyun; `LineID` içeren bir yanıt yeni liste oluşturma gövdesi olarak kopyalanmamalıdır. Saat alanları `PriceListTime` ve `ValidTime` süre/saat metniyle ele alınır; ayrıntılı Ticks nesnesini zorunlu istek biçimi saymayın.
 
 ### Örnek response
 
@@ -89,7 +104,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

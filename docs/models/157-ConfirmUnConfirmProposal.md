@@ -28,6 +28,28 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Teklifleri onaylama ve onayı kaldırma
+
+`HeaderIDs` dizisine bir veya birden fazla mevcut teklifin `ProposalHeaderID` GUID’si yazılır. `IsConfirmed: true` onay, false onay kaldırma talebidir.
+
+```json
+{
+  "ModelType": 157,
+  "IsConfirmed": false,
+  "HeaderIDs": [
+    {
+      "ProposalHeaderID": "{{ProposalHeaderID}}"
+    }
+  ]
+}
+```
+
+`HeaderIDs` boş gönderilmez. Dizi birden fazla teklif alabilir; tümünün tek işlemde atomik tamamlanacağı veya kısmi başarının otomatik geri alınacağı varsayılmaz. Yanıtın istek gövdesini döndürmesi yeni sipariş kimliği anlamına gelmez.
+
 ### Örnek response
 
 Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğu kanıtı değildir.
@@ -53,7 +75,7 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

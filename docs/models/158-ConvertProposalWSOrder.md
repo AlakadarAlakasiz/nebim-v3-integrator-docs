@@ -30,6 +30,17 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Tekliften sipariş oluşturma seçenekleri
+
+`ProposalNumber` dönüşecek teklifi seçer. `OrderDate` ve `OrderTime` yeni siparişin tarih/saatini, `OfficeCode` ve `WarehouseCode` işlem bağlamını belirler.
+
+
+`CreateReservation` rezervasyon oluşturma, `ReApplyDiscountOffers` kampanyaları yeniden uygulama talebidir. `PriceOption` için 0 teklif fiyatını kullanma, 1 fiyatı yeniden bulma kullanımını gösterir; desteklenen değerler ve hesaplama kuralları hedef sürümde doğrulanmalıdır. Başarı gövdesi istek nesnesi olabilir; oluşan sipariş kimliğinin otomatik ekleneceği varsayılmaz. Zaman aşımında yeni sipariş oluşturma isteği körlemesine tekrarlanmaz. İstek `POST {{baseUrl}}/ProposalService/Post/{{token}}` yoluna gönderilir.
+
 ### Örnek response
 
 Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğu kanıtı değildir.
@@ -57,7 +68,7 @@ Kaynakta kök istek geri döner; değerler temsili. İşlemin başarılı olduğ
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

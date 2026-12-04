@@ -51,9 +51,59 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=112` → `{"ModelType":112}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Mağazalar arası transfer planı. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Planın mağaza ve ürün satırları
+
+`TransferPlanChannels` planın mağaza kapsamını, `TransferPlanProducts` ürünleri belirtir. `TransferPlanProductQtys` içinde kaynak ve hedef mağaza ile planlanan miktar eşleştirilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 112,
+  "TransferPlanRuleCode": "{{TransferPlanRuleCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "TransferPlanChannels": [
+    {
+      "StoreCode": "{{ToStoreCode}}",
+      "SortOrder": 1
+    }
+  ],
+  "TransferPlanProducts": [
+    {
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "SortOrder": 1
+    }
+  ],
+  "TransferPlanProductQtys": [
+    {
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "FromStoreCode": "{{FromStoreCode}}",
+      "ToStoreCode": "{{ToStoreCode}}",
+      "TransferQty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Plan oluşturmak, fiziksel stok transferinin tamamlandığı anlamına gelmez. `TransferPlanRuleCode` geçerli planlama tanımından alınır. `ExtensionInfo` genel giriş sözleşmesinde yoktur; istatistik/öneri bilgilerini kayıt alanı olarak varsaymayın.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

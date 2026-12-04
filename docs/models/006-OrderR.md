@@ -14,42 +14,242 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kab
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Genel kullanım şablonudur; asgari zorunlu alan listesi değildir. Kurulumdaki kodlar ayrıca doldurulur. Ödeme içeren işlemlerde `Payments` kullanımı ve gerekliliği işlem türüne göre doğrulanmalıdır.
 
 ```json
 {
   "ModelType": 6,
   "CustomerCode": "{{CustomerCode}}",
-  "OrderNumber": "{{OrderNumber}}",
-  "Description": "ÖRNEK Description",
-  "CompanyCode": 1,
   "OfficeCode": "{{OfficeCode}}",
-  "StoreCode": "{{StoreCode}}",
   "WarehouseCode": "{{WarehouseCode}}",
-  "OrderDate": "2026-01-01T00:00:00",
-  "DocCurrencyCode": "TRY",
-  "LocalCurrencyCode": "TRY",
-  "OrderTime": "00:00:00",
-  "DocumentNumber": "{{DocumentNumber}}",
-  "ShipmentMethodCode": "{{ShipmentMethodCode}}",
+  "OrderDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
   "Lines": [
     {
-      "LineID": "{{exampleGuid}}",
       "ItemTypeCode": 1,
       "ItemCode": "{{ItemCode}}",
       "ColorCode": "{{ColorCode}}",
       "ItemDim1Code": "{{ItemDim1Code}}",
-      "ItemDim2Code": "{{ItemDim2Code}}",
-      "ItemDim3Code": "{{ItemDim3Code}}",
       "Qty1": 1,
-      "Qty2": 0,
-      "Price": 1,
-      "Amount": 1,
-      "CurrencyCode": "TRY"
+      "PriceVI": 100
+    }
+  ],
+  "POSTerminalID": 1,
+  "StoreCode": "{{StoreCode}}",
+  "StoreWarehouseCode": "{{StoreWarehouseCode}}",
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
     }
   ]
 }
 ```
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Aşağıdaki kullanım örnekleri canlı serviste çalıştırılmamıştır; zorunlu alan listesi değildir. Kodlar, referanslar ve iş kuralları hedef kurulumda doğrulanmalıdır. Tarihler ISO biçiminde, model kodu ve miktarlar JSON sayı olarak gönderilir.
+
+#### Ürün kodu veya barkodla perakende sipariş
+
+Ürün ve varyant bilgileri `Lines` dizisinde, tahsilat `Payments` dizisinde belirtilir. Barkodla ürün seçmek için satırdaki ürün alanları yerine `UsedBarcode` kullanımı aşağıda gösterilir. `POSTerminalID` ve `StoreWarehouseCode` sipariş sözleşmesindeki alan adlarıdır.
+
+```json
+{
+  "Lines": [
+    {
+      "UsedBarcode": "{{UsedBarcode}}",
+      "Qty1": 1,
+      "PriceVI": 100,
+      "ITAtt01": "{{ITAtt01}}",
+      "SalespersonCode": "{{SalespersonCode}}"
+    }
+  ]
+}
+```
+
+Bu parça sipariş gövdesindeki `Lines` alanını tanımlar. Barkod string olarak korunur; baştaki sıfırlar silinmez. `ITAtt01` işlem satırı özelliği, `SalespersonCode` satış temsilcisi tanım kodudur; ürün ve kurulumla uyumları kontrol edilir.
+
+#### İndirim ve kampanya uygulama
+
+Satır indirimi `LDisRate1` gibi satır alanlarıyla, özel indirim aktarımı `Discounts` ile ifade edilir. Kampanya uygulama isteği `ApplyCampaign` alanıyla gönderilebilir.
+
+```json
+{
+  "ApplyCampaign": true,
+  "Lines": [
+    {
+      "ItemTypeCode": 1,
+      "ItemCode": "{{ItemCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1,
+      "PriceVI": 100,
+      "LDisRate1": 10
+    }
+  ],
+  "Discounts": [
+    {
+      "DiscountTypeCode": 1,
+      "Value": 5,
+      "IsPercentage": true
+    }
+  ]
+}
+```
+
+`Discounts` ve `ApplyCampaign` genel metadata tablosunda tam şemayla tanımlı değildir; kodlar, kampanya ile manuel indirimin birleşme sırası ve fiyat hesaplama davranışı hedef sürümde doğrulanmalıdır. Bu parça tam istek değildir. Tahsilat tutarını indirim öncesi fiyattan kopyalamayın; hesaplanan toplamı esas alın.
+
+#### Puan, indirim kuponu ve kredi çeki
+
+Puan kullanımı `UsedPoints`, kupon kullanımı `UsedVouchers` alanlarında belirtilir. Aşağıdaki parçalar alternatif kullanım alanlarını gösterir; aynı işlemde birlikte gönderilmeleri gerektiği anlamına gelmez.
+
+```json
+{
+  "UsedPoints": [
+    {
+      "PointTypeCode": "{{PointTypeCode}}",
+      "UsedAmount": 10
+    }
+  ],
+  "UsedVouchers": [
+    {
+      "VoucherTypeCode": "{{VoucherTypeCode}}",
+      "Rate": 10,
+      "SerialNumber": "{{VoucherSerialNumber}}",
+      "UsedAmount": 0
+    }
+  ]
+}
+```
+
+Bu özel girdilerin tam şeması genel alan tablosunda yoktur. Puanın parasal karşılığı, `UsedAmount` birimi, kuponun oran/tutar önceliği ve seri doğrulaması hedef kurulumda kontrol edilir. `Payments` içinde `PaymentType: 7` ve `SerialNumber` ile kredi çeki kullanımı da hedef sürümde doğrulanması gereken ayrı bir ödeme senaryosudur. Kart tahsilatı ile bölüştürmede ödeme toplamı, hesaplanan belge toplamıyla uyumlu olmalıdır.
+
+#### İnternet siparişi ve teslimat adresi
+
+İnternet siparişinde `IsSalesViaInternet` true yapılır; satış sitesi ve ödeme açıklaması `OrdersViaInternetInfo` içinde, teslimat adresi `PostalAddress` içinde belirtilir.
+
+```json
+{
+  "IsSalesViaInternet": true,
+  "DeliveryCompanyCode": "{{DeliveryCompanyCode}}",
+  "OrdersViaInternetInfo": {
+    "SalesURL": "https://shop.example.com",
+    "PaymentTypeCode": 1,
+    "PaymentTypeDescription": "Kredi kartı",
+    "PaymentAgent": "{{PaymentAgent}}",
+    "PaymentDate": "2026-12-04T10:00:00"
+  },
+  "PostalAddress": {
+    "Address": "{{DeliveryAddress}}",
+    "CountryCode": "{{CountryCode}}",
+    "StateCode": "{{StateCode}}",
+    "CityCode": "{{CityCode}}",
+    "DistrictCode": "{{DistrictCode}}"
+  }
+}
+```
+
+Bu bir ek alan parçasıdır. Müşteri kartındaki adres kullanılacaksa `BillingPostalAddressID` ve `ShippingPostalAddressID` ilgili müşterinin GUID değerleriyle gönderilebilir. `OrdersViaInternetInfo.PaymentTypeCode`, e-belge ödeme açıklaması enum’udur; `Payments[].PaymentType` ile aynı kod listesi değildir. Kart için internet bilgisi kodu 1’dir; tahsilat bloğundaki 2 eşlemesi ayrıca doğrulanmalıdır.
+
+#### Dövizli sipariş
+
+Belge para birimi `DocCurrencyCode`, kur bilgisi `ExchangeRate` ve `ExchangeTypeCode` ile belirtilir; tahsilatta `Payments[].CurrencyCode` ayrıca dikkate alınır.
+
+```json
+{
+  "DocCurrencyCode": "USD",
+  "ExchangeRate": 2,
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "USD",
+      "Amount": 100
+    }
+  ]
+}
+```
+
+Bu bir kök alan parçasıdır. Kur değeri gösterim amaçlıdır; güncel kur değildir. Fiyatın belge/yerel para karşılığı, kur tipi ve yuvarlama kuralları doğrulanmalıdır. Kurdan hareketle tutarı kendiliğinden bölmeyin veya çarpmayın.
+
+#### Optik ürün bağlantısı
+
+Optik sipariş bilgileri `OrderOpticalProducts` koleksiyonunda taşınır. `OrderOpticalProductID`, satır ile optik ürün bilgisinin ilişkilendirilmesinde kullanılan GUID’dir.
+
+```json
+{
+  "OrderOpticalProducts": [
+    {
+      "OrderOpticalProductID": "{{OrderOpticalProductID}}",
+      "ProtocolNumber": "{{ProtocolNumber}}"
+    }
+  ]
+}
+```
+
+Bu bir ek alan parçasıdır. Satırdaki `OrderOpticalProductLine` özel girdisi ile `LeftRightFrame` ve `DistanceReading` değerlerinin tam şeması genel katalogdan doğrulanmamıştır; doğru alt tip ve kodlar belirlenmeden üretime gönderilmemelidir.
+
+#### Teslimat yerini değiştirme
+
+Mevcut siparişin teslimat ofisi, mağazası ve deposu özel eylem üzerinden değiştirilir. Yalnız gönderilen `OfficeCode`, `StoreCode`, `StoreWarehouseCode` alanları koşullu güncellenir.
+
+`POST {{baseUrl}}/OrderService/ChangeDeliveryLocation/{{token}}`
+
+```json
+{
+  "ModelType": 6,
+  "OrderNumber": "{{OrderNumber}}",
+  "OfficeCode": "{{DeliveryOfficeCode}}",
+  "StoreCode": "{{DeliveryStoreCode}}",
+  "StoreWarehouseCode": "{{DeliveryWarehouseCode}}"
+}
+```
+
+Bu eylem ModelType 6 bekler. Siparişi numarayla yükleme desteği ve teslimat kısıtları hedef ortamda doğrulanmalıdır; yeni sipariş oluşturma isteği olarak kullanılmaz.
+
+#### Siparişi faturaya dönüştürme
+
+Fatura oluşturma ayrı bir servis işlemidir. `OrderHeaderID` siparişin başlık GUID’si, `OrderLineIDs[].LineID` faturalanacak mevcut sipariş satırının GUID’sidir.
+
+`POST {{baseUrl}}/OrderService/OrderRToInvoice/{{token}}`
+
+```json
+{
+  "ModelType": 0,
+  "OrderHeaderID": "{{OrderHeaderID}}",
+  "InvoiceDate": "2026-12-04",
+  "Series": "{{Series}}",
+  "SeriesNumber": 1,
+  "OrderLineIDs": [
+    {
+      "LineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ],
+  "Payments": [
+    {
+      "PaymentType": 2,
+      "Code": "",
+      "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+      "InstallmentCount": 1,
+      "CurrencyCode": "TRY",
+      "Amount": 100
+    }
+  ],
+  "IsCompleted": true
+}
+```
+
+Bu özel eylemin gövdesi genel `/IntegratorService/Post` çağrısında kullanılmaz. Seçili satır miktarı kalan faturalanabilir miktarla uyumlu olmalıdır. Ödeme ve seri numarası gereklilikleri hedef sürümde doğrulanır.
+
+`Payments` özel entegratör girdisinin genel alan tablosunda tam şeması bulunmaz. Kart tanım kodu, ödeme türü eşlemesi, taksit sayısı ve tahsilat tutarı hedef sürümde doğrulanmalıdır; metadata’da görünmemesi isteğe bağlılık kanıtı değildir.
 
 ### Örnek response
 
@@ -110,7 +310,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

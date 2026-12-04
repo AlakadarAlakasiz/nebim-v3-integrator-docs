@@ -14,38 +14,114 @@ Kısıtlı controller kabul envanteri: `NebimV3.Integrator.RetailCustomerControl
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu alan listesi veya canlı başarı kaydı değildir. Yer tutucular ve kurulumdaki iş kuralları tamamlanmalıdır.
 
 ```json
 {
   "ModelType": 3,
   "CurrAccCode": "{{CurrAccCode}}",
-  "FirstName": "ÖRNEK FirstName",
-  "LastName": "ÖRNEK LastName",
-  "CurrAccDescription": "ÖRNEK CurrAccDescription",
-  "CompanyCode": 1,
+  "FirstName": "{{FirstName}}",
+  "LastName": "{{LastName}}",
+  "IsIndividualAcc": true,
   "OfficeCode": "{{OfficeCode}}",
-  "CurrencyCode": "TRY",
-  "Descriptions": [
-    {
-      "Description": "ÖRNEK Description",
-      "DataLanguageCode": "TR",
-      "DataLanguageDescription": "{{DataLanguageDescription}}"
-    }
-  ],
+  "DataLanguageCode": "TR",
+  "AccountOpeningDate": "2026-12-04T00:00:00",
   "PostalAddresses": [
     {
-      "PostalAddressID": "{{exampleGuid}}",
       "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
       "CountryCode": "{{CountryCode}}",
       "StateCode": "{{StateCode}}",
       "CityCode": "{{CityCode}}",
-      "DistrictCode": "{{DistrictCode}}",
-      "Address": "{{Address}}"
+      "DistrictCode": "{{DistrictCode}}"
+    }
+  ],
+  "Communications": [
+    {
+      "CommunicationTypeCode": "{{CommunicationTypeCode}}",
+      "CommAddress": "{{CommAddress}}",
+      "CanSendAdvert": false
     }
   ]
 }
 ```
+
+### Kullanım açıklamaları ve senaryolar
+
+Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+
+#### Müşteri oluşturma, adres ve iletişim
+
+`CurrAccCode` gerçek iş anahtarıdır. Otomatik müşteri kodu üretimi kurulumda doğrulanmadan boş kod göndermeyin. `PostalAddresses` birden fazla adres türünü, `Communications` birden fazla iletişim kanalını taşır. `CommunicationTypeCode` ve `AddressTypeCode` string tanım kodlarıdır; telefon ve e-posta kodlarını kurulumdan alın. Telefon, kimlik numarası ve barkod gibi değerler sayı yerine string tutulmalıdır. `CanSendAdvert` iletişim izni bilgisidir; izin verilmeden true yapılmamalıdır.
+
+#### Mevcut müşteriye adres ekleme
+
+Müşteriyi `CurrAccCode` ile hedefleyip adres koleksiyonunu gönderin. Mevcut adresi güncellerken mevcut `PostalAddressID` korunmalıdır. Koleksiyonda gönderilmeyen adresler otomatik silinmiş sayılmaz. Yeni adresin kimlik/varsayılan ataması kurulumun kayıt kurallarına bağlıdır.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "PostalAddresses": [
+    {
+      "AddressTypeCode": "{{AddressTypeCode}}",
+      "Address": "{{Address}}",
+      "CountryCode": "{{CountryCode}}",
+      "StateCode": "{{StateCode}}",
+      "CityCode": "{{CityCode}}",
+      "DistrictCode": "{{DistrictCode}}"
+    }
+  ]
+}
+```
+
+#### Müşteri özellikleri
+
+`Attributes` müşteri özelliği bağlantılarını taşır. Satırda `AttributeTypeCode` ile özellik türü ve `AttributeCode` ile tanım kodu kullanımı vardır. Koleksiyonun somut satır şeması genel katalogda çözülemediği için hedef sürümde ayrıca doğrulanmalıdır; herhangi bir tür numarasının marka, cinsiyet veya segment anlamına geldiği varsayılmaz.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Attributes": [
+    {
+      "AttributeTypeCode": 1,
+      "AttributeCode": "{{AttributeCode}}"
+    }
+  ]
+}
+```
+
+#### Kişisel bilgiler ve müşteri kartları
+
+`CurrAccPersonalInfo` nesnesinde doğum tarihi, doğum yeri, `GenderCode` ve `IsMarried` alanlarının kullanımı bulunur. Kök sözleşme bu nesneyi genel bir element olarak sunar; somut `CurrAccPersonalInfo` tipindeki alanların bu kökteki çalışma zamanı eşlemesi ayrıca doğrulanmalıdır. Tarihler ISO biçimindedir. `CustomerPresentCards` içinde `PresentCardTypeCode`, `CardNumber`, `ActivationStatusCode` ve `LastValidDate` ile kart bilgisi verilebilir. Aktivasyon durum kodlarının anlamı hedef tanımlardan alınır; kart eklemek tek başına kullanılabilir bakiye veya aktif kart garantisi değildir.
+
+#### Kişisel veri onayları
+
+`CurrAccPersonalDataConfirmations` içinde form türü, durum, tarih ve iletişim izinleri tutulur. Form ve durum kodları kurulumdan alınmalıdır. Bu alanları yalnız mevcut ve doğrulanmış onaya göre doldurun; müşteri kaydının oluşturulması onay verilmesi anlamına gelmez. Parça müşteri gövdesinin köküne eklenir.
+
+```json
+{
+  "CurrAccPersonalDataConfirmations": [
+    {
+      "ConfirmationDate": "2026-12-04T10:00:00",
+      "ConfirmationFormTypeCode": "{{ConfirmationFormTypeCode}}",
+      "FormNumber": "{{FormNumber}}",
+      "ConfirmationFormStatusCode": "{{ConfirmationFormStatusCode}}",
+      "CanShareWithThirdParty": false,
+      "CanShareWithForeignCountries": false,
+      "CallPermission": false,
+      "SmsPermission": false,
+      "EmailPermission": false,
+      "AddressPermission": false
+    }
+  ]
+}
+```
+
+#### E-fatura mükellefiyeti ve yanıt kimlikleri
+
+`IsSubjectToEInvoice` mükellefiyet bilgisidir; adres, vergi/kimlik ve e-belge kuralları ayrıca sağlanmalıdır. True göndermek e-fatura oluşturma veya gönderme işlemi değildir. Yanıttaki `PostalAddressID` ve `CommunicationID` gibi kimlikleri daha sonraki güncellemeler için saklayın. Eski yanıt tarihleri `/Date(...)/` biçiminde gelebilir; bir yanıtı bütün alanlarıyla yeni müşteri isteğine kopyalamayın.
 
 ### Örnek response
 
@@ -103,7 +179,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

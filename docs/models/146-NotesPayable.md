@@ -38,6 +38,29 @@ Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
 }
 ```
 
+
+### Borç senedi oluşturma
+
+Senet kartında `ChequeCode` belge kodu, `CurrAccTypeCode` ve `CurrAccCode` ilgili cari hesap, `Amount` tutar, `CurrencyCode` para birimi ve `DueDate` vade tarihidir. Bu model senet belgesini tanımlar; portföye alma veya senet çıkış bordrosu oluşturma ayrı Model147 işlemidir.
+
+Belge kodunun otomatik üretileceği varsayılmaz; boş kod kabulünü ve numaralama kurallarını hedef kurulumda doğrulayın. Vade ISO tarih olarak, tutar JSON sayı olarak gönderilir. Aynı senet kodunun yeniden gönderilmesinin yeni kayıt mı güncelleme mi oluşturacağı kontrol edilmeden işlem tekrarlanmaz.
+
+Aşağıdaki kullanım isteği canlı başarı yakalaması değildir. Kodlar ve GUID yer tutucuları hedef işlemden alınır; JSON örneği doğrudan servis gövdesine yazılır.
+
+```json
+{
+  "ModelType": 146,
+  "ChequeCode": "{{ChequeCode}}",
+  "CurrAccTypeCode": 1,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "CurrencyCode": "TRY",
+  "Amount": 100,
+  "DueDate": "2027-01-04T00:00:00"
+}
+```
+
+Alanların metadata’da bulunması iş kuralları bakımından isteğe bağlı olduklarını göstermez. HTTP durumuyla birlikte `ExceptionMessage`, `Exception` ve gövdedeki hata `StatusCode` değerlendirilir. Zaman aşımında ilk işlemin sonucu sorgulanmadan yeniden yazma yapılmaz.
+
 ### Örnek response
 
 Metadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.
@@ -87,7 +110,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, istek modelinin `ModelType` değerini 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 

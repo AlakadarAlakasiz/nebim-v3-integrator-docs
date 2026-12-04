@@ -51,9 +51,62 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=111` → `{"ModelType":111}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Mağazalara ürün dağıtımı. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Kanal, ürün ve miktar eşleştirmesi
+
+`AllocationChannels` dağıtım hedeflerini, `AllocationProducts` dağıtılacak ürünleri, `AllocationProductQtys` ürün-hedef bazındaki miktarları taşır. Mağaza hedefi için `CurrAccTypeCode: 5` kullanılır.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 111,
+  "AllocationRuleCode": "{{AllocationRuleCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-12-04T10:00:00",
+  "AllocationChannels": [
+    {
+      "CurrAccTypeCode": 5,
+      "CurrAccCode": "{{StoreCode}}",
+      "SortOrder": 1
+    }
+  ],
+  "AllocationProducts": [
+    {
+      "SortOrder": 1,
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "AllocationQty1": 1
+    }
+  ],
+  "AllocationProductQtys": [
+    {
+      "CurrAccTypeCode": 5,
+      "CurrAccCode": "{{StoreCode}}",
+      "ProductCode": "{{ProductCode}}",
+      "ColorCode": "{{ColorCode}}",
+      "ItemDim1Code": "{{ItemDim1Code}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### İşlem ve doğrulama notları
+
+Aynı ürün ve hedef kodlarını üç koleksiyonda tutarlı eşleştirin. `AllocationQty1` ürün düzeyindeki dağıtım miktarını, `Qty1` hedefe ayrılan miktarı gösterir; kuralın miktarları nasıl hesapladığı ve hangi değerleri esas aldığı ayrıca doğrulanmalıdır. `ExtensionInfo` genel giriş sözleşmesinde bulunmaz; stok/satış istatistiklerini bu ad altında kaydedilebilir alanlar gibi göndermeyin.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 

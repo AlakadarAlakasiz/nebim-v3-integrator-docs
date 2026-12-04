@@ -88,9 +88,96 @@ GetModel için güvenilir yazılabilir anahtar adayı çıkarılamadı; uydurma 
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=58` → `{"ModelType":58}`.
 
+`NewModel` yalnız model kodunu döndürür; tüm alanları veya zorunlulukları içeren bir belge şablonu sağlamaz. Genel GetModel/Delete desteği ve iş anahtarları model bazında doğrulanmalıdır.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki `ModelType: 0`, isteğin model kodunu 0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+
+### Kullanım senaryoları ve alan açıklamaları
+
+Perakende sipariş ve sevk emri bağlantıları. Örnekler canlı serviste çalıştırılmamıştır; kurulum kodları, iş kuralları ve zorunluluklar ayrıca doğrulanmalıdır.
+
+#### Siparişten perakende irsaliye
+
+`IsOrderBase: true` ve mevcut `OrderLineID` ile sevk edilecek sipariş satırı seçilir. `UseOrderPrice` fiyatın siparişten kullanılmasıyla ilgili bayraktır; fiyat önceliği ve desteklenen akış ayrıca doğrulanmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 58,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "StoreCode": "{{StoreCode}}",
+  "IsOrderBase": true,
+  "UseOrderPrice": false,
+  "ShippingPostalAddressID": "{{ShippingPostalAddressID}}",
+  "BillingPostalAddressID": "{{BillingPostalAddressID}}",
+  "Lines": [
+    {
+      "OrderLineID": "{{OrderLineID}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+#### Sevk emri üzerinden işlem
+
+Sevk emrine bağlı akışta `DispOrderLineID` kullanılır. `UseProcessFlow` süreç akışına ilişkin bayraktır; müşteri, depo ve sevk emrinin aynı işleme uygunluğu kontrol edilir.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 58,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ShippingDate": "2026-12-04T10:00:00",
+  "IsCompleted": true,
+  "StoreCode": "{{StoreCode}}",
+  "IsOrderBase": true,
+  "UseProcessFlow": true,
+  "Lines": [
+    {
+      "DispOrderLineID": "{{DispOrderLineID}}",
+      "Qty1": 1,
+      "SalespersonCode": "{{SalespersonCode}}"
+    }
+  ]
+}
+```
+
+#### İrsaliyeyi faturaya dönüştürme
+
+Mevcut perakende irsaliyesinden fatura oluşturmak ayrı bir servis eylemidir. `ShippingNumber` dönüştürülecek irsaliyenin numarasıdır; `InvoiceDate`, `Series` ve `SeriesNumber` oluşacak faturanın tarih ve seri bilgilerini belirtir.
+
+`POST {{baseUrl}}/ShipmentService/ShipmentRToInvoice/{{token}}`
+
+```json
+{
+  "ModelType": 0,
+  "ShippingNumber": "{{ShippingNumber}}",
+  "POSTerminalID": 1,
+  "InvoiceDate": "2026-12-04",
+  "Series": "{{Series}}",
+  "SeriesNumber": 1,
+  "IsCompleted": true
+}
+```
+
+Bu gövde yalnız belirtilen özel eylem içindir; Model 58 ile genel kayıt isteği olarak gönderilmez. `POSTerminalID` alanının bu özel eylemdeki kabulü, numaralandırma kuralları ve irsaliyenin faturalanabilir durumu hedef sürümde doğrulanmalıdır. Başarı yanıtının biçimi canlıda doğrulanmamıştır. Zaman aşımında mevcut fatura oluşup oluşmadığı kontrol edilmeden tekrar dönüşüm istenmez.
+
+#### İşlem ve doğrulama notları
+
+Sipariş satırı ve sevk emri satırı farklı kimliklerdir. İrsaliyeyi faturaya dönüştürmek için ayrı `ShipmentService/ShipmentRToInvoice` eylemi bulunur; özel eylemin gövdesi `ModelType: 58` ile genel kayıt gövdesinin yerine kullanılmaz. Fatura oluşturma ayrı bir veri değiştirme işlemidir.
+
+İsteklerde ISO tarih, sayısal miktar ve metin biçiminde kod/GUID kullanın. HTTP durumuyla birlikte gövdedeki iş hatalarını değerlendirin. Zaman aşımında işlem sonucunu sorgulamadan tekrar kayıt göndermeyin.
 
 ### Giriş / çıkış alanları
 
