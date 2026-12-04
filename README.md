@@ -5,7 +5,7 @@
 ## İçerik
 
 - [238 modelin dizini ve ayrı model sayfaları](docs/MODELS.md)
-- [Kullanım açıklamalarıyla genişletilen 74 model](docs/ENRICHED-MODELS.md)
+- [Kullanım açıklamalarıyla genişletilen 75 model](docs/ENRICHED-MODELS.md)
 - [HTTP, giriş ve hata rehberi](docs/HTTP-AND-ERRORS.md)
 - [Tüm modelleri içeren çevrimdışı Markdown](docs/ALL-MODELS.md)
 - [Aranabilir çevrimdışı HTML rehber](docs/index.html) — dosyayı indirdikten sonra tarayıcıda açın; GitHub HTML’yi doğrudan uygulama olarak çalıştırmaz.

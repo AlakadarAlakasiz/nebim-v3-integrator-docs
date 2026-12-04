@@ -1,0 +1,73 @@
+{
+  "ModelType": 208,
+  "Payment": {
+    "ModelType": 45,
+    "CustomerTypeCode": 4,
+    "CustomerCode": "{{CustomerCode}}",
+    "PosTerminalID": 400,
+    "OperationDate": "2026-10-26T00:00:00",
+    "EarlyPaymentDiscount": 0,
+    "OfficeCode": "{{OfficeCode}}",
+    "StoreCode": "{{StoreCode}}",
+    "ForceLateCharge": true,
+    "Payments": [
+      {
+        "PaymentType": 2,
+        "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+        "Code": "{{MaskedCard}}",
+        "CurrencyCode": "TRY",
+        "ExchangeRate": 1,
+        "Amount": 1,
+        "InstallmentCount": 1,
+        "VPosBankCode": "{{VPosBankCode}}",
+        "POSProvisionID": "{{POSProvisionID}}",
+        "PaymentProviderCode": "{{PaymentProviderCode}}",
+        "CorrelationID": "{{CorrelationID}}"
+      }
+    ]
+  },
+  "Invoice": {
+    "ModelType": 26,
+    "CustomerCode": "{{CustomerCode}}",
+    "OfficeCode": "{{OfficeCode}}",
+    "CustomerTypeCode": 4,
+    "PosTerminalID": 400,
+    "IsCompleted": true,
+    "Lines": [
+      {
+        "Qty1": 1,
+        "ItemTypeCode": 4,
+        "ItemCode": "{{CommissionItemCode}}",
+        "AmountVI": 0.04
+      }
+    ],
+    "Payments": [
+      {
+        "PaymentType": 2,
+        "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+        "Code": "{{MaskedCard}}",
+        "CurrencyCode": "TRY",
+        "ExchangeRate": 1,
+        "Amount": 0.04,
+        "InstallmentCount": 1,
+        "VPosBankCode": "{{VPosBankCode}}",
+        "POSProvisionID": "{{POSProvisionID}}",
+        "PaymentProviderCode": "{{PaymentProviderCode}}",
+        "CorrelationID": "{{CorrelationID}}"
+      }
+    ],
+    "PostalAddress": {
+      "FirstName": "{{FirstName}}",
+      "LastName": "{{LastName}}",
+      "Address": "{{Address}}",
+      "CountryCode": "TR",
+      "StateCode": null,
+      "CityCode": null,
+      "DistrictCode": null,
+      "TaxNumber": "",
+      "IdentityNum": "{{IdentityNum}}"
+    },
+    "InvoiceDate": "2026-10-26T00:00:00",
+    "FormType": 44
+  }
+}

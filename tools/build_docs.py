@@ -179,7 +179,7 @@ for code,key,path in [(157,'ProposalHeaderID','Proposal'),(235,'SupportRequestHe
 for code in (158,159,198,199,200,201):
     special(code,'/ProposalService/Post/{token}',{'ProposalNumber':'{{ProposalNumber}}','OrderDate':'2026-01-01','OrderTime':'00:00:00','OfficeCode':'{{OfficeCode}}','WarehouseCode':'{{WarehouseCode}}','CreateReservation':False,'ReApplyDiscountOffers':False,'PriceOption':0},'Teklifi modelin belirttiği sipariş türüne dönüştürür. Başarı istek nesnesidir; oluşan sipariş kimliği bu yanıta eklenmez.')
 special(163,'/AdjustCostService/Post/{token}',{'ProcessCode':'{{ProcessCode}}','AdjustCostMethodCode':4,'AdjustCostInvoices':[{'InvoiceNumber':'{{InvoiceNumber}}','CostLines':[{'LineID':'{{exampleGuid}}','IncreaseAmount':1,'ReduceAmount':0}]}]},'Fatura maliyet düzeltmesi; yöntem4 artırımı,8 azaltımı okur. Örnek yalnız kanıtlanmış özel alan parçasıdır; tam header modeli çözülmemiştir.','unknown-cost')
-special(208,'/IntegratorService/Post/{token}',{'Payment':{'ModelType':45,'DebitLines':[],'Payments':[]}},'Taksit ödemesini ve varsa Invoice nesnesini işler. Alt Payment/Invoice için tam ilgili model gerekir; örnek dış sarmalı gösterir.','online')
+special(208,'/IntegratorService/Post/{token}',{k:v for k,v in read(ROOT/'data/model-examples/208-OnlineInstallmentPayment.request.json').items() if k!='ModelType'},'Çevrimiçi taksit ödemesini ve varsa ek faturayı işler. Örnek, model45 taksit tahsilatını model26 ve FormType44 ile komisyon faturası bilgileriyle birlikte gösterir. Ödeme sağlayıcısı eşlemesi ve hesaplama kuralları kuruluma bağlıdır.','online')
 special(222,'/IntegratorService/Post/{token}',{'CustomerAddress':{'CityName':'{{CityName}}','DistrictName':'{{DistrictName}}'},'FindDeliveryLocationSpName':'{{FindDeliveryLocationSpName}}','CalculateDeliveryAmountSpName':'{{CalculateDeliveryAmountSpName}}','Amount':1},'Adres ve kurulum prosedürleriyle teslimat tutarı hesaplar. Sonuç kolonları prosedüre bağlıdır.','delivery')
 
 def fields_for(model):
@@ -220,7 +220,8 @@ def response_example(model, request):
         if kind=='rows': return [{'ORNEK_KOLON':'DEGER'}], 'Şematik sonuç dizisi; ORNEK_KOLON gerçek/sabit kolon değildir. Prosedür/rapor kolonları kullanılır.'
         if kind=='online':
             result=json.loads(json.dumps(request));result['Payment']['PaymentHeaderID']='{{exampleGuid}}'
-            return result,'Kaynak, kök isteğe Payment.PaymentHeaderID ekler. Invoice verilirse Invoice.InvoiceHeaderID de eklenir; alt gövdeler örnekte tamamlanmış değildir.'
+            if 'Invoice' in result:result['Invoice']['InvoiceHeaderID']='{{exampleGuid}}'
+            return result,'Temsili yanıt: kaynak akış kök isteğe Payment.PaymentHeaderID, Invoice varsa Invoice.InvoiceHeaderID ekler. Diğer alanlar şematik gösterimdir; canlı başarı, atomiklik veya bankada tahsilat kanıtı değildir.'
         if kind=='delivery': return {'ModelType':222,'Result':[{'ORNEK_KOLON':'DEGER'}]}, 'Result kolonları kurulum prosedüründen gelir; ORNEK_KOLON yalnız gösterimdir.'
         if kind=='unknown-cost':
             # Static class export proves inheritance; recovered controller Post
@@ -269,7 +270,7 @@ Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP söz
 - baseUrl özgün Entegratör adresidir; sanal IIS uygulama dizini varsa korunur. Varsayılan localhost:3019 yalnız örnektir.
 - DatabaseName, UserGroupCode, UserName, Password ortamda doldurulur. Connect tokenını test betiği seçili ortama aktarır. Gerçek parola/token/sunucu IP’si veya müşteri verisi pakete gömülmez.
 - Sayısal0/1, örnek tarihler ve GUID’ler varsayılan/iş kuralı iddiası değildir. Yer tutucuları geçerli tanım kodları ve gerçek işlem kimlikleriyle değiştirin.
-- Post oluşturma/güncelleme; Delete, iptal, onay, dönüştürme ve ödeme işlemleri veri değiştirebilir. Paket hazırlanırken servis/SQL işlemi yapılmadı.
+- Post oluşturma/güncelleme; Delete, iptal, onay, dönüştürme ve ödeme işlemleri veri değiştirebilir.
 
 ## Giriş ve HTTP
 
@@ -321,6 +322,7 @@ for m in data:
         page=authored.read_text(encoding='utf-8')
         # Standalone pages use links relative to docs/models; the combined guide uses docs/.
         text=page.split('\n',1)[1].replace('](../','](')
+        text=re.sub(r'\]\((\d{3}-[^)#]+\.md)(#[^)]*)?\)',r'](models/\1\2)',text)
         if re.search(r'^# ',text,flags=re.MULTILINE):
             text=re.sub(r'^(#{1,5}) ',r'\1# ',text,flags=re.MULTILINE)
         m['authoredPage']=f'models/{m["code"]:03d}-{m["name"]}.md'
@@ -373,7 +375,8 @@ write('Nebim-V3-238-model.postman_collection.json',dump(collection)+'\n')
 write('Nebim-V3.postman_environment.json',dump(environment)+'\n')
 document={'referenceVersion':registry['referenceVersion'],'modelCount':238,'typeCount':len(types),'models':data,'types':types,'errors':ERRORS,
  'generatedDate':dt.datetime.now(dt.timezone.utc).date().isoformat(),'liveRequestsSent':False,
- 'sources':registry['provenance']+[{'name':'Bundled original-service contract snapshot','sha256':sha(ROOT/'data/source-contracts.json')}],
+ 'sources':registry['provenance']+[{'name':'Bundled original-service contract snapshot','sha256':sha(ROOT/'data/source-contracts.json')}]
+    +[{'name':'Reference definitions: '+p.stem,'sha256':sha(p)} for p in sorted((ROOT/'data/reference-definitions').glob('*.json'))],
  'limitations':['Metadata examples are not live success captures','Model163 success shows only proven base header fields','Dynamic/procedure columns and unclassified nested types remain explicit gaps']}
 write('contracts.json',dump(document)+'\n')
 template=(ROOT/'tools/templates/reference.html').read_text(encoding='utf-8')

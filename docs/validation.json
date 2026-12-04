@@ -20,6 +20,10 @@
     {
       "name": "Bundled original-service contract snapshot",
       "sha256": "2a17a7635f0524d9ced2bd96812fd27749e008ea11cd6570e331f0771118b2b7"
+    },
+    {
+      "name": "Reference definitions: contact-types",
+      "sha256": "92755ca4f6e68680b62bc6a3e35cebc6d2cafd4c1257fab3f7e868c2bdb26e55"
     }
   ],
   "renderUnitChecks": {

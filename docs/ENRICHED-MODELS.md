@@ -1,10 +1,10 @@
 # Kullanım açıklamalarıyla genişletilen model sayfaları
 
-165 dosya ve arşivdeki 162 girdi incelendi; 8. model dışındaki 74 model sayfası genişletildi. 8. model bu çalışmada değiştirilmedi.
+Bu dizin kullanım senaryoları ve alan açıklamalarıyla genişletilmiş 75 model sayfasını listeler.
 
 Sayfalarda mevcut teknik bölümler ve alan tabloları korunarak kullanım senaryoları, anonim JSON gövdeleri, alan açıklamaları ve doğrulama sınırları eklendi. Kaynak örnek dosyalara referans verilmez. Özel ödeme/puan girdilerinin genel metadata tablosunda bulunmaması, isteğe bağlı olduklarını göstermez.
 
-Örnekler çevrimdışı incelenmiştir; canlı servis veya SQL işlemi yapılmamıştır. Model kodu doğrulanamayan içeriklerden yeni model/endpoint türetilmemiştir. HTML ve Postman genel metadata şablonlarıdır; genişletilmiş anlatım aşağıdaki model sayfalarında ve [toplu Markdown rehberinde](ALL-MODELS.md) bulunur.
+Örnekler yer tutucularla gösterilir; kullanılacak kodlar ve iş kuralları uygulama tanımlarına göre tamamlanmalıdır. HTML ve Postman genel şablonlarıdır; genişletilmiş anlatım aşağıdaki model sayfalarında ve [toplu Markdown rehberinde](ALL-MODELS.md) bulunur.
 
 | Kod | Model |
 |---:|---|
@@ -82,3 +82,4 @@ Sayfalarda mevcut teknik bölümler ve alan tabloları korunarak kullanım senar
 | 157 | [ConfirmUnConfirmProposal](models/157-ConfirmUnConfirmProposal.md) |
 | 158 | [ConvertProposalWSOrder](models/158-ConvertProposalWSOrder.md) |
 | 159 | [ConvertPCAndPItoOrder](models/159-ConvertPCAndPItoOrder.md) |
+| 208 | [OnlineInstallmentPayment](models/208-OnlineInstallmentPayment.md) |

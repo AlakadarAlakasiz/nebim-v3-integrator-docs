@@ -48,7 +48,7 @@ Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu a
 
 ### Kullanım açıklamaları ve senaryolar
 
-Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+Müşteri bilgileri, adresler, iletişim kanalları ve ilişkili kişiler ilgili nesne ve koleksiyonlarda gönderilir. Alanların gerekliliği ve varsayılan değerleri iş akışına göre değişebilir.
 
 #### Müşteri oluşturma, adres ve iletişim
 
@@ -74,6 +74,148 @@ Müşteriyi `CurrAccCode` ile hedefleyip adres koleksiyonunu gönderin. Mevcut a
   ]
 }
 ```
+
+#### Mevcut perakende müşteriye kefil ekleme
+
+Kefil, mevcut müşterinin `Contacts` koleksiyonuna kişi olarak eklenir. Müşteri `CurrAccCode` ile seçilir; bu işlem için ayrı bir kefil `ModelType` kodu kullanılmaz.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactTypeCode": "G",
+      "FirstName": "{{GuarantorFirstName}}",
+      "LastName": "{{GuarantorLastName}}",
+      "IdentityNum": "{{GuarantorIdentityNum}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+`ContactTypeCode: "G"`, kefil (`Guarantor`) kişi türünü belirtir. Kişi türü kodları sabit bir enum değildir; kullanılacak kodun uygulamanın kişi türü tanımlarındaki karşılığı kontrol edilmelidir.
+
+| Alan | Açıklama |
+|---|---|
+| `CurrAccCode` | Kefilin ekleneceği mevcut perakende müşterinin iş anahtarı; en fazla 30 karakter |
+| `Contacts` | Müşteriye bağlı kişi kayıtları; somut eleman tipi `CurrAccContact` |
+| `ContactTypeCode` | Kişi türü tanım kodu; string, en fazla 10 karakter |
+| `FirstName`, `LastName` | Kefilin adı ve soyadı; her biri en fazla 60 karakter |
+| `IdentityNum` | Kefilin kimlik numarası; string, en fazla 20 karakter. Müşteri kartının kök kimlik alanıyla karıştırılmaz |
+| `IsBlocked` | Kişi kaydının bloke durumudur; false gönderilmesi kayıt başarısını tek başına göstermez |
+| `ContactID` | Kişi satırının GUID anahtarı; güncellemede mevcut kişi kimliği kullanılır |
+
+Örnek, `ContactID` içermeyen ekleme biçimini gösterir; kimliğin sunucu tarafından atanması hedef kurulumda doğrulanmalıdır. Uygulama yeni kişi kimliğini kendisi yönetiyorsa satıra `ContactID: "{{ContactID}}"` ekleyebilir; GUID bir kez üretilip aynı mantıksal işlem için saklanır. Güncellemede veya sonucu belirsiz bir isteğin kontrolünde yeni GUID üretilmez. Yanıtta ya da doğrulanmış müşteri okumasında elde edilen gerçek `ContactID` sonraki işlemler için saklanır.
+
+Gönderilmeyen `Contacts` satırları otomatik silinmez. Aynı kimlik numarasını yeniden göndermenin mevcut kefili kendiliğinden bulup güncelleyeceği varsayılmamalıdır; satır eşleştirmesinde `ContactID` ve modelin iş kuralları dikkate alınır. Zaman aşımından sonra müşterinin kişi kayıtları kontrol edilmeden aynı ekleme tekrarlanmaz.
+
+Bu işlem kefili müşteri kartına ekler. Kefili bir satış belgesine bağlamak ayrı işlemdir: [taksitli sipariş](016-OrderRI.md) ve [taksitli fatura](026-InvoiceRI.md) modellerindeki `GuarantorContactID` / `GuarantorContactID2` alanlarında kayıtlı kişinin `ContactID` değeri kullanılır. Yalnız müşteri kartına kefil eklemek, mevcut bütün satış belgelerine otomatik bağlantı oluşturulduğunu göstermez.
+
+#### Diğer kişi türleriyle Contacts kaydı ekleme
+
+`ContactTypeCode` sabit bir enum değildir. `CurrAccContact.ContactTypeCode`, `NebimV3.CurrentAccounts.ContactType` tanımının aynı adlı anahtarına bağlıdır. Kişi türü, kodu ve açıklaması birlikte değerlendirilerek seçilir.
+
+Aşağıdaki tablo kişi türlerinin referans kullanımlarını gösterir. Kullanılabilir kodlar ve iş kuralları uygulamanın kişi türü tanımlarına göre kontrol edilmelidir.
+
+| Kod | Türkçe tanım | Contacts kullanım açıklaması |
+|---|---|---|
+| `Add` | Ek Kart | Ek kartla ilişkili kişi kaydı; kişi eklemek kart veya bakiye oluşturmaz |
+| `C` | Bağlantı | Müşteriyle bağlantılı kişi kaydı |
+| `Ch` | Çocuk | Müşterinin çocuğu olarak kaydedilecek kişi |
+| `F` | Baba | Müşterinin babası olarak kaydedilecek kişi |
+| `G` | Kefil | Müşterinin kefil kişi kaydı; satış belgesine bağlama ayrı işlemdir |
+| `M` | Anne | Müşterinin annesi olarak kaydedilecek kişi |
+| `R` | Referansı | Referans kişi kaydı; kefil rolüyle aynı kabul edilmez |
+| `S` | Kardeş | Müşterinin kardeşi olarak kaydedilecek kişi |
+| `SO` | Mağaza Sahibi | Mağaza sahibi türünde kişi ilişkisi; mağaza kartı veya yetki oluşturmaz |
+| `Sp` | Eşi | Müşterinin eşi olarak kaydedilecek kişi |
+| `SS` | Sipariş Sorumlusu | Sipariş sorumlusu türünde kişi ilişkisi; kullanıcı hesabı/yetki oluşturmaz |
+| `W` | Web | Web türünde kişi ilişkisi; telefon/e-posta kanalı veya web üyeliği oluşturduğu varsayılmaz |
+
+Kodları metin olarak ve tabloda gösterilen yazımla gönderin; örneğin `S`, `SO`, `Sp` ve `SS` farklı tanımlardır. İşlev açıklamaları kişi türü adının bu koleksiyondaki kullanımını anlatır; ek iş akışlarının otomatik tamamlandığını göstermez.
+
+Kişi türü tanımındaki `IsBlocked` ve `IsRequired` alanları ilgili tanımın durumunu belirtir; bunlardan kişi kaydındaki bütün alanların isteğe bağlı olduğu sonucu çıkarılamaz. Açıklaması olmayan veya boş bir tür kodu seçilmemelidir.
+
+[Kişi türü referans verisi](../../data/reference-definitions/contact-types.json) kod ve açıklama eşlemelerini içerir. `ContactType` sınıfının varlığı, bu tanımı kaydetmek/listelemek için ayrı bir `ModelType` ya da endpoint bulunduğunu göstermez.
+
+Doğrulanmış herhangi bir kişi türünü mevcut müşteriye eklemek için aynı `Contacts` yapısı kullanılır:
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactID": "{{ContactID}}",
+      "ContactTypeCode": "{{ContactTypeCode}}",
+      "FirstName": "{{ContactFirstName}}",
+      "LastName": "{{ContactLastName}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+Yeni kişi için uygulamanın yönettiği GUID bir kez üretilir ve saklanır; mevcut kişiyi güncellemek için kayıtlı `ContactID` kullanılır. Kişinin kimlik bilgisi gerektiğinde `IdentityNum` alanı metin olarak eklenebilir; gereklilik kişi türüne ve kurulum kurallarına göre belirlenir. Birden fazla kişi aynı `Contacts` dizisinde ayrı nesnelerle gönderilebilir; farklı kişilere aynı `ContactID` atanmaz.
+
+Bu işlem müşteriyle kişi arasında ilişki kurar; telefon/e-posta iletişim kanalının türü `ContactTypeCode` ile seçilmez. İletişim kanalları ilgili `Communications` yapısındaki `CommunicationTypeCode` alanıyla yönetilir. Bir kişi türünün kefil veya satış belgesindeki başka bir role otomatik bağlanacağı varsayılmamalıdır.
+
+#### Anne, baba ve diğer aile bireylerini birlikte ekleme
+
+Aynı müşteri için anne ve baba ayrı `Contacts` satırlarıdır. Aynı yapı eş için `Sp`, kardeş için `S`, çocuk için `Ch` koduyla kullanılabilir. Birden fazla kardeş veya çocuk ayrı kimliklerle ayrı satırlar olarak gönderilir.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactID": "{{MotherContactID}}",
+      "ContactTypeCode": "M",
+      "FirstName": "{{MotherFirstName}}",
+      "LastName": "{{MotherLastName}}",
+      "IsBlocked": false
+    },
+    {
+      "ContactID": "{{FatherContactID}}",
+      "ContactTypeCode": "F",
+      "FirstName": "{{FatherFirstName}}",
+      "LastName": "{{FatherLastName}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+Bu kayıtlar müşteriyle ilişkili bağımsız kişi satırları oluşturma isteğidir. Müşterinin kişisel bilgi nesnesindeki anne/baba adı alanlarıyla aynı JSON alanları veya otomatik eşlenen kayıtlar olarak değerlendirilmemelidir. Örnekte kişi kimlik numarası gönderilmemesi, ilgili kurulumun bu alanı her koşulda boş kabul ettiğini göstermez.
+
+#### Referans, bağlantı ve iş ilişkisi türlerini kullanma
+
+Referans kişi için `R`, bağlantı kişisi için `C` seçilir. Mağaza sahibi (`SO`), sipariş sorumlusu (`SS`), ek kart (`Add`) ve web (`W`) türleri de aynı genel `Contacts` ekleme şablonuyla, ilgili gerçek kişi ve ayrı `ContactID` kullanılarak gönderilir. Bu türlerin perakende müşteri işlemindeki kabulü ve ek iş kuralları ayrıca doğrulanmalıdır; türün tanım tablosunda bulunması her belge veya müşteri alt türünde kullanılabildiğinin kanıtı değildir.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactID": "{{ReferenceContactID}}",
+      "ContactTypeCode": "R",
+      "FirstName": "{{ReferenceFirstName}}",
+      "LastName": "{{ReferenceLastName}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+Referans kişiyi kefil olarak seçmek amaçlanıyorsa yalnız adını veya kimliğini kopyalamak yeterli sayılmaz; kişi türü ve satış belgesi bağlantısı ilgili kefil iş akışına göre yönetilir. Mevcut kişi türünü güncellemek de yeni kişi eklemekten ayrıdır; kayıtlı satırın `ContactID` değeri korunur.
 
 #### Müşteri özellikleri
 

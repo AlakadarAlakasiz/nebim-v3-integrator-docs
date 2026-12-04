@@ -1,7 +1,4 @@
 {
-  "reviewedTopLevelFiles": 165,
-  "reviewedArchiveEntries": 162,
-  "distinctArchiveOnlyDocuments": 1,
   "updatedModelCodes": [
     1,
     2,
@@ -76,9 +73,10 @@
     152,
     157,
     158,
-    159
+    159,
+    208
   ],
-  "updatedModelCount": 74,
+  "updatedModelCount": 75,
   "excludedModelCodes": [
     8
   ],
@@ -88,5 +86,16 @@
     "Examples were checked offline; business rules, required fields and live success are not certified.",
     "Items without a provable ModelType are described as related workflows or left without a fabricated model mapping.",
     "HTML and Postman metadata templates remain distinct from enriched model pages."
-  ]
+  ],
+  "additionalProvidedExamples": [
+    {
+      "modelCode": 208,
+      "kind": "user-provided-payment-and-commission-invoice",
+      "liveSuccessVerified": false
+    }
+  ],
+  "referenceSnapshots": [
+    "reference-definitions/contact-types.json"
+  ],
+  "writeRequestsSent": false
 }

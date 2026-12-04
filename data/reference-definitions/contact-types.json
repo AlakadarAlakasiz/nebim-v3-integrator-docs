@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "description": "ContactTypeCode reference examples. Available codes and business rules depend on application definitions.",
+  "records": [
+    {
+      "code": "Add",
+      "descriptions": {
+        "EN": "Additional Card",
+        "TR": "Ek Kart"
+      }
+    },
+    {
+      "code": "C",
+      "descriptions": {
+        "TR": "Bağlantı",
+        "EN": "Contact"
+      }
+    },
+    {
+      "code": "Ch",
+      "descriptions": {
+        "EN": "Children",
+        "TR": "Çocuk"
+      }
+    },
+    {
+      "code": "F",
+      "descriptions": {
+        "TR": "Baba",
+        "EN": "Father"
+      }
+    },
+    {
+      "code": "G",
+      "descriptions": {
+        "EN": "Guarantor",
+        "TR": "Kefil"
+      }
+    },
+    {
+      "code": "M",
+      "descriptions": {
+        "TR": "Anne",
+        "EN": "Mother"
+      }
+    },
+    {
+      "code": "R",
+      "descriptions": {
+        "EN": "Reference",
+        "TR": "Referansı"
+      }
+    },
+    {
+      "code": "S",
+      "descriptions": {
+        "TR": "Kardeş",
+        "EN": "Sibling"
+      }
+    },
+    {
+      "code": "SO",
+      "descriptions": {
+        "EN": "Store Owner",
+        "TR": "Mağaza Sahibi"
+      }
+    },
+    {
+      "code": "Sp",
+      "descriptions": {
+        "TR": "Eşi",
+        "EN": "Spouse"
+      }
+    },
+    {
+      "code": "SS",
+      "descriptions": {
+        "TR": "Sipariş Sorumlusu"
+      }
+    },
+    {
+      "code": "W",
+      "descriptions": {
+        "TR": "Web"
+      }
+    }
+  ]
+}

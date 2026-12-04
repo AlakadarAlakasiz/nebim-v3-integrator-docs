@@ -11,7 +11,7 @@ Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP söz
 - baseUrl özgün Entegratör adresidir; sanal IIS uygulama dizini varsa korunur. Varsayılan localhost:3019 yalnız örnektir.
 - DatabaseName, UserGroupCode, UserName, Password ortamda doldurulur. Connect tokenını test betiği seçili ortama aktarır. Gerçek parola/token/sunucu IP’si veya müşteri verisi pakete gömülmez.
 - Sayısal0/1, örnek tarihler ve GUID’ler varsayılan/iş kuralı iddiası değildir. Yer tutucuları geçerli tanım kodları ve gerçek işlem kimlikleriyle değiştirin.
-- Post oluşturma/güncelleme; Delete, iptal, onay, dönüştürme ve ödeme işlemleri veri değiştirebilir. Paket hazırlanırken servis/SQL işlemi yapılmadı.
+- Post oluşturma/güncelleme; Delete, iptal, onay, dönüştürme ve ödeme işlemleri veri değiştirebilir.
 
 ## Giriş ve HTTP
 

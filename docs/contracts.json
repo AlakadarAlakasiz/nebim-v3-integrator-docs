@@ -15093,27 +15093,158 @@
       "rootType": null,
       "alternativeTypes": [],
       "lineTypes": [],
-      "description": "Taksit ödemesini ve varsa Invoice nesnesini işler. Alt Payment/Invoice için tam ilgili model gerekir; örnek dış sarmalı gösterir.",
+      "description": "Çevrimiçi taksit ödemesini ve varsa ek faturayı işler. Örnek, model45 taksit tahsilatını model26 ve FormType44 ile komisyon faturası bilgileriyle birlikte gösterir. Ödeme sağlayıcısı eşlemesi ve hesaplama kuralları kuruluma bağlıdır.",
       "path": "/IntegratorService/Post/{token}",
       "method": "POST",
       "request": {
         "ModelType": 208,
         "Payment": {
           "ModelType": 45,
-          "DebitLines": [],
-          "Payments": []
+          "CustomerTypeCode": 4,
+          "CustomerCode": "{{CustomerCode}}",
+          "PosTerminalID": 400,
+          "OperationDate": "2026-10-26T00:00:00",
+          "EarlyPaymentDiscount": 0,
+          "OfficeCode": "{{OfficeCode}}",
+          "StoreCode": "{{StoreCode}}",
+          "ForceLateCharge": true,
+          "Payments": [
+            {
+              "PaymentType": 2,
+              "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+              "Code": "{{MaskedCard}}",
+              "CurrencyCode": "TRY",
+              "ExchangeRate": 1,
+              "Amount": 1,
+              "InstallmentCount": 1,
+              "VPosBankCode": "{{VPosBankCode}}",
+              "POSProvisionID": "{{POSProvisionID}}",
+              "PaymentProviderCode": "{{PaymentProviderCode}}",
+              "CorrelationID": "{{CorrelationID}}"
+            }
+          ]
+        },
+        "Invoice": {
+          "ModelType": 26,
+          "CustomerCode": "{{CustomerCode}}",
+          "OfficeCode": "{{OfficeCode}}",
+          "CustomerTypeCode": 4,
+          "PosTerminalID": 400,
+          "IsCompleted": true,
+          "Lines": [
+            {
+              "Qty1": 1,
+              "ItemTypeCode": 4,
+              "ItemCode": "{{CommissionItemCode}}",
+              "AmountVI": 0.04
+            }
+          ],
+          "Payments": [
+            {
+              "PaymentType": 2,
+              "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+              "Code": "{{MaskedCard}}",
+              "CurrencyCode": "TRY",
+              "ExchangeRate": 1,
+              "Amount": 0.04,
+              "InstallmentCount": 1,
+              "VPosBankCode": "{{VPosBankCode}}",
+              "POSProvisionID": "{{POSProvisionID}}",
+              "PaymentProviderCode": "{{PaymentProviderCode}}",
+              "CorrelationID": "{{CorrelationID}}"
+            }
+          ],
+          "PostalAddress": {
+            "FirstName": "{{FirstName}}",
+            "LastName": "{{LastName}}",
+            "Address": "{{Address}}",
+            "CountryCode": "TR",
+            "StateCode": null,
+            "CityCode": null,
+            "DistrictCode": null,
+            "TaxNumber": "",
+            "IdentityNum": "{{IdentityNum}}"
+          },
+          "InvoiceDate": "2026-10-26T00:00:00",
+          "FormType": 44
         }
       },
       "response": {
         "ModelType": 208,
         "Payment": {
           "ModelType": 45,
-          "DebitLines": [],
-          "Payments": [],
+          "CustomerTypeCode": 4,
+          "CustomerCode": "{{CustomerCode}}",
+          "PosTerminalID": 400,
+          "OperationDate": "2026-10-26T00:00:00",
+          "EarlyPaymentDiscount": 0,
+          "OfficeCode": "{{OfficeCode}}",
+          "StoreCode": "{{StoreCode}}",
+          "ForceLateCharge": true,
+          "Payments": [
+            {
+              "PaymentType": 2,
+              "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+              "Code": "{{MaskedCard}}",
+              "CurrencyCode": "TRY",
+              "ExchangeRate": 1,
+              "Amount": 1,
+              "InstallmentCount": 1,
+              "VPosBankCode": "{{VPosBankCode}}",
+              "POSProvisionID": "{{POSProvisionID}}",
+              "PaymentProviderCode": "{{PaymentProviderCode}}",
+              "CorrelationID": "{{CorrelationID}}"
+            }
+          ],
           "PaymentHeaderID": "{{exampleGuid}}"
+        },
+        "Invoice": {
+          "ModelType": 26,
+          "CustomerCode": "{{CustomerCode}}",
+          "OfficeCode": "{{OfficeCode}}",
+          "CustomerTypeCode": 4,
+          "PosTerminalID": 400,
+          "IsCompleted": true,
+          "Lines": [
+            {
+              "Qty1": 1,
+              "ItemTypeCode": 4,
+              "ItemCode": "{{CommissionItemCode}}",
+              "AmountVI": 0.04
+            }
+          ],
+          "Payments": [
+            {
+              "PaymentType": 2,
+              "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+              "Code": "{{MaskedCard}}",
+              "CurrencyCode": "TRY",
+              "ExchangeRate": 1,
+              "Amount": 0.04,
+              "InstallmentCount": 1,
+              "VPosBankCode": "{{VPosBankCode}}",
+              "POSProvisionID": "{{POSProvisionID}}",
+              "PaymentProviderCode": "{{PaymentProviderCode}}",
+              "CorrelationID": "{{CorrelationID}}"
+            }
+          ],
+          "PostalAddress": {
+            "FirstName": "{{FirstName}}",
+            "LastName": "{{LastName}}",
+            "Address": "{{Address}}",
+            "CountryCode": "TR",
+            "StateCode": null,
+            "CityCode": null,
+            "DistrictCode": null,
+            "TaxNumber": "",
+            "IdentityNum": "{{IdentityNum}}"
+          },
+          "InvoiceDate": "2026-10-26T00:00:00",
+          "FormType": 44,
+          "InvoiceHeaderID": "{{exampleGuid}}"
         }
       },
-      "responseNote": "Kaynak, kök isteğe Payment.PaymentHeaderID ekler. Invoice verilirse Invoice.InvoiceHeaderID de eklenir; alt gövdeler örnekte tamamlanmış değildir.",
+      "responseNote": "Temsili yanıt: kaynak akış kök isteğe Payment.PaymentHeaderID, Invoice varsa Invoice.InvoiceHeaderID ekler. Diğer alanlar şematik gösterimdir; canlı başarı, atomiklik veya bankada tahsilat kanıtı değildir.",
       "getRequest": null,
       "keyNote": "Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.",
       "fieldType": null,
@@ -15121,7 +15252,8 @@
       "sourceOperation": "Integrator/Post -> PostOnlineInstallmentPayment",
       "restrictedControllers": [],
       "special": true,
-      "exampleEvidence": "source-operation-template"
+      "exampleEvidence": "source-operation-template",
+      "authoredPage": "models/208-OnlineInstallmentPayment.md"
     },
     {
       "code": 209,
@@ -533320,6 +533452,10 @@
     {
       "name": "Bundled original-service contract snapshot",
       "sha256": "2a17a7635f0524d9ced2bd96812fd27749e008ea11cd6570e331f0771118b2b7"
+    },
+    {
+      "name": "Reference definitions: contact-types",
+      "sha256": "92755ca4f6e68680b62bc6a3e35cebc6d2cafd4c1257fab3f7e868c2bdb26e55"
     }
   ],
   "limitations": [

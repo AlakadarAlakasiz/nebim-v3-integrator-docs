@@ -11,7 +11,7 @@ Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP söz
 - baseUrl özgün Entegratör adresidir; sanal IIS uygulama dizini varsa korunur. Varsayılan localhost:3019 yalnız örnektir.
 - DatabaseName, UserGroupCode, UserName, Password ortamda doldurulur. Connect tokenını test betiği seçili ortama aktarır. Gerçek parola/token/sunucu IP’si veya müşteri verisi pakete gömülmez.
 - Sayısal0/1, örnek tarihler ve GUID’ler varsayılan/iş kuralı iddiası değildir. Yer tutucuları geçerli tanım kodları ve gerçek işlem kimlikleriyle değiştirin.
-- Post oluşturma/güncelleme; Delete, iptal, onay, dönüştürme ve ödeme işlemleri veri değiştirebilir. Paket hazırlanırken servis/SQL işlemi yapılmadı.
+- Post oluşturma/güncelleme; Delete, iptal, onay, dönüştürme ve ödeme işlemleri veri değiştirebilir.
 
 ## Giriş ve HTTP
 
@@ -611,7 +611,7 @@ Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu a
 
 ### Kullanım açıklamaları ve senaryolar
 
-Bu bölüm 25.4.1.0 sözleşmesi temelinde hazırlanmıştır. İstekler canlı serviste çalıştırılmamıştır; alanların bulunması her iş akışında zorunlu oldukları veya her kurulumda aynı varsayılanla işlendiği anlamına gelmez.
+Müşteri bilgileri, adresler, iletişim kanalları ve ilişkili kişiler ilgili nesne ve koleksiyonlarda gönderilir. Alanların gerekliliği ve varsayılan değerleri iş akışına göre değişebilir.
 
 #### Müşteri oluşturma, adres ve iletişim
 
@@ -637,6 +637,148 @@ Müşteriyi `CurrAccCode` ile hedefleyip adres koleksiyonunu gönderin. Mevcut a
   ]
 }
 ```
+
+#### Mevcut perakende müşteriye kefil ekleme
+
+Kefil, mevcut müşterinin `Contacts` koleksiyonuna kişi olarak eklenir. Müşteri `CurrAccCode` ile seçilir; bu işlem için ayrı bir kefil `ModelType` kodu kullanılmaz.
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactTypeCode": "G",
+      "FirstName": "{{GuarantorFirstName}}",
+      "LastName": "{{GuarantorLastName}}",
+      "IdentityNum": "{{GuarantorIdentityNum}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+`ContactTypeCode: "G"`, kefil (`Guarantor`) kişi türünü belirtir. Kişi türü kodları sabit bir enum değildir; kullanılacak kodun uygulamanın kişi türü tanımlarındaki karşılığı kontrol edilmelidir.
+
+| Alan | Açıklama |
+|---|---|
+| `CurrAccCode` | Kefilin ekleneceği mevcut perakende müşterinin iş anahtarı; en fazla 30 karakter |
+| `Contacts` | Müşteriye bağlı kişi kayıtları; somut eleman tipi `CurrAccContact` |
+| `ContactTypeCode` | Kişi türü tanım kodu; string, en fazla 10 karakter |
+| `FirstName`, `LastName` | Kefilin adı ve soyadı; her biri en fazla 60 karakter |
+| `IdentityNum` | Kefilin kimlik numarası; string, en fazla 20 karakter. Müşteri kartının kök kimlik alanıyla karıştırılmaz |
+| `IsBlocked` | Kişi kaydının bloke durumudur; false gönderilmesi kayıt başarısını tek başına göstermez |
+| `ContactID` | Kişi satırının GUID anahtarı; güncellemede mevcut kişi kimliği kullanılır |
+
+Örnek, `ContactID` içermeyen ekleme biçimini gösterir; kimliğin sunucu tarafından atanması hedef kurulumda doğrulanmalıdır. Uygulama yeni kişi kimliğini kendisi yönetiyorsa satıra `ContactID: "{{ContactID}}"` ekleyebilir; GUID bir kez üretilip aynı mantıksal işlem için saklanır. Güncellemede veya sonucu belirsiz bir isteğin kontrolünde yeni GUID üretilmez. Yanıtta ya da doğrulanmış müşteri okumasında elde edilen gerçek `ContactID` sonraki işlemler için saklanır.
+
+Gönderilmeyen `Contacts` satırları otomatik silinmez. Aynı kimlik numarasını yeniden göndermenin mevcut kefili kendiliğinden bulup güncelleyeceği varsayılmamalıdır; satır eşleştirmesinde `ContactID` ve modelin iş kuralları dikkate alınır. Zaman aşımından sonra müşterinin kişi kayıtları kontrol edilmeden aynı ekleme tekrarlanmaz.
+
+Bu işlem kefili müşteri kartına ekler. Kefili bir satış belgesine bağlamak ayrı işlemdir: [taksitli sipariş](models/016-OrderRI.md) ve [taksitli fatura](models/026-InvoiceRI.md) modellerindeki `GuarantorContactID` / `GuarantorContactID2` alanlarında kayıtlı kişinin `ContactID` değeri kullanılır. Yalnız müşteri kartına kefil eklemek, mevcut bütün satış belgelerine otomatik bağlantı oluşturulduğunu göstermez.
+
+#### Diğer kişi türleriyle Contacts kaydı ekleme
+
+`ContactTypeCode` sabit bir enum değildir. `CurrAccContact.ContactTypeCode`, `NebimV3.CurrentAccounts.ContactType` tanımının aynı adlı anahtarına bağlıdır. Kişi türü, kodu ve açıklaması birlikte değerlendirilerek seçilir.
+
+Aşağıdaki tablo kişi türlerinin referans kullanımlarını gösterir. Kullanılabilir kodlar ve iş kuralları uygulamanın kişi türü tanımlarına göre kontrol edilmelidir.
+
+| Kod | Türkçe tanım | Contacts kullanım açıklaması |
+|---|---|---|
+| `Add` | Ek Kart | Ek kartla ilişkili kişi kaydı; kişi eklemek kart veya bakiye oluşturmaz |
+| `C` | Bağlantı | Müşteriyle bağlantılı kişi kaydı |
+| `Ch` | Çocuk | Müşterinin çocuğu olarak kaydedilecek kişi |
+| `F` | Baba | Müşterinin babası olarak kaydedilecek kişi |
+| `G` | Kefil | Müşterinin kefil kişi kaydı; satış belgesine bağlama ayrı işlemdir |
+| `M` | Anne | Müşterinin annesi olarak kaydedilecek kişi |
+| `R` | Referansı | Referans kişi kaydı; kefil rolüyle aynı kabul edilmez |
+| `S` | Kardeş | Müşterinin kardeşi olarak kaydedilecek kişi |
+| `SO` | Mağaza Sahibi | Mağaza sahibi türünde kişi ilişkisi; mağaza kartı veya yetki oluşturmaz |
+| `Sp` | Eşi | Müşterinin eşi olarak kaydedilecek kişi |
+| `SS` | Sipariş Sorumlusu | Sipariş sorumlusu türünde kişi ilişkisi; kullanıcı hesabı/yetki oluşturmaz |
+| `W` | Web | Web türünde kişi ilişkisi; telefon/e-posta kanalı veya web üyeliği oluşturduğu varsayılmaz |
+
+Kodları metin olarak ve tabloda gösterilen yazımla gönderin; örneğin `S`, `SO`, `Sp` ve `SS` farklı tanımlardır. İşlev açıklamaları kişi türü adının bu koleksiyondaki kullanımını anlatır; ek iş akışlarının otomatik tamamlandığını göstermez.
+
+Kişi türü tanımındaki `IsBlocked` ve `IsRequired` alanları ilgili tanımın durumunu belirtir; bunlardan kişi kaydındaki bütün alanların isteğe bağlı olduğu sonucu çıkarılamaz. Açıklaması olmayan veya boş bir tür kodu seçilmemelidir.
+
+[Kişi türü referans verisi](../data/reference-definitions/contact-types.json) kod ve açıklama eşlemelerini içerir. `ContactType` sınıfının varlığı, bu tanımı kaydetmek/listelemek için ayrı bir `ModelType` ya da endpoint bulunduğunu göstermez.
+
+Doğrulanmış herhangi bir kişi türünü mevcut müşteriye eklemek için aynı `Contacts` yapısı kullanılır:
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactID": "{{ContactID}}",
+      "ContactTypeCode": "{{ContactTypeCode}}",
+      "FirstName": "{{ContactFirstName}}",
+      "LastName": "{{ContactLastName}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+Yeni kişi için uygulamanın yönettiği GUID bir kez üretilir ve saklanır; mevcut kişiyi güncellemek için kayıtlı `ContactID` kullanılır. Kişinin kimlik bilgisi gerektiğinde `IdentityNum` alanı metin olarak eklenebilir; gereklilik kişi türüne ve kurulum kurallarına göre belirlenir. Birden fazla kişi aynı `Contacts` dizisinde ayrı nesnelerle gönderilebilir; farklı kişilere aynı `ContactID` atanmaz.
+
+Bu işlem müşteriyle kişi arasında ilişki kurar; telefon/e-posta iletişim kanalının türü `ContactTypeCode` ile seçilmez. İletişim kanalları ilgili `Communications` yapısındaki `CommunicationTypeCode` alanıyla yönetilir. Bir kişi türünün kefil veya satış belgesindeki başka bir role otomatik bağlanacağı varsayılmamalıdır.
+
+#### Anne, baba ve diğer aile bireylerini birlikte ekleme
+
+Aynı müşteri için anne ve baba ayrı `Contacts` satırlarıdır. Aynı yapı eş için `Sp`, kardeş için `S`, çocuk için `Ch` koduyla kullanılabilir. Birden fazla kardeş veya çocuk ayrı kimliklerle ayrı satırlar olarak gönderilir.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactID": "{{MotherContactID}}",
+      "ContactTypeCode": "M",
+      "FirstName": "{{MotherFirstName}}",
+      "LastName": "{{MotherLastName}}",
+      "IsBlocked": false
+    },
+    {
+      "ContactID": "{{FatherContactID}}",
+      "ContactTypeCode": "F",
+      "FirstName": "{{FatherFirstName}}",
+      "LastName": "{{FatherLastName}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+Bu kayıtlar müşteriyle ilişkili bağımsız kişi satırları oluşturma isteğidir. Müşterinin kişisel bilgi nesnesindeki anne/baba adı alanlarıyla aynı JSON alanları veya otomatik eşlenen kayıtlar olarak değerlendirilmemelidir. Örnekte kişi kimlik numarası gönderilmemesi, ilgili kurulumun bu alanı her koşulda boş kabul ettiğini göstermez.
+
+#### Referans, bağlantı ve iş ilişkisi türlerini kullanma
+
+Referans kişi için `R`, bağlantı kişisi için `C` seçilir. Mağaza sahibi (`SO`), sipariş sorumlusu (`SS`), ek kart (`Add`) ve web (`W`) türleri de aynı genel `Contacts` ekleme şablonuyla, ilgili gerçek kişi ve ayrı `ContactID` kullanılarak gönderilir. Bu türlerin perakende müşteri işlemindeki kabulü ve ek iş kuralları ayrıca doğrulanmalıdır; türün tanım tablosunda bulunması her belge veya müşteri alt türünde kullanılabildiğinin kanıtı değildir.
+
+```json
+{
+  "ModelType": 3,
+  "CurrAccCode": "{{CurrAccCode}}",
+  "Contacts": [
+    {
+      "ContactID": "{{ReferenceContactID}}",
+      "ContactTypeCode": "R",
+      "FirstName": "{{ReferenceFirstName}}",
+      "LastName": "{{ReferenceLastName}}",
+      "IsBlocked": false
+    }
+  ]
+}
+```
+
+Referans kişiyi kefil olarak seçmek amaçlanıyorsa yalnız adını veya kimliğini kopyalamak yeterli sayılmaz; kişi türü ve satış belgesi bağlantısı ilgili kefil iş akışına göre yönetilir. Mevcut kişi türünü güncellemek de yeni kişi eklemekten ayrıdır; kayıtlı satırın `ContactID` değeri korunur.
 
 #### Müşteri özellikleri
 
@@ -32754,61 +32896,224 @@ true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidi
 
 ## 208 — OnlineInstallmentPayment / Çevrimiçi taksit ödemesi
 
-Taksit ödemesini ve varsa Invoice nesnesini işler. Alt Payment/Invoice için tam ilgili model gerekir; örnek dış sarmalı gösterir.
+Çevrimiçi taksit tahsilatını `Payment` nesnesi, tahsilata eşlik eden faturayı ise `Invoice` nesnesi içinde işleyen özel modeldir. Aşağıdaki senaryo, model 45 ile müşteri borcuna ödeme ve model 26 / `FormType: 44` ile kredi kartı komisyon faturası bilgilerini birlikte gösterir.
 
-Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `source-operation-template`.
+Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Dispatch: `Integrator/Post → PostOnlineInstallmentPayment`. Genel entity factory eşlemesinin bulunmaması bu özel işlemin desteklenmediği anlamına gelmez.
 
-### Örnek request
+Referans sözleşme sürümü 25.4.1.0'dır. JSON örneği kullanım biçimini gösterir; canlı başarı yakalaması veya tüm kurulumlar için zorunlu alan listesi değildir. Kişi, adres, kart ve işlem bilgileri yer tutucularla gösterilir. Ödeme sağlayıcısının özel alanları ve iş kuralları hedef ortamda doğrulanmalıdır.
 
-`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+### İstek ve model yapısı
 
-Kaynak/metadata şablonu; kurulumdaki zorunlu kodlar ayrıca doldurulur.
+```http
+POST {{baseUrl}}/IntegratorService/Post/{{token}}
+Content-Type: application/json; charset=utf-8
+```
+
+Önce `ModelType: 1` ve `Validate: true` ile Connect çağrısı yapılır. Dönen token adresin son segmentinde kullanılır; JSON nesnesi doğrudan gövdeye yazılır.
+
+| Bölüm | Model | İşlev |
+|---|---|---|
+| Kök | `208` | Ödeme ve varsa fatura alt işlemlerini taşıyan özel sarmal |
+| `Payment` | `45` | Müşteri taksit/borç tahsilatının müşteri, mağaza ve ödeme bilgileri |
+| `Payment.Payments[]` | `PaymentType: 2` | Kart tahsilatı satırı ve sağlayıcı/POS referansları |
+| `Invoice` | `26` | Tahsilata eşlik eden taksitli perakende fatura bilgileri |
+| `Invoice.FormType` | `44` | `CreditCardCommission`: kredi kartı komisyon form türü |
+| `Invoice.Payments[]` | `PaymentType: 2` | Fatura tutarına ait kart ödeme satırı |
+
+`Invoice` bulunan bir kullanım aşağıda gösterilmiştir; özel işlem sözleşmesi faturasız ödeme biçimini de kapsar. Fatura gerekliliği ve gönderilecek ek alanlar hedef işleme göre belirlenir. İki bölümdeki `Payments` özel girdilerinin genel metadata tablosunda görünmemesi, isteğe bağlı olduklarını göstermez.
+
+### Genel istek şablonu
 
 ```json
 {
   "ModelType": 208,
   "Payment": {
     "ModelType": 45,
-    "DebitLines": [],
-    "Payments": []
+    "CustomerTypeCode": 4,
+    "CustomerCode": "{{CustomerCode}}",
+    "PosTerminalID": 400,
+    "OperationDate": "2026-10-26T00:00:00",
+    "EarlyPaymentDiscount": 0,
+    "OfficeCode": "{{OfficeCode}}",
+    "StoreCode": "{{StoreCode}}",
+    "ForceLateCharge": true,
+    "Payments": [
+      {
+        "PaymentType": 2,
+        "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+        "Code": "{{MaskedCard}}",
+        "CurrencyCode": "TRY",
+        "ExchangeRate": 1,
+        "Amount": 1,
+        "InstallmentCount": 1,
+        "VPosBankCode": "{{VPosBankCode}}",
+        "POSProvisionID": "{{POSProvisionID}}",
+        "PaymentProviderCode": "{{PaymentProviderCode}}",
+        "CorrelationID": "{{CorrelationID}}"
+      }
+    ]
+  },
+  "Invoice": {
+    "ModelType": 26,
+    "CustomerCode": "{{CustomerCode}}",
+    "OfficeCode": "{{OfficeCode}}",
+    "CustomerTypeCode": 4,
+    "PosTerminalID": 400,
+    "IsCompleted": true,
+    "Lines": [
+      {
+        "Qty1": 1,
+        "ItemTypeCode": 4,
+        "ItemCode": "{{CommissionItemCode}}",
+        "AmountVI": 0.04
+      }
+    ],
+    "Payments": [
+      {
+        "PaymentType": 2,
+        "CreditCardTypeCode": "{{CreditCardTypeCode}}",
+        "Code": "{{MaskedCard}}",
+        "CurrencyCode": "TRY",
+        "ExchangeRate": 1,
+        "Amount": 0.04,
+        "InstallmentCount": 1,
+        "VPosBankCode": "{{VPosBankCode}}",
+        "POSProvisionID": "{{POSProvisionID}}",
+        "PaymentProviderCode": "{{PaymentProviderCode}}",
+        "CorrelationID": "{{CorrelationID}}"
+      }
+    ],
+    "PostalAddress": {
+      "FirstName": "{{FirstName}}",
+      "LastName": "{{LastName}}",
+      "Address": "{{Address}}",
+      "CountryCode": "TR",
+      "StateCode": null,
+      "CityCode": null,
+      "DistrictCode": null,
+      "TaxNumber": "",
+      "IdentityNum": "{{IdentityNum}}"
+    },
+    "InvoiceDate": "2026-10-26T00:00:00",
+    "FormType": 44
   }
 }
 ```
+
+Tarih alanları ISO biçimindedir. `PosTerminalID: 400` ve tutarlar gösterim değerleridir; terminal, müşteri, ofis, mağaza ve masraf kartı hedef kurulumdan alınmalıdır. Alan adı her iki bölümde de katalogdaki `PosTerminalID` yazımıyla kullanılır.
+
+### Kart tipi, sanal POS bankası ve ödeme sağlayıcısı
+
+Kart ödemesinde aşağıdaki üç kod farklı tanımları seçer. İşlem iki ödeme satırına bölünüyorsa her satırda uygun eşleme ayrıca yapılır; tek kart işlemiyle ilişkili iki satır gösterilen senaryoda aynı yer tutucuları kullanır.
+
+| Alan | Açıklama | Kullanım kuralı |
+|---|---|---|
+| `CreditCardTypeCode` | Nebim tarafındaki kredi kartı/POS kart tipi tanımı | Her iki `Payments` dizisinde `{{CreditCardTypeCode}}` ile gösterilir. Sağlayıcı adı veya banka kodunun yerine kullanılmaz |
+| `VPosBankCode` | Sanal POS işlemiyle ilişkilendirilen banka kodu | Her iki dizide `{{VPosBankCode}}` ile gösterilir; metin olarak gönderilir. Baştaki sıfırlar ve harf önekleri korunur |
+| `PaymentProviderCode` | Ödeme sağlayıcısının tanım kodu | `{{PaymentProviderCode}}` kullanılır; kart ve banka tanımlarıyla eşleşmesi hedef kurulumda doğrulanır |
+| `POSProvisionID` | POS provizyon/işlem referansı | Ödeme sisteminden gelen değer metin olarak taşınır; yeni bir provizyon numarası uydurulmaz |
+| `CorrelationID` | İlişkili ödeme kayıtlarını izlemek için GUID | Aynı mantıksal işlemle ilişkili satırlarda aynı değer kullanılabilir; tek başına mükerrer kayıt önleme garantisi değildir |
+| `Code` | Bu senaryoda maskelenmiş kart bilgisi taşıyan özel ödeme girdisi | `{{MaskedCard}}` ile gösterilir. Alanın yorumlanması ödeme türüne/entegratör yoluna bağlıdır; nakit kasa koduyla aynı anlamda değerlendirilmez |
+
+**`VPosBankCode` önemlidir:** `0010` ile `TR0010` aynı metin değildir. Başına otomatik `TR` eklemeyin, harfleri veya sıfırları kaldırmayın, sayıya dönüştürmeyin. Sağlayıcıdan gelen kod ile Nebim'in beklediği kod farklıysa açık bir banka kodu eşlemesi kullanın. `PaymentProviderCode`, `CreditCardTypeCode` ve `VPosBankCode` birlikte doğru tanımlara karşılık gelmelidir; yalnız birinin doğru olması bütün eşlemeyi doğrulamaz.
+
+`CreditCardTypeCode`, `VPosBankCode`, `POSProvisionID`, `PaymentProviderCode` ve `CorrelationID` katalogdaki `PaymentDataSourceItem` ve `CreditCardPaymentLine` tiplerinde giriş alanlarıdır. Bu tiplerde bulunmaları, özel `Payments` girdisinden her alanın her sürümde aynı biçimde aktarılacağını tek başına kanıtlamaz. `PaymentType`, `Code` ve özel blok eşlemesi ilgili işlem yolunda ayrıca doğrulanmalıdır.
+
+### Taksit tahsilatı: Payment
+
+| Alan | Kullanım |
+|---|---|
+| `ModelType: 45` | Taksit ödeme kapatma modeli |
+| `CustomerTypeCode: 4` | Perakende müşteri türü |
+| `CustomerCode` | Tahsilatın bağlanacağı müşteri |
+| `OfficeCode`, `StoreCode`, `PosTerminalID` | İşlemin ofis, mağaza ve POS terminali bağlamı |
+| `OperationDate` | Ödeme işlem tarihi |
+| `EarlyPaymentDiscount` | Erken ödeme indirimiyle ilgili sayısal alan; 0 değeri örnekte gönderilir. Hesaplama önceliği ve otomatik indirim davranışı ayrıca doğrulanır |
+| `ForceLateCharge` | Vade farkı uygulama seçeneği. Gerçek vade farkı tutarı ve fatura oluşturma davranışı bakiye, vade ve kurulum kurallarına bağlıdır |
+| `Payments[].Amount` | Bu bölümde taksit/borç ödemesine ayrılan tahsilat tutarı |
+| `Payments[].InstallmentCount` | Kart ödeme satırının taksit sayısı; müşterinin kaç borç taksidinin kapatılacağını belirten bir sayaç değildir |
+
+`ForceLateCharge: true` ile `Invoice.FormType: 44` farklı amaçlara sahiptir. Vade farkı seçeneği, kredi kartı komisyon tutarının hesaplama yöntemi veya komisyon faturasının yerine geçen bir alan değildir.
+
+Genel şablonda `DebitLines` gönderilmemiştir; bu durum bütün borçların otomatik kapanacağı veya belirli taksitlerin seçildiği anlamına gelmez. Ödeme dağıtımı hedef kurulumda doğrulanır. Belirli borç taksitleri seçilecekse `Payment` nesnesine aşağıdaki ek alan uygulanabilir; gerçek mevcut `DebitID` değerleri ve hedef sürümün özel giriş desteği doğrulanmalıdır:
+
+```json
+{
+  "DebitLines": [
+    {
+      "DebitID": "{{DebitID}}"
+    }
+  ]
+}
+```
+
+Bu parça tek başına 208 isteği değildir. `DebitID` borç satırının kayıtlı GUID'sidir; yeni kimlik üretilmez. Birden fazla satır gönderiliyorsa ödeme dağıtımı için seçilen sıra korunmalıdır. Ayrıntılar [45. model sayfasında](models/045-CloseInstallmentPayment.md) açıklanır.
+
+### Komisyon faturası: Invoice
+
+`ModelType: 26`, `RetailInstallmentSale` modelidir. Fatura türü `FormType: 44` ile `CreditCardCommission` olarak belirtilir. Satırdaki `ItemTypeCode: 4`, `Expense` (masraf) türüdür; `ItemCode` hedef kurulumdaki komisyon/masraf kartını seçer. Bu kodlar serbest açıklama veya hesaplama oranı değildir.
+
+`Qty1: 1` bir satır miktarını, `AmountVI: 0.04` satırın bu senaryodaki tutarını gösterir. `Invoice.Payments[].Amount: 0.04` fatura tarafındaki ödemeyi gösterir. `IsCompleted: true` tamamlanma isteğidir; fatura başarısı yanıt üzerinden kontrol edilir.
+
+`PostalAddress` fatura muhatabının ad, soyad, adres ve kimlik/vergi bilgilerini taşır. `FirstName` ve `LastName` katalogda ayrı alanlardır; her biri en fazla 20 karakterdir. Gerçek bilgileri doğru alanlara eşleyin. Bölge/şehir/ilçe için örnekteki `null` değerler bu alanların her kurulumda boş bırakılabileceğini göstermez. Bireysel/kurumsal müşteri ve e-belge kurallarına göre kimlik, vergi ve adres doğrulaması ayrıca yapılır.
+
+### Tutarların ve işlem referanslarının ilişkisi
+
+Örnekte taksit tahsilatı 1 TRY, komisyon faturasının ödeme satırı 0,04 TRY'dir. Bunlar farklı amaçlara ayrılan tutarlardır. Birlikte değerlendirildiklerinde 1,04 TRY ederler; bu aritmetik toplam bankada gerçekten ne kadar tahsil edildiğini veya komisyon oranının nasıl hesaplandığını kanıtlamaz. Gerçek banka tahsilatı, belge toplamları, vergi ve yuvarlama kurallarıyla mutabakat yapılmalıdır. 0,04 değerinden evrensel bir komisyon oranı türetilmez.
+
+Aynı banka tahsilatıyla ilişkiliyse iki ödeme satırındaki provizyon ve korelasyon bilgileri tutarlı taşınır. Farklı banka işlemleri kullanılıyorsa her birinin gerçek referansı kullanılır. Alanları aynı göndermek bankada ikinci bir tahsilat yapılmadığını veya kayıtların otomatik tekilleştirildiğini garanti etmez. Bu modelin bankaya provizyon/tahsilat çağrısı yaptığı da yalnız bu gövdeden çıkarılamaz.
 
 ### Örnek response
 
-Kaynak, kök isteğe Payment.PaymentHeaderID ekler. Invoice verilirse Invoice.InvoiceHeaderID de eklenir; alt gövdeler örnekte tamamlanmış değildir.
+Kaynak işlem akışı kök isteğe `Payment.PaymentHeaderID`, `Invoice` varsa `Invoice.InvoiceHeaderID` ekler. Aşağıdaki JSON yalnız eklenen kimliklerin konumunu gösteren yanıt parçasıdır; tam yanıt veya canlı başarı yakalaması değildir. İstek alanları ve diğer çıktılar gerçek servis yanıtına bağlıdır.
 
 ```json
 {
   "ModelType": 208,
   "Payment": {
     "ModelType": 45,
-    "DebitLines": [],
-    "Payments": [],
-    "PaymentHeaderID": "{{exampleGuid}}"
+    "PaymentHeaderID": "{{PaymentHeaderID}}"
+  },
+  "Invoice": {
+    "ModelType": 26,
+    "InvoiceHeaderID": "{{InvoiceHeaderID}}"
   }
 }
 ```
 
+`PaymentHeaderID` ve `InvoiceHeaderID` sonuç kimlikleridir; yeni işlem başlatırken doldurulacak anahtarlar gibi genel isteğe eklenmez. Her iki alt işlemin sonucunu ayrı değerlendirin. Tek HTTP isteği, ödeme ile faturanın her koşulda birlikte geri alınacağına ilişkin atomiklik garantisi sayılmaz.
+
 ### Okuma / silme / şablon
 
-Özel işlem için genel GetModel/Delete gövdesi uydurulmaz.
-
+208 özel bir işlemdir; genel `GetModel` veya `Delete` gövdesi türetilmez. Üretilen ödeme/fatura kayıtlarının sonradan kontrolü için ilgili modelin ve kurulumun doğrulanmış sorgu yolu kullanılmalıdır; dönen kimlikleri her endpoint'e aynı adla göndermeyin.
 
 `GET {{baseUrl}}/IntegratorService/NewModel?modelType=208` → `{"ModelType":208}`.
 
+`NewModel` yalnız model kodunu gösterir; iç içe `Payment`/`Invoice` alanlarını veya zorunluluklarını sağlayan tam şablon değildir.
+
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Ortak giriş/oturum, tür, referans, iş kuralı ve yetki/lisans durumları [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Yalnız HTTP durumuna bakmayın; gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanlarını da kontrol edin. Hata yanıtındaki `ModelType: 0`, isteğin modelini 0 yapmayı gerektirmez.
+
+Ödeme veya fatura sonucunda zaman aşımı olursa işlem belirsiz kabul edilir. Yeni `CorrelationID`, provizyon referansı veya kuyruk anahtarıyla körlemesine yeniden göndermeyin; önce ödeme ve fatura kayıtlarını, ayrıca sağlayıcı/banka tahsilatını kontrol edin. Korelasyon GUID'si ile HTTP `Idempotent-Key` farklı alanlardır. Başarısız fatura sonucunda ödemenin kesin geri alındığı varsayılmaz.
 
 ### Giriş / çıkış alanları
 
-true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidir; salt okunur scalar ile getter-only koleksiyon ayrıdır. Uzunluk bilinmiyorsa sınırsızlık, alan listesi zorunluluk/varsayılan iddiası değildir.
+Sabit bir 208 entity alan tablosu yoktur; dinamik işlem yapısı ve iç modellerin sözleşmeleri birlikte değerlendirilir. Bir alanın listelenmesi zorunlu olduğunu, genel tabloda bulunmaması isteğe bağlı olduğunu göstermez.
 
-Sabit entity alan listesi yok; yukarıdaki dinamik işlem sözleşmesini kullanın.
+| Alan | JSON biçimi | Yön / açıklama |
+|---|---|---|
+| `ModelType` | sayı: 208 | Kök işlem kodu |
+| `Payment` | nesne | Model 45 ödeme gövdesi |
+| `Payment.Payments` | dizi | Özel ödeme girdisi; kart/POS/sağlayıcı eşlemesi doğrulanmalı |
+| `Invoice` | nesne | Varsa ek fatura gövdesi; bu senaryoda model 26 |
+| `Invoice.Lines` | dizi | Fatura satırları; bu senaryoda masraf türünde komisyon satırı |
+| `Invoice.Payments` | dizi | Fatura tarafındaki özel ödeme girdisi |
+| `Invoice.PostalAddress` | nesne | Fatura muhatabı ve adres bilgileri |
+| `Payment.PaymentHeaderID` | GUID metni | İşlem sonucunda eklenen ödeme kimliği |
+| `Invoice.InvoiceHeaderID` | GUID metni | Fatura varsa işlem sonucunda eklenen fatura kimliği |
 
-Özel işlemde dinamik gövde esas alınır. Model163 tablosu yalnız doğrulanan baz header alanlarını,113 tablosu seçilen CustomerAttribute örneğini gösterir; selector ve özel nested gövdeler ayrıca ele alınır.
+Alt alanlar için [model 45](models/045-CloseInstallmentPayment.md), [model 26](models/026-InvoiceRI.md) ve [tip sözlüğü](TYPES.md) kullanılır. Genel metadata şeması ile özel entegratör ödeme girdileri aynı JSON sözleşmesi olarak değerlendirilmemelidir.
 
 
 <a id="model-209"></a>
