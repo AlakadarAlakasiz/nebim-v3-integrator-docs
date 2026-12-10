@@ -103,7 +103,7 @@
 | 95 | [OrderAsnBP](models/095-OrderAsnBP.md) | Toplu alış sipariş ASN bildirimi |
 | 96 | [OrderAsnCP](models/096-OrderAsnCP.md) | Konsinye alış sipariş ASN bildirimi |
 | 97 | [OrderAsnIP](models/097-OrderAsnIP.md) | İthalat alış sipariş ASN bildirimi |
-| 98 | [BankRemittanceEFT](models/098-BankRemittanceEFT.md) | Banka havalesi / EFT |
+| 98 | [BankRemittanceEFT](models/098-BankRemittanceEFT.md) | Gelen havale / EFT |
 | 99 | [CashPaymentInOut](models/099-CashPaymentInOut.md) | Kasa giriş/çıkışı |
 | 100 | [DebitNote](models/100-DebitNote.md) | Borç dekontu |
 | 101 | [CreditNote](models/101-CreditNote.md) | Alacak dekontu |
@@ -127,7 +127,7 @@
 | 119 | [InnerCOW](models/119-InnerCOW.md) | Depo sayımı |
 | 120 | [InnerCCW](models/120-InnerCCW.md) | Müşteri deposu sayımı |
 | 121 | [OrderS](models/121-OrderS.md) | Mağaza siparişi |
-| 122 | [BankRemittanceOfFundsEFT](models/122-BankRemittanceOfFundsEFT.md) | Banka fon havalesi / EFT |
+| 122 | [BankRemittanceOfFundsEFT](models/122-BankRemittanceOfFundsEFT.md) | Gönderilen havale / EFT |
 | 123 | [SurveyAnswer](models/123-SurveyAnswer.md) | Anket yanıtı |
 | 124 | [InnerOC](models/124-InnerOC.md) | Diğer tüketim |
 | 125 | [InnerOP](models/125-InnerOP.md) | Diğer üretim |

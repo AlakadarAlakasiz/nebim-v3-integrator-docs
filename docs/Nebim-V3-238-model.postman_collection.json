@@ -13258,8 +13258,8 @@
       ]
     },
     {
-      "name": "098 BankRemittanceEFT — Banka havalesi / EFT",
-      "description": "Banka havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "name": "098 BankRemittanceEFT — Gelen havale / EFT",
+      "description": "Gelen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
       "item": [
         {
           "name": "POST — kaynak/metadata örneği",
@@ -13272,7 +13272,7 @@
               }
             ],
             "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
-            "description": "Banka havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+            "description": "Gelen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"ModelType\": 98,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"DocumentDate\": \"2026-01-01T00:00:00\",\n  \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n  \"BankTransNumber\": \"{{BankTransNumber}}\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"RefNumber\": \"{{RefNumber}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"CurrAccCode\": \"{{CurrAccCode}}\",\n      \"CompanyCode\": 1,\n      \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n      \"BankAccountCode\": \"{{BankAccountCode}}\",\n      \"DocCurrencyCode\": \"TRY\",\n      \"Amount\": 1,\n      \"DueDate\": \"2026-01-01T00:00:00\",\n      \"GLAccCode\": \"{{GLAccCode}}\",\n      \"DocumentNumber\": \"{{DocumentNumber}}\"\n    }\n  ]\n}",
@@ -13295,7 +13295,7 @@
                   }
                 ],
                 "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
-                "description": "Banka havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+                "description": "Gelen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"ModelType\": 98,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"DocumentDate\": \"2026-01-01T00:00:00\",\n  \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n  \"BankTransNumber\": \"{{BankTransNumber}}\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"RefNumber\": \"{{RefNumber}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"CurrAccCode\": \"{{CurrAccCode}}\",\n      \"CompanyCode\": 1,\n      \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n      \"BankAccountCode\": \"{{BankAccountCode}}\",\n      \"DocCurrencyCode\": \"TRY\",\n      \"Amount\": 1,\n      \"DueDate\": \"2026-01-01T00:00:00\",\n      \"GLAccCode\": \"{{GLAccCode}}\",\n      \"DocumentNumber\": \"{{DocumentNumber}}\"\n    }\n  ]\n}",
@@ -16570,8 +16570,8 @@
       ]
     },
     {
-      "name": "122 BankRemittanceOfFundsEFT — Banka fon havalesi / EFT",
-      "description": "Banka fon havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "name": "122 BankRemittanceOfFundsEFT — Gönderilen havale / EFT",
+      "description": "Gönderilen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
       "item": [
         {
           "name": "POST — kaynak/metadata örneği",
@@ -16584,7 +16584,7 @@
               }
             ],
             "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
-            "description": "Banka fon havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+            "description": "Gönderilen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"ModelType\": 122,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"DocumentDate\": \"2026-01-01T00:00:00\",\n  \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n  \"BankTransNumber\": \"{{BankTransNumber}}\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"RefNumber\": \"{{RefNumber}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"CurrAccCode\": \"{{CurrAccCode}}\",\n      \"CompanyCode\": 1,\n      \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n      \"BankAccountCode\": \"{{BankAccountCode}}\",\n      \"DocCurrencyCode\": \"TRY\",\n      \"Amount\": 1,\n      \"DueDate\": \"2026-01-01T00:00:00\",\n      \"GLAccCode\": \"{{GLAccCode}}\",\n      \"DocumentNumber\": \"{{DocumentNumber}}\"\n    }\n  ]\n}",
@@ -16607,7 +16607,7 @@
                   }
                 ],
                 "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
-                "description": "Banka fon havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+                "description": "Gönderilen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"ModelType\": 122,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"DocumentDate\": \"2026-01-01T00:00:00\",\n  \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n  \"BankTransNumber\": \"{{BankTransNumber}}\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"RefNumber\": \"{{RefNumber}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"CurrAccCode\": \"{{CurrAccCode}}\",\n      \"CompanyCode\": 1,\n      \"BankCurrAccCode\": \"{{BankCurrAccCode}}\",\n      \"BankAccountCode\": \"{{BankAccountCode}}\",\n      \"DocCurrencyCode\": \"TRY\",\n      \"Amount\": 1,\n      \"DueDate\": \"2026-01-01T00:00:00\",\n      \"GLAccCode\": \"{{GLAccCode}}\",\n      \"DocumentNumber\": \"{{DocumentNumber}}\"\n    }\n  ]\n}",

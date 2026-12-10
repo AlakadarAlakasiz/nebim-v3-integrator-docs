@@ -2,15 +2,24 @@
 
 <a id="model-122"></a>
 
-## 122 — BankRemittanceOfFundsEFT / Banka fon havalesi / EFT
+## 122 — BankRemittanceOfFundsEFT / Gönderilen havale / EFT
 
-Banka fon havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
+Gönderilen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
 
 Somut kök: `NebimV3.Banks.BankRemittanceOfFundsEFT`. Grup: Banka işlemleri. Örnek kanıtı: `metadata-template`.
 
 Alternatif kök / somut satır tipleri: `NebimV3.Banks.BankRemittanceOfFundsEFTLine`. Factory daha özel satır seçebilir; bütün varyantların eksiksizliği sertifikalanmamıştır.
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.BankController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
+
+### Havale / EFT için model seçimi
+
+| İşlem | ModelType | Model sayfası |
+|---|---:|---|
+| Gelen havale / EFT | `98` | [BankRemittanceEFT](098-BankRemittanceEFT.md) |
+| Gönderilen havale / EFT | `122` | `BankRemittanceOfFundsEFT` |
+
+Gönderilen havale / EFT kaydı oluşturmak için `ModelType: 122` kullanılır. Gelen havale / EFT için `ModelType: 98` seçilir. Banka hesabı, cari hesap, tutar veya `BankTransTypeCode` alanları işlem yönü için doğru modeli seçmenin yerine geçmez.
 
 ### Örnek request
 

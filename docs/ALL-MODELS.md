@@ -146,7 +146,7 @@ StackTrace Base64 UTF-8 olabilir; InnerException iç içe gelebilir. Hassas SQL,
 | 95 | [OrderAsnBP](#model-95) | Toplu alış sipariş ASN bildirimi |
 | 96 | [OrderAsnCP](#model-96) | Konsinye alış sipariş ASN bildirimi |
 | 97 | [OrderAsnIP](#model-97) | İthalat alış sipariş ASN bildirimi |
-| 98 | [BankRemittanceEFT](#model-98) | Banka havalesi / EFT |
+| 98 | [BankRemittanceEFT](#model-98) | Gelen havale / EFT |
 | 99 | [CashPaymentInOut](#model-99) | Kasa giriş/çıkışı |
 | 100 | [DebitNote](#model-100) | Borç dekontu |
 | 101 | [CreditNote](#model-101) | Alacak dekontu |
@@ -170,7 +170,7 @@ StackTrace Base64 UTF-8 olabilir; InnerException iç içe gelebilir. Hassas SQL,
 | 119 | [InnerCOW](#model-119) | Depo sayımı |
 | 120 | [InnerCCW](#model-120) | Müşteri deposu sayımı |
 | 121 | [OrderS](#model-121) | Mağaza siparişi |
-| 122 | [BankRemittanceOfFundsEFT](#model-122) | Banka fon havalesi / EFT |
+| 122 | [BankRemittanceOfFundsEFT](#model-122) | Gönderilen havale / EFT |
 | 123 | [SurveyAnswer](#model-123) | Anket yanıtı |
 | 124 | [InnerOC](#model-124) | Diğer tüketim |
 | 125 | [InnerOP](#model-125) | Diğer üretim |
@@ -17974,15 +17974,24 @@ true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidi
 
 <a id="model-98"></a>
 
-## 98 — BankRemittanceEFT / Banka havalesi / EFT
+## 98 — BankRemittanceEFT / Gelen havale / EFT
 
-Banka havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
+Gelen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
 
 Somut kök: `NebimV3.Banks.BankRemittanceEFT`. Grup: Banka işlemleri. Örnek kanıtı: `metadata-template`.
 
 Alternatif kök / somut satır tipleri: `NebimV3.Banks.BankRemittanceEFTLine`. Factory daha özel satır seçebilir; bütün varyantların eksiksizliği sertifikalanmamıştır.
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.BankController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
+
+### Havale / EFT için model seçimi
+
+| İşlem | ModelType | Model sayfası |
+|---|---:|---|
+| Gelen havale / EFT | `98` | `BankRemittanceEFT` |
+| Gönderilen havale / EFT | `122` | [BankRemittanceOfFundsEFT](models/122-BankRemittanceOfFundsEFT.md) |
+
+Gönderilen havale / EFT kaydı oluşturmak için `ModelType: 122` kullanılır. Bu sayfadaki `ModelType: 98` örnekleri gelen havale / EFT içindir. İşlem yönü uygun model seçilerek belirlenir; iki modelde benzer alanların bulunması aynı işlem oldukları anlamına gelmez.
 
 ### Örnek request
 
@@ -21324,15 +21333,24 @@ true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidi
 
 <a id="model-122"></a>
 
-## 122 — BankRemittanceOfFundsEFT / Banka fon havalesi / EFT
+## 122 — BankRemittanceOfFundsEFT / Gönderilen havale / EFT
 
-Banka fon havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
+Gönderilen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.
 
 Somut kök: `NebimV3.Banks.BankRemittanceOfFundsEFT`. Grup: Banka işlemleri. Örnek kanıtı: `metadata-template`.
 
 Alternatif kök / somut satır tipleri: `NebimV3.Banks.BankRemittanceOfFundsEFTLine`. Factory daha özel satır seçebilir; bütün varyantların eksiksizliği sertifikalanmamıştır.
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.BankController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
+
+### Havale / EFT için model seçimi
+
+| İşlem | ModelType | Model sayfası |
+|---|---:|---|
+| Gelen havale / EFT | `98` | [BankRemittanceEFT](models/098-BankRemittanceEFT.md) |
+| Gönderilen havale / EFT | `122` | `BankRemittanceOfFundsEFT` |
+
+Gönderilen havale / EFT kaydı oluşturmak için `ModelType: 122` kullanılır. Gelen havale / EFT için `ModelType: 98` seçilir. Banka hesabı, cari hesap, tutar veya `BankTransTypeCode` alanları işlem yönü için doğru modeli seçmenin yerine geçmez.
 
 ### Örnek request
 

@@ -7564,7 +7564,7 @@
     {
       "code": 98,
       "name": "BankRemittanceEFT",
-      "title": "Banka havalesi / EFT",
+      "title": "Gelen havale / EFT",
       "family": "Banka işlemleri",
       "rootType": "NebimV3.Banks.BankRemittanceEFT",
       "alternativeTypes": [
@@ -7573,7 +7573,7 @@
       "lineTypes": [
         "NebimV3.Banks.BankRemittanceEFTLine"
       ],
-      "description": "Banka havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "description": "Gelen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
       "path": "/IntegratorService/Post/{token}",
       "method": "POST",
       "request": {
@@ -9191,7 +9191,7 @@
     {
       "code": 122,
       "name": "BankRemittanceOfFundsEFT",
-      "title": "Banka fon havalesi / EFT",
+      "title": "Gönderilen havale / EFT",
       "family": "Banka işlemleri",
       "rootType": "NebimV3.Banks.BankRemittanceOfFundsEFT",
       "alternativeTypes": [
@@ -9200,7 +9200,7 @@
       "lineTypes": [
         "NebimV3.Banks.BankRemittanceOfFundsEFTLine"
       ],
-      "description": "Banka fon havalesi / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "description": "Gönderilen havale / EFT için Banka işlemleri grubundaki model. Somut factory tipi NebimV3.Banks.BankRemittanceOfFundsEFT. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
       "path": "/IntegratorService/Post/{token}",
       "method": "POST",
       "request": {
@@ -533442,7 +533442,7 @@
       "action": "Doğru kuyruk anahtarını ve işlem durumunu kontrol edin."
     }
   ],
-  "generatedDate": "2026-12-04",
+  "generatedDate": "2026-12-10",
   "liveRequestsSent": false,
   "sources": [
     {

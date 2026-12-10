@@ -39,6 +39,18 @@ for(const name of Object.keys(data.types)){
   assert.ok(!result.includes('[object Object]'));
 }
 const collection=JSON.parse(fs.readFileSync(path.join(out,'Nebim-V3-238-model.postman_collection.json'),'utf8'));
+// Incoming and outgoing transfers must remain distinct across generated publication surfaces.
+for(const [code,title,name] of [[98,'Gelen havale / EFT','BankRemittanceEFT'],[122,'Gönderilen havale / EFT','BankRemittanceOfFundsEFT']]){
+  const model=data.models.find(m=>m.code===code);
+  assert.equal(model.title,title);
+  assert.equal(model.name,name);
+  const folder=collection.item[code-1];
+  assert.ok(folder.name.endsWith(title));
+  assert.equal(JSON.parse(folder.item[0].request.body.raw).ModelType,code);
+  const page=fs.readFileSync(path.join(out,'models',`${String(code).padStart(3,'0')}-${name}.md`),'utf8');
+  assert.ok(page.includes(`## ${code} — ${name} / ${title}`));
+  assert.ok(page.includes('Gönderilen havale / EFT kaydı oluşturmak için `ModelType: 122` kullanılır.'));
+}
 let requests=0;
 for(const [index,folder] of collection.item.entries()){
   assert.ok(folder.name.startsWith(String(index+1).padStart(3,'0')));
