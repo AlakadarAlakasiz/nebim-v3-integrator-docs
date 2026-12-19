@@ -1,14 +1,14 @@
 {
   "passed": true,
-  "updatedModelPages": 75,
-  "authoredPagesChecked": 76,
-  "jsonBlocksChecked": 272,
-  "localLinksChecked": 678,
-  "fieldTableRows": 3804,
+  "updatedModelPages": 81,
+  "authoredPagesChecked": 82,
+  "jsonBlocksChecked": 291,
+  "localLinksChecked": 721,
+  "fieldTableRows": 4318,
   "excludedModel8Unchanged": true,
   "sourceReferencesAbsent": true,
   "liveRequestsSent": false,
   "referenceTypeRowsChecked": 12,
-  "publicAnonymityFilesChecked": 808,
+  "publicAnonymityFilesChecked": 829,
   "scope": "Offline JSON, publication consistency, links, anonymization and excluded-model checks; not live business validation"
 }

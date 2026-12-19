@@ -10,6 +10,14 @@ Somut kök: `NebimV3.Reservations.InstantReserveDistributorSale`. Grup: Rezervas
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Model 233, `InstantReserveDistributorSale` oluşturulduktan sonra sipariş varsayılanlarını uygulayan `SetOrderDefaultValues` yolundan geçer. Bu yol entegratörden işlem işaretini etkinleştirir ve kur bulma seçimini `Always` olarak ayarlar.
+
+Factory ayrıca `DisableLineUpdateValidation: true`, `IsInstantForOpenOrder: false`, `AddRemainingOrdersOnInventory: false`, rezervasyon süreç kodu, `ReserveType: OnHand` ve `IsInstantOrderWithReserve: true` başlangıç değerlerini uygular. Bunlar factory davranışıdır; bütün alanların istek gövdesine yazılması gerektiği veya sonrasında değiştirilebildiği sonucu çıkarılamaz.
+
+Aşağıdaki alan tablosu ve genel şablon 25.4.1.0 referansına aittir; model kodu ve sınıf adının korunması bütün iş kurallarının sürümler arasında aynı kaldığını göstermez.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`

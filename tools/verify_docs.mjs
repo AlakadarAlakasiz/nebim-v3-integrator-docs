@@ -10,7 +10,23 @@ const html=fs.readFileSync(path.join(out,'index.html'),'utf8');
 const embedded=html.match(/<script type="application\/json" id="catalog">([\s\S]*?)<\/script>/)[1];
 const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const data=JSON.parse(embedded);
-assert.equal(data.models.length,238);
+assert.equal(data.models.length,data.modelCount);
+assert.deepEqual(data.models.map(m=>m.code),Array.from({length:data.modelCount},(_,index)=>index+1));
+if(data.hotfixPackageVersion){
+  for(const [code,name,rootType] of [[239,'OrderEXS','NebimV3.Orders.ExpenseSale'],[240,'InvoiceEPCash','NebimV3.Invoices.ExpensePurchaseCash'],[241,'InnerCGCE','NebimV3.InnerTransactions.CountingGiftCardEqualization'],[242,'SendGiftCardToDistributorStores','NebimV3.Shipments.StoreTransfer']]){
+    const model=data.models.find(m=>m.code===code);
+    assert.ok(model,`Missing hotfix model ${code}`);
+    assert.equal(model.name,name);
+    assert.equal(model.rootType,rootType);
+    assert.ok(data.types[model.fieldType],`Missing hotfix schema ${code}`);
+  }
+  const enumValues=new Map(data.types['NebimV3.Integrator.V3ModelTypes'].values.map(value=>[value.value,value.name]));
+  for(const model of data.models)assert.equal(enumValues.get(model.code),model.name,'Model registry and enum diverged');
+  const factoryFlag=data.types['NebimV3.Shipments.StoreTransfer'].fields.SendGiftCardToDistributorStores;
+  assert.equal(factoryFlag.input,false);
+  assert.equal(factoryFlag.output,false);
+  assert.equal(factoryFlag.kind,'excluded');
+}
 const elements=new Map();
 const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',hidden:true,addEventListener(){},scrollIntoView(){}});return elements.get(id)};
 el('catalog').textContent=embedded;
@@ -26,7 +42,7 @@ for(const m of data.models){
     rendered++;
   }
 }
-for(const query of ['BankingOperations','Perakende müşteri','238','FirstName']){
+for(const query of ['BankingOperations','Perakende müşteri',String(data.modelCount),'FirstName']){
   el('search').value=query;
   vm.runInContext('renderNav()',context);
   assert.ok(el('nav').innerHTML.includes('data-model='),query);
@@ -38,7 +54,14 @@ for(const name of Object.keys(data.types)){
   assert.equal(typeof result,'string');
   assert.ok(!result.includes('[object Object]'));
 }
-const collection=JSON.parse(fs.readFileSync(path.join(out,'Nebim-V3-238-model.postman_collection.json'),'utf8'));
+const collection=JSON.parse(fs.readFileSync(path.join(out,data.postmanCollection),'utf8'));
+assert.equal(collection.item.length,data.modelCount);
+assert.deepEqual(collection,JSON.parse(fs.readFileSync(path.join(out,'Nebim-V3-238-model.postman_collection.json'),'utf8')));
+if(data.hotfixPackageVersion){
+  const request=JSON.parse(collection.item.find(folder=>folder.name.startsWith('242 ')).item[0].request.body.raw);
+  assert.equal(request.ModelType,242);
+  assert.ok(!Object.hasOwn(request,'SendGiftCardToDistributorStores'),'Factory-only NoTracking flag leaked into generic JSON');
+}
 // Incoming and outgoing transfers must remain distinct across generated publication surfaces.
 for(const [code,title,name] of [[98,'Gelen havale / EFT','BankRemittanceEFT'],[122,'Gönderilen havale / EFT','BankRemittanceOfFundsEFT']]){
   const model=data.models.find(m=>m.code===code);

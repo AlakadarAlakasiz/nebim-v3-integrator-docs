@@ -7,9 +7,17 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def verify_public_anonymity():
+def software_versions():
     contract = json.loads((ROOT / 'data/source-contracts.json').read_text(encoding='utf-8'))
-    api_version = contract['referenceVersion']
+    versions = {contract['referenceVersion']}
+    hotfix = ROOT / 'data/hotfix-contracts.json'
+    if hotfix.exists():
+        versions.update(json.loads(hotfix.read_text(encoding='utf-8')).get('assemblyVersions', {}).values())
+    return versions
+
+
+def verify_public_anonymity():
+    versions = software_versions()
     ipv4 = re.compile(r'(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])')
     environment_details = re.compile(
         r'\bSQL\s+Server\b|'
@@ -24,7 +32,7 @@ def verify_public_anonymity():
         assert not environment_details.search(text), f'Environment details in public documentation: {path}'
         for match in ipv4.finditer(text):
             # A documented API contract version is not a network address.
-            assert match.group() == api_version, f'Literal IP address in public documentation: {path}'
+            assert match.group() in versions, f'Literal IP address in public documentation: {path}'
     return len(paths)
 
 
@@ -51,7 +59,10 @@ def verify():
         assert '\ufffd' not in text, source
         assert '.txt' not in text and 'yerel örnek' not in text.lower(), source
         assert not re.search(r'(?:E:|E%3A)[/\\]', text, re.I), source
-        assert not re.search(r'\b(?:\d{1,3}\.){3}\d{1,3}\b', text.replace('25.4.1.0', '')), source
+        address_text = text
+        for version in software_versions():
+            address_text = address_text.replace(version, '')
+        assert not re.search(r'\b(?:\d{1,3}\.){3}\d{1,3}\b', address_text), source
         for guid in re.findall(r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b', text, re.I):
             assert guid == '00000000-0000-0000-0000-000000000000', (source, 'Concrete GUID')
         assert f'<a id="model-{int(source.name[:3])}"></a>' in text, source

@@ -10,6 +10,12 @@ Somut kök: `NebimV3.Invoices.MicroExportInvoiceR`. Grup: Faturalar. Örnek kan�
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Bu sürümde model 230 için factory, `NebimV3.Integrator.Models.MicroExportRetailInvoiceOrderBase` kökünü oluşturur ve fatura varsayılanlarını uygular. Model kodu `230` olarak korunur; önceki `NebimV3.Invoices.MicroExportInvoiceR` köküyle aynı tip değildir.
+
+Aşağıdaki genel örnekler ve alan tablosu 25.4.1.0 referans şemasına aittir. Yeni kökün tam giriş/çıkış alanları bu tabloyla doğrulanmış sayılmaz; yalnız kök adını değiştirerek yeni sürüm için eksiksiz şema elde edildiği varsayılmamalıdır. Siparişten mikro ihracat faturası oluşturma için ayrı `OrderService/EExportRToInvoice` eylemi vardır; onun iç DTO gövdesi genel model 230 kayıt gövdesiyle aynı kabul edilmez.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`

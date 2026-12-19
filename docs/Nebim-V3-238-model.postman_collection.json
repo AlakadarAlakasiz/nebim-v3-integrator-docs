@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Özgün Nebim V3 Entegratör25.4.1.0 —238 model",
+    "name": "Özgün Nebim V3 Entegratör — 242 model · 25.4.1.0 + 26.10.1 hotfix ekleri",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Yalnız özgün Nebim V3 Entegratör. Kaynak/metadata şablonları; canlı başarı garantisi değildir. Önce ALL-MODELS.md okuyun."
   },
@@ -32043,6 +32043,518 @@
                 }
               ],
               "body": "{\n  \"ModelType\": 238\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "239 OrderEXS — Masraf satış siparişi",
+      "description": "Masraf satış siparişi için Siparişler grubundaki model. Somut factory tipi NebimV3.Orders.ExpenseSale. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "item": [
+        {
+          "name": "POST — kaynak/metadata örneği",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+            "description": "Masraf satış siparişi için Siparişler grubundaki model. Somut factory tipi NebimV3.Orders.ExpenseSale. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 239,\n  \"CustomerCode\": \"{{CustomerCode}}\",\n  \"OrderNumber\": \"{{OrderNumber}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OrderDate\": \"2026-01-01T00:00:00\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"OrderTime\": \"00:00:00\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"Price\": 1,\n      \"Amount\": 1,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+                "description": "Masraf satış siparişi için Siparişler grubundaki model. Somut factory tipi NebimV3.Orders.ExpenseSale. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ModelType\": 239,\n  \"CustomerCode\": \"{{CustomerCode}}\",\n  \"OrderNumber\": \"{{OrderNumber}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OrderDate\": \"2026-01-01T00:00:00\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"OrderTime\": \"00:00:00\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"Price\": 1,\n      \"Amount\": 1,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 239,\n  \"HeaderID\": \"{{exampleGuid}}\",\n  \"CustomerCode\": \"{{CustomerCode}}\",\n  \"OrderNumber\": \"{{OrderNumber}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OrderDate\": \"2026-01-01T00:00:00\",\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"OrderTime\": \"00:00:00\",\n  \"DocumentNumber\": \"{{DocumentNumber}}\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"Price\": 1,\n      \"Amount\": 1,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "GetModel — anahtar örneği",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/GetModel/{{token}}",
+            "description": "Yazılabilir anahtar yok; kaynak LoadEntity normal setter yolundan aday belge numarası gösterilir. Model bazında yükleme akışı doğrulanmış değildir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 239,\n  \"OrderNumber\": \"{{OrderNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete — kaynak silme kuralları",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/Delete/{{token}}",
+            "description": "Veri değiştirebilir. Modelin lisans/yetki ve kaynak silme kuralları ayrıca geçerlidir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 239,\n  \"OrderNumber\": \"{{OrderNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NewModel — yalnız ModelType",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=239",
+            "description": "Tam DTO değildir."
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=239",
+                "description": "Tam DTO değildir."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 239\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "240 InvoiceEPCash — Kasadan masraf alış faturası",
+      "description": "Kasadan masraf alış faturası için Faturalar grubundaki model. Somut factory tipi NebimV3.Invoices.ExpensePurchaseCash. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "item": [
+        {
+          "name": "POST — kaynak/metadata örneği",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+            "description": "Kasadan masraf alış faturası için Faturalar grubundaki model. Somut factory tipi NebimV3.Invoices.ExpensePurchaseCash. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 240,\n  \"VendorCode\": \"{{VendorCode}}\",\n  \"InvoiceNumber\": \"{{InvoiceNumber}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"InvoiceDate\": \"2026-01-01T00:00:00\",\n  \"IsReturn\": false,\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"OperationTime\": \"00:00:00\",\n  \"InvoiceTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"Price\": 1,\n      \"Amount\": 1,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+                "description": "Kasadan masraf alış faturası için Faturalar grubundaki model. Somut factory tipi NebimV3.Invoices.ExpensePurchaseCash. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ModelType\": 240,\n  \"VendorCode\": \"{{VendorCode}}\",\n  \"InvoiceNumber\": \"{{InvoiceNumber}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"InvoiceDate\": \"2026-01-01T00:00:00\",\n  \"IsReturn\": false,\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"OperationTime\": \"00:00:00\",\n  \"InvoiceTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"Price\": 1,\n      \"Amount\": 1,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 240,\n  \"HeaderID\": \"{{exampleGuid}}\",\n  \"VendorCode\": \"{{VendorCode}}\",\n  \"InvoiceNumber\": \"{{InvoiceNumber}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"InvoiceDate\": \"2026-01-01T00:00:00\",\n  \"IsReturn\": false,\n  \"DocCurrencyCode\": \"TRY\",\n  \"LocalCurrencyCode\": \"TRY\",\n  \"OperationTime\": \"00:00:00\",\n  \"InvoiceTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"Price\": 1,\n      \"Amount\": 1,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "GetModel — anahtar örneği",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/GetModel/{{token}}",
+            "description": "Yazılabilir anahtar yok; kaynak LoadEntity normal setter yolundan aday belge numarası gösterilir. Model bazında yükleme akışı doğrulanmış değildir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 240,\n  \"InvoiceNumber\": \"{{InvoiceNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete — kaynak silme kuralları",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/Delete/{{token}}",
+            "description": "Veri değiştirebilir. Modelin lisans/yetki ve kaynak silme kuralları ayrıca geçerlidir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 240,\n  \"InvoiceNumber\": \"{{InvoiceNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NewModel — yalnız ModelType",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=240",
+            "description": "Tam DTO değildir."
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=240",
+                "description": "Tam DTO değildir."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 240\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "241 InnerCGCE — Hediye kartı sayım denkleştirmesi",
+      "description": "Hediye kartı sayım denkleştirmesi için İç stok işlemleri grubundaki model. Somut factory tipi NebimV3.InnerTransactions.CountingGiftCardEqualization. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "item": [
+        {
+          "name": "POST — kaynak/metadata örneği",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+            "description": "Hediye kartı sayım denkleştirmesi için İç stok işlemleri grubundaki model. Somut factory tipi NebimV3.InnerTransactions.CountingGiftCardEqualization. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 241,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"OperationTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+                "description": "Hediye kartı sayım denkleştirmesi için İç stok işlemleri grubundaki model. Somut factory tipi NebimV3.InnerTransactions.CountingGiftCardEqualization. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ModelType\": 241,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"OperationTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 241,\n  \"HeaderID\": \"{{exampleGuid}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"OperationTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0,\n      \"CurrencyCode\": \"TRY\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "NewModel — yalnız ModelType",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=241",
+            "description": "Tam DTO değildir."
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=241",
+                "description": "Tam DTO değildir."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 241\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "242 SendGiftCardToDistributorStores — Distribütör mağazalara hediye kartı gönderimi",
+      "description": "Distribütör mağazalara hediye kartı gönderimi için Sevkiyat ve irsaliyeler grubundaki model. Somut factory tipi NebimV3.Shipments.StoreTransfer. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.",
+      "item": [
+        {
+          "name": "POST — kaynak/metadata örneği",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+            "description": "Distribütör mağazalara hediye kartı gönderimi için Sevkiyat ve irsaliyeler grubundaki model. Somut factory tipi NebimV3.Shipments.StoreTransfer. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ModelType\": 242,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"IsReturn\": false,\n  \"OperationTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/Post/{{token}}",
+                "description": "Distribütör mağazalara hediye kartı gönderimi için Sevkiyat ve irsaliyeler grubundaki model. Somut factory tipi NebimV3.Shipments.StoreTransfer. Referans kodları, yetki/lisans ve iş kuralları kuruluma bağlıdır.\nMetadata’dan türetilmiş temsili yanıt; canlı yakalama değildir. POST canlı nesne ile GetModel yeniden yüklenen nesne farklı olabilir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ModelType\": 242,\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"IsReturn\": false,\n  \"OperationTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 242,\n  \"HeaderID\": \"{{exampleGuid}}\",\n  \"Description\": \"ÖRNEK Description\",\n  \"CompanyCode\": 1,\n  \"OfficeCode\": \"{{OfficeCode}}\",\n  \"StoreCode\": \"{{StoreCode}}\",\n  \"WarehouseCode\": \"{{WarehouseCode}}\",\n  \"OperationDate\": \"2026-01-01T00:00:00\",\n  \"IsReturn\": false,\n  \"OperationTime\": \"00:00:00\",\n  \"ShipmentMethodCode\": \"{{ShipmentMethodCode}}\",\n  \"Lines\": [\n    {\n      \"LineID\": \"{{exampleGuid}}\",\n      \"ItemTypeCode\": 1,\n      \"ItemCode\": \"{{ItemCode}}\",\n      \"ColorCode\": \"{{ColorCode}}\",\n      \"ItemDim1Code\": \"{{ItemDim1Code}}\",\n      \"ItemDim2Code\": \"{{ItemDim2Code}}\",\n      \"ItemDim3Code\": \"{{ItemDim3Code}}\",\n      \"Qty1\": 1,\n      \"Qty2\": 0\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "NewModel — yalnız ModelType",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=242",
+            "description": "Tam DTO değildir."
+          },
+          "response": [
+            {
+              "name": "ŞABLON — canlı yakalama değildir",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": "{{baseUrl}}/IntegratorService/NewModel?modelType=242",
+                "description": "Tam DTO değildir."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ModelType\": 242\n}",
               "_postman_previewlanguage": "json"
             }
           ]

@@ -189,7 +189,19 @@ Kaynak işlem akışı kök isteğe `Payment.PaymentHeaderID`, `Invoice` varsa `
 }
 ```
 
-`PaymentHeaderID` ve `InvoiceHeaderID` sonuç kimlikleridir; yeni işlem başlatırken doldurulacak anahtarlar gibi genel isteğe eklenmez. Her iki alt işlemin sonucunu ayrı değerlendirin. Tek HTTP isteği, ödeme ile faturanın her koşulda birlikte geri alınacağına ilişkin atomiklik garantisi sayılmaz.
+`PaymentHeaderID` ve `InvoiceHeaderID` sonuç kimlikleridir; yeni işlem başlatırken doldurulacak anahtarlar gibi genel isteğe eklenmez. Her iki alt işlemin sonucunu ayrı değerlendirin. 26.10.1 sözleşmesindeki yerel ödeme ve fatura transaction sırası aşağıda açıklanmıştır; dış sağlayıcı ve commit sonrası işlemler ayrıca değerlendirilir.
+
+### 26.10.1 sözleşme notları
+
+Ödeme ve ek fatura kayıt sırası şöyledir:
+
+1. `Payment` nesnesi model 45 olarak hazırlanır; gönderilmemiş ofis ve mağaza alanları oturumun konum bilgilerinden tamamlanır.
+2. `DebitLines` kayıtlı borç satırı GUID'lerine, `Payments` özel ödeme veri kaynağına dönüştürülür. `ATAttributes` ödeme özelliklerine aktarılır.
+3. Ödeme kaydı bir transaction kapsamında kaydedilir. `Invoice` varsa fatura kaydı `UseJoinedSqlTransactionScope` ile aynı transaction'a katılır ve `Invoice.InvoiceHeaderID` eklenir.
+4. Transaction bağlantısı varsa commit edilir; ardından ilgili ertelenmiş faturaların e-Arşiv gönderim akışı başlatılır.
+5. `Payment.PaymentHeaderID` eklenir ve kök nesne döner.
+
+Bu sürümde yerel ödeme ve ek fatura kayıtları ortak transaction yolunu kullanır. Banka/ödeme sağlayıcısı işlemleri ve commit sonrasındaki e-Arşiv işlemleri için aynı atomiklik sonucu çıkarılamaz. Commit sonrasında bir hata oluşması, yerel kayıtların geri alındığını göstermez. Hata veya zaman aşımında ödeme, fatura ve sağlayıcı sonuçları kontrol edilmeden yeniden gönderim yapılmaz.
 
 ### Okuma / silme / şablon
 
@@ -203,7 +215,7 @@ Kaynak işlem akışı kök isteğe `Payment.PaymentHeaderID`, `Invoice` varsa `
 
 Ortak giriş/oturum, tür, referans, iş kuralı ve yetki/lisans durumları [Hatalar](../HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Yalnız HTTP durumuna bakmayın; gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanlarını da kontrol edin. Hata yanıtındaki `ModelType: 0`, isteğin modelini 0 yapmayı gerektirmez.
 
-Ödeme veya fatura sonucunda zaman aşımı olursa işlem belirsiz kabul edilir. Yeni `CorrelationID`, provizyon referansı veya kuyruk anahtarıyla körlemesine yeniden göndermeyin; önce ödeme ve fatura kayıtlarını, ayrıca sağlayıcı/banka tahsilatını kontrol edin. Korelasyon GUID'si ile HTTP `Idempotent-Key` farklı alanlardır. Başarısız fatura sonucunda ödemenin kesin geri alındığı varsayılmaz.
+Ödeme veya fatura sonucunda zaman aşımı olursa işlem belirsiz kabul edilir. Yeni `CorrelationID`, provizyon referansı veya kuyruk anahtarıyla körlemesine yeniden göndermeyin; önce ödeme ve fatura kayıtlarını, ayrıca sağlayıcı/banka tahsilatını kontrol edin. Korelasyon GUID'si ile HTTP `Idempotent-Key` farklı alanlardır. Commit sonrasında e-Arşiv veya sağlayıcı sonucunda hata oluşması, yerel ödeme/fatura kayıtlarının geri alındığını göstermez.
 
 ### Giriş / çıkış alanları
 

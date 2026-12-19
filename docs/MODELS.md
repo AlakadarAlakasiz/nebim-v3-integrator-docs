@@ -1,8 +1,8 @@
 # Özgün Nebim V3 Entegratör — model dizini
 
-[HTTP, giriş ve hata rehberi](HTTP-AND-ERRORS.md) · [Tam çevrimdışı Markdown](ALL-MODELS.md) · [Aranabilir HTML](index.html)
+[HTTP, giriş ve hata rehberi](HTTP-AND-ERRORS.md) · [Tam çevrimdışı Markdown](ALL-MODELS.md) · [Aranabilir HTML](index.html) · [Hotfix ekleri](HOTFIX-26.10.1.md)
 
-238 modelin her biri ayrı sayfadadır. Örnekler kaynak/metadata şablonudur; canlı başarı garantisi değildir.
+242 modelin her biri ayrı sayfadadır. Örnekler kaynak/metadata şablonudur; canlı başarı garantisi değildir. Sürüm kapsamı model ve hotfix açıklamalarında belirtilir.
 
 | Kod | Model | Tanıtım |
 |---:|---|---|
@@ -244,3 +244,7 @@
 | 236 | [CustomerList](models/236-CustomerList.md) | Müşteri listesi |
 | 237 | [WholesaleSellingVehicleLoading](models/237-WholesaleSellingVehicleLoading.md) | Toptan satış araç yükleme |
 | 238 | [ConfirmUnConfirmOrderAsn](models/238-ConfirmUnConfirmOrderAsn.md) | Sipariş ASN onaylama / onay kaldırma |
+| 239 | [OrderEXS](models/239-OrderEXS.md) | Masraf satış siparişi |
+| 240 | [InvoiceEPCash](models/240-InvoiceEPCash.md) | Kasadan masraf alış faturası |
+| 241 | [InnerCGCE](models/241-InnerCGCE.md) | Hediye kartı sayım denkleştirmesi |
+| 242 | [SendGiftCardToDistributorStores](models/242-SendGiftCardToDistributorStores.md) | Distribütör mağazalara hediye kartı gönderimi |

@@ -10,6 +10,10 @@ Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `s
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InnerController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Ürün bağlama yardımcısına kökteki `Description` alanı da aktarılır. İşlem açıklaması metin olarak gönderilebilir; stok yönü veya ürün seçimi bu açıklamadan belirlenmez. Tarih, kaynak/hedef depo, ürün ve miktar alanlarının mevcut anlamı korunur.
+
 ### Örnek request
 
 `POST {{baseUrl}}/InnerService/Post/{{token}}`
@@ -27,7 +31,8 @@ Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu a
   "OutWarehouseCode": "{{OutWarehouseCode}}",
   "ProductCode": "{{ProductCode}}",
   "Qty1": 1,
-  "ITAttributes": {}
+  "ITAttributes": {},
+  "Description": "Örnek işlem açıklaması"
 }
 ```
 

@@ -10,6 +10,32 @@ Somut kök: `NebimV3.Orders.RetailSale`. Grup: Siparişler. Örnek kanıtı: `me
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Perakende sipariş satırındaki `OrderLineExtension` özel girdisi, `OrderStatusCode` ve `DeliveryAssignDate` alanlarını taşır. İşlem kayıtlı sipariş satırının `LineID` değerini kullanır ve teslimat ataması işaretini true olarak ayarlar.
+
+Mevcut siparişin satır ek bilgileri ayrı eylemle güncellenebilir:
+
+`POST {{baseUrl}}/OrderService/ChangeOrderLineExtension/{{token}}`
+
+```json
+{
+  "ModelType": 6,
+  "OrderNumber": "{{OrderNumber}}",
+  "Lines": [
+    {
+      "LineID": "{{OrderLineID}}",
+      "OrderLineExtension": {
+        "OrderStatusCode": "{{OrderStatusCode}}",
+        "DeliveryAssignDate": "2026-01-01T00:00:00"
+      }
+    }
+  ]
+}
+```
+
+Siparişin doğrulanmış iş anahtarı ve mevcut satır kimlikleri kullanılmalıdır. Yeni GUID üretmek mevcut satırı seçmez. Eşleşmeyen satırlar bu eylemde atlanır; yanıtın dönmesi bütün istenen satırların güncellendiği anlamına gelmez. Yanıt model 6 sipariş nesnesidir. Bu özel satır girdisi genel metadata tablosunda tam şema olarak yer almayabilir.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`

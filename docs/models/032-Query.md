@@ -8,6 +8,12 @@ Kayıtlı rapor/sorgu çalıştırır; keyfi SQL gövdesi değildir. Sonuç kolo
 
 Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `source-operation-template`.
 
+### 26.10.1 sözleşme notları
+
+Rapor/sorgu çalıştırılmadan önce `ReportName` ve `QueryName` çifti için entegratör izin denetimi uygulanır. Geçerli token tek başına bu sorguyu çalıştırma izni sağlamaz. İzin bulunmadığında sorgu çalıştırılmış kabul edilmez; belirli bir HTTP hata kodu veya yerelleştirilmiş hata metni garanti edilmez.
+
+`ReportName` alanı yoksa `V3Integrator`, `QueryName` boşsa `V3Query` varsayılanı kullanılır. Bu adlar altında sorgunun tanımlı ve izinli olması ayrıca gerekir. Eksik `Skip` ve `Take` değerleri 0 olarak tamamlanır; `Take: 0` sonucunun kapsamı rapor sözleşmesinden doğrulanmalıdır. `Criteria` kayıtlı raporun filtre diline göre işlenir.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/RunQuery/{{token}}`

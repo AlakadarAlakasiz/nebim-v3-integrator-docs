@@ -1,13 +1,13 @@
-# Özgün Nebim V3 Entegratör — 238 model API rehberi
+# Özgün Nebim V3 Entegratör — 242 model API rehberi
 
-Referans sürüm **25.4.1.0**. Kodlar **1–238** eksiksiz kapsanır. **0 / None** işlem modeli olmayan sentinel’dır.
+Referans kapsamı **25.4.1.0 + 26.10.1 hotfix ekleri**. Kodlar **1–242** kapsanır. **0 / None** işlem modeli olmayan sentinel’dır.
 
-Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP sözleşmesini belgeler. Bağımsız, resmi olmayan teknik referanstır. Örnekler kaynak/metadata şablonudur;238 başarılı canlı işlem yakalaması veya bütün iş kurallarını karşılayan istek garantisi değildir. Gövdeler önemli alanların alt kümesini gösterir; tam alan envanteri model tabloları ve TYPES.md içindedir. Bilinmeyen zorunluluklar, varsayılanlar, dinamik tipler ve prosedür kolonları uydurulmaz.
+Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP sözleşmesini belgeler. Bağımsız, resmi olmayan teknik referanstır. Model kodu kapsamı, bütün sürümlerde aynı alanlar ve iş kurallarıyla çalışan kayıt garantisi değildir. Örnekler kaynak/metadata şablonudur. Gövdeler önemli alanların alt kümesini gösterir; alan envanteri model tabloları ve TYPES.md içindedir. Hotfix ile eklenen kapsam ve doğrulama sınırları [sürüm notlarında](HOTFIX-26.10.1.md) açıklanır.
 
 ## Kullanım
 
 - [Aranabilir çevrimdışı rehber](index.html), [tip sözlüğü](TYPES.md), [sözleşme verisi](contracts.json).
-- [Postman koleksiyonu](Nebim-V3-238-model.postman_collection.json) ve [ortam dosyası](Nebim-V3.postman_environment.json) birlikte içe aktarılır.
+- [Postman koleksiyonu](Nebim-V3-242-model.postman_collection.json) ve [ortam dosyası](Nebim-V3.postman_environment.json) birlikte içe aktarılır.
 - baseUrl özgün Entegratör adresidir; sanal IIS uygulama dizini varsa korunur. Varsayılan localhost:3019 yalnız örnektir.
 - DatabaseName, UserGroupCode, UserName, Password ortamda doldurulur. Connect tokenını test betiği seçili ortama aktarır. Gerçek parola/token/sunucu IP’si veya müşteri verisi pakete gömülmez.
 - Sayısal0/1, örnek tarihler ve GUID’ler varsayılan/iş kuralı iddiası değildir. Yer tutucuları geçerli tanım kodları ve gerçek işlem kimlikleriyle değiştirin.
@@ -18,6 +18,8 @@ Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP söz
 POST /IntegratorService/Connect doğrudan JSON alır. ModelType1, DatabaseName, UserGroupCode, UserName, Password, Validate:true kullanılır. DatabaseServer kuruluma göre eklenebilir. Nebim hesabı ile SQL hesabı farklıdır. Validate false/eksik ise özgün ayar ve auto-login akışına göre doğrulama ertelenebilir; token varlığını tek başına başarılı kimlik doğrulama saymayın.
 
 Content-Type: application/json; charset=utf-8. {"model":...} zarfı veya /api/ öneki yoktur. URL tokenı JWT/Bearer değildir. Cookie/session kurulumları farklılaşabilir. GET/PUT binder davranışı POST ile aynı değildir; gövdeli örnekler POST kullanır.
+
+GET /IntegratorService/GetVersion, temel sözleşmede JSON metni döndürür. 26.10.1 hotfix eklerinde IntegratorServiceVersion ve IntegratorVersion alanlarını içeren nesne döndürür. Sürüm okuyan istemciler bu iki biçimi ayırmalıdır; ayrıntılar [hotfix kullanım notlarında](HOTFIX-26.10.1.md) açıklanır.
 
 Başarı evrensel data zarfına sahip değildir: entity, dizi, JSON string, null veya özel işlem nesnesi olabilir. Hata bazı yollarda HTTP200 ile gelebilir; ExceptionMessage, Exception ve gövdedeki StatusCode birlikte denetlenir. Generic null scalar yanıt alanı atlanabilir; yokluk, null,0,false eşit sayılmamalıdır. Enum/model sayısal, decimal JSON sayı, GUID metindir. ISO tarih istekleri ve özgün /Date(milisaniye)/ yanıtları ayrı ele alınır.
 

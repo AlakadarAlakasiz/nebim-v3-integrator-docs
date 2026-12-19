@@ -1,0 +1,5990 @@
+{
+  "packageVersion": "26.10.1",
+  "baseReferenceVersion": "25.4.1.0",
+  "assemblyVersions": {
+    "Integrator": "25.10.1.0",
+    "IntegratorService": "25.10.1.0",
+    "ERP": "26.10.1.0"
+  },
+  "models": [
+    {
+      "code": 239,
+      "name": "OrderEXS",
+      "rootType": "NebimV3.Orders.ExpenseSale",
+      "alternativeTypes": [
+        "NebimV3.Orders.ExpenseSale"
+      ],
+      "lineTypes": [
+        "NebimV3.Orders.ExpenseSaleLine"
+      ],
+      "family": "Orders",
+      "restrictedControllers": [
+        "NebimV3.Integrator.OrderController"
+      ],
+      "operation": null,
+      "factoryDisposition": "mapped"
+    },
+    {
+      "code": 240,
+      "name": "InvoiceEPCash",
+      "rootType": "NebimV3.Invoices.ExpensePurchaseCash",
+      "alternativeTypes": [
+        "NebimV3.Invoices.ExpensePurchaseCash"
+      ],
+      "lineTypes": [
+        "NebimV3.Invoices.InvoicePurchaseLine"
+      ],
+      "family": "Invoices",
+      "restrictedControllers": [
+        "NebimV3.Integrator.InvoiceController"
+      ],
+      "operation": null,
+      "factoryDisposition": "mapped"
+    },
+    {
+      "code": 241,
+      "name": "InnerCGCE",
+      "rootType": "NebimV3.InnerTransactions.CountingGiftCardEqualization",
+      "alternativeTypes": [
+        "NebimV3.InnerTransactions.CountingGiftCardEqualization"
+      ],
+      "lineTypes": [
+        "NebimV3.InnerTransactions.CountingGiftCardEqualizationLine"
+      ],
+      "family": "InnerTransactions",
+      "restrictedControllers": [
+        "NebimV3.Integrator.InnerController"
+      ],
+      "operation": null,
+      "factoryDisposition": "mapped"
+    },
+    {
+      "code": 242,
+      "name": "SendGiftCardToDistributorStores",
+      "rootType": "NebimV3.Shipments.StoreTransfer",
+      "alternativeTypes": [
+        "NebimV3.Shipments.StoreTransfer"
+      ],
+      "lineTypes": [
+        "NebimV3.Shipments.ShipmentLine"
+      ],
+      "family": "Shipments",
+      "restrictedControllers": [
+        "NebimV3.Integrator.ShipmentController"
+      ],
+      "operation": null,
+      "factoryDisposition": "mapped"
+    }
+  ],
+  "types": {
+    "NebimV3.Orders.ExpenseSale": {
+      "base": "NebimV3.Orders.OrderSale",
+      "element": null,
+      "enum": null,
+      "values": null,
+      "isEntity": true,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {
+        "ApplicationCode": {
+          "name": "ApplicationCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "ApplicationID": {
+          "name": "ApplicationID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "AutoGenerateUniqueNumber": {
+          "name": "AutoGenerateUniqueNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "BlockCheckOutProcess": {
+          "name": "BlockCheckOutProcess",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CheckByOperationDate": {
+          "name": "CheckByOperationDate",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CompanyCode": {
+          "name": "CompanyCode",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableInsertDefaultAttributes": {
+          "name": "DisableInsertDefaultAttributes",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "HeaderID": {
+          "name": "HeaderID",
+          "type": "System.Guid",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": true,
+          "maxLength": null
+        },
+        "IsCompleted": {
+          "name": "IsCompleted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsLocked": {
+          "name": "IsLocked",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPrinted": {
+          "name": "IsPrinted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "Lines": {
+          "name": "Lines",
+          "type": "NebimV3.Orders.OrderSaleLineList<NebimV3.Orders.ExpenseSaleLine>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.ExpenseSale",
+          "key": false,
+          "maxLength": null
+        },
+        "OfficeCode": {
+          "name": "OfficeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ApplicationCommon.TransactionBase",
+          "key": false,
+          "maxLength": 20
+        },
+        "SetDefaultLotForItem": {
+          "name": "SetDefaultLotForItem",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionBase",
+          "key": false,
+          "maxLength": null
+        },
+        "ATAttributes": {
+          "name": "ATAttributes",
+          "type": "NebimV3.Orders.OrderATAttributeList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "AllowValidateEmptyPrice": {
+          "name": "AllowValidateEmptyPrice",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "CashRegisterInfos": {
+          "name": "CashRegisterInfos",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderCashRegisterInfo>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "ContactID": {
+          "name": "ContactID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "CreditableConfirmedDate": {
+          "name": "CreditableConfirmedDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "CreditableConfirmedUser": {
+          "name": "CreditableConfirmedUser",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 20
+        },
+        "DeliveryCompanyCode": {
+          "name": "DeliveryCompanyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 10
+        },
+        "Description": {
+          "name": "Description",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "DiscountReasonCode": {
+          "name": "DiscountReasonCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "DocumentNumber": {
+          "name": "DocumentNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 30
+        },
+        "ExportFileNumber": {
+          "name": "ExportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 30
+        },
+        "FTAttributes": {
+          "name": "FTAttributes",
+          "type": "NebimV3.Orders.OrderFTAttributeList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "GLTypeCode": {
+          "name": "GLTypeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 20
+        },
+        "ImportFileNumber": {
+          "name": "ImportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 30
+        },
+        "InternalDescription": {
+          "name": "InternalDescription",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "IsCreditSale": {
+          "name": "IsCreditSale",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "IsCreditableConfirmed": {
+          "name": "IsCreditableConfirmed",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "IsInstantForOpenOrder": {
+          "name": "IsInstantForOpenOrder",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "IsProposalBased": {
+          "name": "IsProposalBased",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "IsSalesViaInternet": {
+          "name": "IsSalesViaInternet",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "IsSuspended": {
+          "name": "IsSuspended",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "ItemBalanceProcessFlowCode": {
+          "name": "ItemBalanceProcessFlowCode",
+          "type": "NebimV3.ApplicationCommon.ProcessFlowCodes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderDate": {
+          "name": "OrderDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderHeaderExtension": {
+          "name": "OrderHeaderExtension",
+          "type": "NebimV3.Orders.OrderHeaderExtension",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderNumber": {
+          "name": "OrderNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 30
+        },
+        "OrderTime": {
+          "name": "OrderTime",
+          "type": "System.TimeSpan",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "OrdersViaInternetInfo": {
+          "name": "OrdersViaInternetInfo",
+          "type": "NebimV3.Orders.OrdersViaInternetInfo",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "POSTerminalID": {
+          "name": "POSTerminalID",
+          "type": "System.Int16",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "PostalAddress": {
+          "name": "PostalAddress",
+          "type": "NebimV3.ItemTransactions.TransactionPostalAddress",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "RoundsmanCode": {
+          "name": "RoundsmanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 10
+        },
+        "ShipmentMethodCode": {
+          "name": "ShipmentMethodCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 10
+        },
+        "ShouldCustomValidateIntegratedTransaction": {
+          "name": "ShouldCustomValidateIntegratedTransaction",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "ShouldSaveITAttributes": {
+          "name": "ShouldSaveITAttributes",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "StoreCode": {
+          "name": "StoreCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 30
+        },
+        "SurplusOrderQtyToleranceRate": {
+          "name": "SurplusOrderQtyToleranceRate",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "UserLocked": {
+          "name": "UserLocked",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": null
+        },
+        "WarehouseCode": {
+          "name": "WarehouseCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.Order",
+          "key": false,
+          "maxLength": 10
+        },
+        "AverageDueDate": {
+          "name": "AverageDueDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "DOVCode": {
+          "name": "DOVCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "DocCurrencyCode": {
+          "name": "DocCurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "ExchangeRate": {
+          "name": "ExchangeRate",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "ExchangeTypeCode": {
+          "name": "ExchangeTypeCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "InsertRecordPaymentPlan": {
+          "name": "InsertRecordPaymentPlan",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "IsTaxIncluded": {
+          "name": "IsTaxIncluded",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LocalCurrencyCode": {
+          "name": "LocalCurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "PaymentPlanCode": {
+          "name": "PaymentPlanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PaymentTerm": {
+          "name": "PaymentTerm",
+          "type": "System.Int16",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "SuppressItemDiscount": {
+          "name": "SuppressItemDiscount",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate1": {
+          "name": "TDisRate1",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate2": {
+          "name": "TDisRate2",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate3": {
+          "name": "TDisRate3",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate4": {
+          "name": "TDisRate4",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate5": {
+          "name": "TDisRate5",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TaxExemptionCode": {
+          "name": "TaxExemptionCode",
+          "type": "System.Int16",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TaxTypeCode": {
+          "name": "TaxTypeCode",
+          "type": "NebimV3.ItemTransactions.TaxTypes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": null
+        },
+        "WithHoldingTaxTypeCode": {
+          "name": "WithHoldingTaxTypeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "BillingPostalAddressID": {
+          "name": "BillingPostalAddressID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSale",
+          "key": false,
+          "maxLength": null
+        },
+        "ShippingPostalAddressID": {
+          "name": "ShippingPostalAddressID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSale",
+          "key": false,
+          "maxLength": null
+        },
+        "CustomerCode": {
+          "name": "CustomerCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.ExpenseSale",
+          "key": false,
+          "maxLength": 30
+        },
+        "SubCurrAccID": {
+          "name": "SubCurrAccID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.ExpenseSale",
+          "key": false,
+          "maxLength": null
+        },
+        "CurrAccTypeCode": {
+          "name": "CurrAccTypeCode",
+          "type": "System.Byte",
+          "input": false,
+          "output": false,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.Orders.ExpenseSale",
+          "key": false,
+          "maxLength": null
+        }
+      }
+    },
+    "NebimV3.Orders.ExpenseSaleLine": {
+      "base": "NebimV3.Orders.OrderSaleLine",
+      "element": null,
+      "enum": null,
+      "values": null,
+      "isEntity": true,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {
+        "DisableBeforeDoSave": {
+          "name": "DisableBeforeDoSave",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.TransactionLine",
+          "key": false,
+          "maxLength": null
+        },
+        "LineID": {
+          "name": "LineID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.TransactionLine",
+          "key": true,
+          "maxLength": null
+        },
+        "SortOrder": {
+          "name": "SortOrder",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "AllowNotExistReturnBatchCode": {
+          "name": "AllowNotExistReturnBatchCode",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "SuppressReturnBatchValidation": {
+          "name": "SuppressReturnBatchValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "BaseCustomerCode": {
+          "name": "BaseCustomerCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 30
+        },
+        "BaseCustomerTypeCode": {
+          "name": "BaseCustomerTypeCode",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "BaseOrderNumber": {
+          "name": "BaseOrderNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 30
+        },
+        "BaseProcessCode": {
+          "name": "BaseProcessCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 5
+        },
+        "BaseStoreCode": {
+          "name": "BaseStoreCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 30
+        },
+        "BaseSubCurrAccID": {
+          "name": "BaseSubCurrAccID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "BatchCode": {
+          "name": "BatchCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ClosedDate": {
+          "name": "ClosedDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ColorCode": {
+          "name": "ColorCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "CostCenterCode": {
+          "name": "CostCenterCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "DOVCode": {
+          "name": "DOVCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "DeliveryDate": {
+          "name": "DeliveryDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ExpiryDate": {
+          "name": "ExpiryDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt01": {
+          "name": "ITAtt01",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt02": {
+          "name": "ITAtt02",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt03": {
+          "name": "ITAtt03",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt04": {
+          "name": "ITAtt04",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt05": {
+          "name": "ITAtt05",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt06": {
+          "name": "ITAtt06",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt07": {
+          "name": "ITAtt07",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt08": {
+          "name": "ITAtt08",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt09": {
+          "name": "ITAtt09",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt10": {
+          "name": "ITAtt10",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAttributes": {
+          "name": "ITAttributes",
+          "type": "NebimV3.Orders.OrderITAttributeList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "IsBarcodeRollNumber": {
+          "name": "IsBarcodeRollNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ItemCode": {
+          "name": "ItemCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 30
+        },
+        "ItemDim1Code": {
+          "name": "ItemDim1Code",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ItemDim2Code": {
+          "name": "ItemDim2Code",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ItemDim3Code": {
+          "name": "ItemDim3Code",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ItemTypeCode": {
+          "name": "ItemTypeCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "LineDescription": {
+          "name": "LineDescription",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ManufactureDate": {
+          "name": "ManufactureDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "OTAttChanged": {
+          "name": "OTAttChanged",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "OTAttributes": {
+          "name": "OTAttributes",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderOTAttribute>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "OnlySetActualPrice": {
+          "name": "OnlySetActualPrice",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderCancelReasonCode": {
+          "name": "OrderCancelReasonCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "OrderDeliveryDetails": {
+          "name": "OrderDeliveryDetails",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderDeliveryDetail>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderLineBOMID": {
+          "name": "OrderLineBOMID",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderLineSumID": {
+          "name": "OrderLineSumID",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "PlannedDateOfLading": {
+          "name": "PlannedDateOfLading",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ProductSerialNumber": {
+          "name": "ProductSerialNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "Qty1": {
+          "name": "Qty1",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "Qty2": {
+          "name": "Qty2",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "SupportRequestHeaderID": {
+          "name": "SupportRequestHeaderID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "SupportRequestNumber": {
+          "name": "SupportRequestNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": null
+        },
+        "UsedBarcode": {
+          "name": "UsedBarcode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 60
+        },
+        "WithHoldingTaxTypeCode": {
+          "name": "WithHoldingTaxTypeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ActualPrice": {
+          "name": "ActualPrice",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "ActualPriceCurrencyCode": {
+          "name": "ActualPriceCurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "ActualPriceExchangeRate": {
+          "name": "ActualPriceExchangeRate",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "Amount": {
+          "name": "Amount",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "AmountVI": {
+          "name": "AmountVI",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "CurrencyCode": {
+          "name": "CurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "IsTaxIncludedPrice": {
+          "name": "IsTaxIncludedPrice",
+          "type": "System.Nullable<System.Boolean>",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDisRate1": {
+          "name": "LDisRate1",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDisRate2": {
+          "name": "LDisRate2",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDisRate3": {
+          "name": "LDisRate3",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDisRate4": {
+          "name": "LDisRate4",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDisRate5": {
+          "name": "LDisRate5",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscount1": {
+          "name": "LDiscount1",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscount2": {
+          "name": "LDiscount2",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscount3": {
+          "name": "LDiscount3",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscount4": {
+          "name": "LDiscount4",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscount5": {
+          "name": "LDiscount5",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscountVI1": {
+          "name": "LDiscountVI1",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscountVI2": {
+          "name": "LDiscountVI2",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscountVI3": {
+          "name": "LDiscountVI3",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscountVI4": {
+          "name": "LDiscountVI4",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LDiscountVI5": {
+          "name": "LDiscountVI5",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "LineAmount": {
+          "name": "LineAmount",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "NetAmount": {
+          "name": "NetAmount",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PCTAmount": {
+          "name": "PCTAmount",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PCTCode": {
+          "name": "PCTCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "PCTRate": {
+          "name": "PCTRate",
+          "type": "System.Single",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PaymentPlanCode": {
+          "name": "PaymentPlanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "Price": {
+          "name": "Price",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PriceInfo": {
+          "name": "PriceInfo",
+          "type": "NebimV3.ItemTransactions.PriceInfo",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PriceListLineID": {
+          "name": "PriceListLineID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "PriceVI": {
+          "name": "PriceVI",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "RelationCurrencyCode": {
+          "name": "RelationCurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "TDiscount1": {
+          "name": "TDiscount1",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscount2": {
+          "name": "TDiscount2",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscount3": {
+          "name": "TDiscount3",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscount4": {
+          "name": "TDiscount4",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscount5": {
+          "name": "TDiscount5",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscountVI1": {
+          "name": "TDiscountVI1",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscountVI2": {
+          "name": "TDiscountVI2",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscountVI3": {
+          "name": "TDiscountVI3",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscountVI4": {
+          "name": "TDiscountVI4",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TDiscountVI5": {
+          "name": "TDiscountVI5",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "TaxBase": {
+          "name": "TaxBase",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "VatAmount": {
+          "name": "VatAmount",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "VatCode": {
+          "name": "VatCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": 10
+        },
+        "VatDeducation": {
+          "name": "VatDeducation",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "VatRate": {
+          "name": "VatRate",
+          "type": "System.Single",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSalePurchaseLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "MinPrice": {
+          "name": "MinPrice",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSaleLine",
+          "key": false,
+          "maxLength": null
+        },
+        "MinPriceTaxIncluded": {
+          "name": "MinPriceTaxIncluded",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSaleLine",
+          "key": false,
+          "maxLength": null
+        },
+        "SalespersonCode": {
+          "name": "SalespersonCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Orders.OrderSaleLine",
+          "key": false,
+          "maxLength": 10
+        }
+      }
+    },
+    "NebimV3.Orders.OrderSaleLineList<NebimV3.Orders.ExpenseSaleLine>": {
+      "base": "NebimV3.Orders.OrderSPBaseLineList",
+      "element": "NebimV3.Orders.ExpenseSaleLine",
+      "enum": null,
+      "values": null,
+      "isEntity": false,
+      "isElement": false,
+      "isCollection": true,
+      "fields": {
+        "AllowEdit": {
+          "name": "AllowEdit",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "AllowNew": {
+          "name": "AllowNew",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.TransactionLineList",
+          "key": false,
+          "maxLength": null
+        },
+        "AllowRemove": {
+          "name": "AllowRemove",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.TransactionLineList",
+          "key": false,
+          "maxLength": null
+        },
+        "Count": {
+          "name": "Count",
+          "type": "System.Int32",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "HasNewItem": {
+          "name": "HasNewItem",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsChanged": {
+          "name": "IsChanged",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsFixedSize": {
+          "name": "IsFixedSize",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsGeneric": {
+          "name": "IsGeneric",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsReadOnly": {
+          "name": "IsReadOnly",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsSorted": {
+          "name": "IsSorted",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsSynchronized": {
+          "name": "IsSynchronized",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "ItemClassInfo": {
+          "name": "ItemClassInfo",
+          "type": "NebimV3.v3Entities.v3ClassInfo",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "ItemCreator": {
+          "name": "ItemCreator",
+          "type": "NebimV3.v3Entities.IListItemCreator",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "NewlyAddedItem": {
+          "name": "NewlyAddedItem",
+          "type": "NebimV3.v3Entities.ManagedObject",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "SortDirection": {
+          "name": "SortDirection",
+          "type": "System.ComponentModel.ListSortDirection",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "SortProperty": {
+          "name": "SortProperty",
+          "type": "System.ComponentModel.PropertyDescriptor",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "SupportsChangeNotification": {
+          "name": "SupportsChangeNotification",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "SupportsSearching": {
+          "name": "SupportsSearching",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "SupportsSorting": {
+          "name": "SupportsSorting",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "SyncRoot": {
+          "name": "SyncRoot",
+          "type": "System.Object",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "TrackItemEditActions": {
+          "name": "TrackItemEditActions",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "VisibleMembers": {
+          "name": "VisibleMembers",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.ManagedObjectList",
+          "key": false,
+          "maxLength": null
+        },
+        "CanLoadLazy": {
+          "name": "CanLoadLazy",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "DeleteOnRemove": {
+          "name": "DeleteOnRemove",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "Filter": {
+          "name": "Filter",
+          "type": "NebimV3.DataConnector.GroupCondition",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsLoaded": {
+          "name": "IsLoaded",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsLoading": {
+          "name": "IsLoading",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "IsRefreshing": {
+          "name": "IsRefreshing",
+          "type": "System.Boolean",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "LoadOptions": {
+          "name": "LoadOptions",
+          "type": "NebimV3.v3Entities.LoadOptions",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "OrderByList": {
+          "name": "OrderByList",
+          "type": "System.Collections.Generic.List<NebimV3.DataConnector.PropertyCondition>",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.v3EntityList",
+          "key": false,
+          "maxLength": null
+        },
+        "Transaction": {
+          "name": "Transaction",
+          "type": "NebimV3.v3Entities.Transaction",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.TransactionLineList",
+          "key": false,
+          "maxLength": null
+        }
+      }
+    },
+    "NebimV3.Invoices.ExpensePurchaseCash": {
+      "base": "NebimV3.Invoices.ExpensePurchase",
+      "element": null,
+      "enum": null,
+      "values": null,
+      "isEntity": true,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {
+        "ApplicationCode": {
+          "name": "ApplicationCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "ApplicationID": {
+          "name": "ApplicationID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "AutoGenerateUniqueNumber": {
+          "name": "AutoGenerateUniqueNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "BlockCheckOutProcess": {
+          "name": "BlockCheckOutProcess",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CheckByOperationDate": {
+          "name": "CheckByOperationDate",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CompanyCode": {
+          "name": "CompanyCode",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableInsertDefaultAttributes": {
+          "name": "DisableInsertDefaultAttributes",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "HeaderID": {
+          "name": "HeaderID",
+          "type": "System.Guid",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": true,
+          "maxLength": null
+        },
+        "IsCompleted": {
+          "name": "IsCompleted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsLocked": {
+          "name": "IsLocked",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPrinted": {
+          "name": "IsPrinted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "Lines": {
+          "name": "Lines",
+          "type": "NebimV3.Invoices.InvoicePurchaseLineList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "OfficeCode": {
+          "name": "OfficeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ApplicationCommon.TransactionBase",
+          "key": false,
+          "maxLength": 20
+        },
+        "SetDefaultLotForItem": {
+          "name": "SetDefaultLotForItem",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionBase",
+          "key": false,
+          "maxLength": null
+        },
+        "ATAttributes": {
+          "name": "ATAttributes",
+          "type": "NebimV3.Invoices.InvoiceATAttributeList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "AddRemainingOrdersOnInventory": {
+          "name": "AddRemainingOrdersOnInventory",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "AllowValidateEmptyPrice": {
+          "name": "AllowValidateEmptyPrice",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "AverageDueDate": {
+          "name": "AverageDueDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "CashRegisterInfo": {
+          "name": "CashRegisterInfo",
+          "type": "NebimV3.Invoices.CashRegisterInfo",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "CombineAllWithSingleWareHouseCode": {
+          "name": "CombineAllWithSingleWareHouseCode",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ContactID": {
+          "name": "ContactID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DBSBankCode": {
+          "name": "DBSBankCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "DOVCode": {
+          "name": "DOVCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "DeliveryCompanyBarcode": {
+          "name": "DeliveryCompanyBarcode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 30
+        },
+        "DeliveryCompanyCode": {
+          "name": "DeliveryCompanyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "Description": {
+          "name": "Description",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableEInvoiceValidateFromInbox": {
+          "name": "DisableEInvoiceValidateFromInbox",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableLineValidation": {
+          "name": "DisableLineValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableSummaryBackup": {
+          "name": "DisableSummaryBackup",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableValidatingItemInventory": {
+          "name": "DisableValidatingItemInventory",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DiscountReasonCode": {
+          "name": "DiscountReasonCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "DocCurrencyCode": {
+          "name": "DocCurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "DocumentTypeCode": {
+          "name": "DocumentTypeCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "EArchiveInvoiceConfirmation": {
+          "name": "EArchiveInvoiceConfirmation",
+          "type": "NebimV3.Invoices.EArchiveInvoiceConfirmation",
+          "input": true,
+          "output": false,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "EArchivePrefixCode": {
+          "name": "EArchivePrefixCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "EInvoiceAliasCode": {
+          "name": "EInvoiceAliasCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "EInvoiceNumber": {
+          "name": "EInvoiceNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "EInvoiceStatusCode": {
+          "name": "EInvoiceStatusCode",
+          "type": "NebimV3.Invoices.EInvoiceStatus",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "EMailAddress": {
+          "name": "EMailAddress",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ExchangeRate": {
+          "name": "ExchangeRate",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ExchangeTypeCode": {
+          "name": "ExchangeTypeCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ExpenseTypeCode": {
+          "name": "ExpenseTypeCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ExportFileNumber": {
+          "name": "ExportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 30
+        },
+        "FTAttributes": {
+          "name": "FTAttributes",
+          "type": "NebimV3.Invoices.InvoiceFTAttributeList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "FirstUseRemainingTolerance": {
+          "name": "FirstUseRemainingTolerance",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "FiscalPrintedState": {
+          "name": "FiscalPrintedState",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "FormType": {
+          "name": "FormType",
+          "type": "NebimV3.ApplicationCommon.FormTypes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "GLTypeCode": {
+          "name": "GLTypeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 20
+        },
+        "GSMNo": {
+          "name": "GSMNo",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "GetUnofficialInvoiceString": {
+          "name": "GetUnofficialInvoiceString",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ImportFileNumber": {
+          "name": "ImportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 30
+        },
+        "IntegrationDebitLines": {
+          "name": "IntegrationDebitLines",
+          "type": "System.Collections.Generic.IEnumerable<NebimV3.Payments.DebitLine>",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InternalDescription": {
+          "name": "InternalDescription",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InvoiceDate": {
+          "name": "InvoiceDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InvoiceExchangeDifferencePaidChequeList": {
+          "name": "InvoiceExchangeDifferencePaidChequeList",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Invoices.InvoiceExchangeDifferencePaidCheque>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InvoiceHeaderExtension": {
+          "name": "InvoiceHeaderExtension",
+          "type": "NebimV3.Invoices.InvoiceHeaderExtension",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InvoiceNumber": {
+          "name": "InvoiceNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 30
+        },
+        "InvoiceSourceInfo": {
+          "name": "InvoiceSourceInfo",
+          "type": "NebimV3.Invoices.InvoiceSourceInfo",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InvoiceTime": {
+          "name": "InvoiceTime",
+          "type": "System.TimeSpan",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "InvoiceUBLExtensionsList": {
+          "name": "InvoiceUBLExtensionsList",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Invoices.InvoiceUBLExtensions>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsConstInvoiceTypeAsInvoice": {
+          "name": "IsConstInvoiceTypeAsInvoice",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsCreditSale": {
+          "name": "IsCreditSale",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsOrderBase": {
+          "name": "IsOrderBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPickingBase": {
+          "name": "IsPickingBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsProposalBased": {
+          "name": "IsProposalBased",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsReportedSaleBase": {
+          "name": "IsReportedSaleBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsReturn": {
+          "name": "IsReturn",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsSalesViaInternet": {
+          "name": "IsSalesViaInternet",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsShipmentBase": {
+          "name": "IsShipmentBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsSuspended": {
+          "name": "IsSuspended",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "IsTaxIncluded": {
+          "name": "IsTaxIncluded",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "JournalDate": {
+          "name": "JournalDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "LocalCurrencyCode": {
+          "name": "LocalCurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "OnlineDBSWebServiceCode": {
+          "name": "OnlineDBSWebServiceCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 30
+        },
+        "OperationDate": {
+          "name": "OperationDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "OperationTime": {
+          "name": "OperationTime",
+          "type": "System.TimeSpan",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "PaymentTerm": {
+          "name": "PaymentTerm",
+          "type": "System.Int16",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "PosTerminalID": {
+          "name": "PosTerminalID",
+          "type": "System.Int16",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "PostalAddress": {
+          "name": "PostalAddress",
+          "type": "NebimV3.ItemTransactions.TransactionPostalAddress",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "RoundsmanCode": {
+          "name": "RoundsmanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "SalesViaInternetInfo": {
+          "name": "SalesViaInternetInfo",
+          "type": "NebimV3.Invoices.SalesViaInternetInfo",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "SectionCode": {
+          "name": "SectionCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "SendInvoiceByEMail": {
+          "name": "SendInvoiceByEMail",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "SendInvoiceBySMS": {
+          "name": "SendInvoiceBySMS",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "Series": {
+          "name": "Series",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 5
+        },
+        "SeriesNumber": {
+          "name": "SeriesNumber",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ShipmentMethodCode": {
+          "name": "ShipmentMethodCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "ShouldCustomValidateIntegratedTransaction": {
+          "name": "ShouldCustomValidateIntegratedTransaction",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "ShouldPrintEArchiveOnSave": {
+          "name": "ShouldPrintEArchiveOnSave",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "SkipSubCurrAcc": {
+          "name": "SkipSubCurrAcc",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "StoreCode": {
+          "name": "StoreCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 30
+        },
+        "SuppressItemDiscount": {
+          "name": "SuppressItemDiscount",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate1": {
+          "name": "TDisRate1",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate2": {
+          "name": "TDisRate2",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate3": {
+          "name": "TDisRate3",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate4": {
+          "name": "TDisRate4",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TDisRate5": {
+          "name": "TDisRate5",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TaxExemptionCode": {
+          "name": "TaxExemptionCode",
+          "type": "System.Int16",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TaxTypeCode": {
+          "name": "TaxTypeCode",
+          "type": "NebimV3.ItemTransactions.TaxTypes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "TransportModeDetail": {
+          "name": "TransportModeDetail",
+          "type": "NebimV3.Invoices.InvoiceTransportModeDetail",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "UnofficialInvoiceString": {
+          "name": "UnofficialInvoiceString",
+          "type": "System.String",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "UseOrderExchangeRate": {
+          "name": "UseOrderExchangeRate",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "UseOrderLineDiscount": {
+          "name": "UseOrderLineDiscount",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "UseOrderPrice": {
+          "name": "UseOrderPrice",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": null
+        },
+        "WarehouseCode": {
+          "name": "WarehouseCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "WithHoldingTaxTypeCode": {
+          "name": "WithHoldingTaxTypeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.Invoice",
+          "key": false,
+          "maxLength": 10
+        },
+        "BillingPostalAddressID": {
+          "name": "BillingPostalAddressID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "PaymentPlanCode": {
+          "name": "PaymentPlanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "ShippingPostalAddressID": {
+          "name": "ShippingPostalAddressID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "SubCurrAccID": {
+          "name": "SubCurrAccID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "UseRequisitionBase": {
+          "name": "UseRequisitionBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "VendorCode": {
+          "name": "VendorCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": 30
+        },
+        "VendorTypeCode": {
+          "name": "VendorTypeCode",
+          "type": "NebimV3.ApplicationCommon.CurrAccTypes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.InvoicePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "StoppageRate": {
+          "name": "StoppageRate",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Invoices.ExpensePurchase",
+          "key": false,
+          "maxLength": null
+        },
+        "CurrAccTypeCode": {
+          "name": "CurrAccTypeCode",
+          "type": "System.Byte",
+          "input": false,
+          "output": false,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.Invoices.ExpensePurchaseCash",
+          "key": false,
+          "maxLength": null
+        }
+      }
+    },
+    "NebimV3.InnerTransactions.CountingGiftCardEqualization": {
+      "base": "NebimV3.InnerTransactions.InnerHeader",
+      "element": null,
+      "enum": null,
+      "values": null,
+      "isEntity": true,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {
+        "ApplicationCode": {
+          "name": "ApplicationCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "ApplicationID": {
+          "name": "ApplicationID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "AutoGenerateUniqueNumber": {
+          "name": "AutoGenerateUniqueNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "BlockCheckOutProcess": {
+          "name": "BlockCheckOutProcess",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CheckByOperationDate": {
+          "name": "CheckByOperationDate",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CompanyCode": {
+          "name": "CompanyCode",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableInsertDefaultAttributes": {
+          "name": "DisableInsertDefaultAttributes",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "HeaderID": {
+          "name": "HeaderID",
+          "type": "System.Guid",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": true,
+          "maxLength": null
+        },
+        "IsCompleted": {
+          "name": "IsCompleted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsLocked": {
+          "name": "IsLocked",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPrinted": {
+          "name": "IsPrinted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "Lines": {
+          "name": "Lines",
+          "type": "NebimV3.InnerTransactions.InnerLineList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "OfficeCode": {
+          "name": "OfficeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ApplicationCommon.TransactionBase",
+          "key": false,
+          "maxLength": 20
+        },
+        "SetDefaultLotForItem": {
+          "name": "SetDefaultLotForItem",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionBase",
+          "key": false,
+          "maxLength": null
+        },
+        "DeliveryCompanyCode": {
+          "name": "DeliveryCompanyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 10
+        },
+        "Description": {
+          "name": "Description",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 200
+        },
+        "DisableArrangeShipmentType": {
+          "name": "DisableArrangeShipmentType",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableItemValidation": {
+          "name": "DisableItemValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "EShipmentNumber": {
+          "name": "EShipmentNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "EShipmentStatusCode": {
+          "name": "EShipmentStatusCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "ExportFileNumber": {
+          "name": "ExportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 30
+        },
+        "FirstUseRemainingTolerance": {
+          "name": "FirstUseRemainingTolerance",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "ImportFileNumber": {
+          "name": "ImportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 30
+        },
+        "InnerNumber": {
+          "name": "InnerNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 30
+        },
+        "InnerProcessType": {
+          "name": "InnerProcessType",
+          "type": "NebimV3.ApplicationCommon.InnerProcessTypes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "InnerVehicleDrivers": {
+          "name": "InnerVehicleDrivers",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.InnerTransactions.InnerVehicleDrivers>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "IsInnerOrderBase": {
+          "name": "IsInnerOrderBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPostingJournal": {
+          "name": "IsPostingJournal",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "IsTransferApproved": {
+          "name": "IsTransferApproved",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "JournalDate": {
+          "name": "JournalDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "LogisticsCompanyBOL": {
+          "name": "LogisticsCompanyBOL",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 30
+        },
+        "OperationDate": {
+          "name": "OperationDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "OperationTime": {
+          "name": "OperationTime",
+          "type": "System.TimeSpan",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "RoundsmanCode": {
+          "name": "RoundsmanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 10
+        },
+        "SectionCode": {
+          "name": "SectionCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "ServicemanCode": {
+          "name": "ServicemanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 10
+        },
+        "ShipmentMethodCode": {
+          "name": "ShipmentMethodCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 10
+        },
+        "ShouldValidateProductSerialNumber": {
+          "name": "ShouldValidateProductSerialNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "StoreCode": {
+          "name": "StoreCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.CountingGiftCardEqualization",
+          "key": false,
+          "maxLength": 30
+        },
+        "TransportModeDetail": {
+          "name": "TransportModeDetail",
+          "type": "NebimV3.InnerTransactions.InnerTransportModeDetail",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": null
+        },
+        "WarehouseCode": {
+          "name": "WarehouseCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerHeader",
+          "key": false,
+          "maxLength": 10
+        },
+        "CreateTransferForMissingGiftCard": {
+          "name": "CreateTransferForMissingGiftCard",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.CountingGiftCardEqualization",
+          "key": false,
+          "maxLength": null
+        },
+        "ToWarehouseCode": {
+          "name": "ToWarehouseCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.CountingGiftCardEqualization",
+          "key": false,
+          "maxLength": 30
+        },
+        "ToOfficeCode": {
+          "name": "ToOfficeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.CountingGiftCardEqualization",
+          "key": false,
+          "maxLength": 20
+        }
+      }
+    },
+    "NebimV3.InnerTransactions.CountingGiftCardEqualizationLine": {
+      "base": "NebimV3.InnerTransactions.InnerLine",
+      "element": null,
+      "enum": null,
+      "values": null,
+      "isEntity": true,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {
+        "DisableBeforeDoSave": {
+          "name": "DisableBeforeDoSave",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.TransactionLine",
+          "key": false,
+          "maxLength": null
+        },
+        "LineID": {
+          "name": "LineID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.TransactionLine",
+          "key": true,
+          "maxLength": null
+        },
+        "SortOrder": {
+          "name": "SortOrder",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.TransactionLine",
+          "key": false,
+          "maxLength": null
+        },
+        "AllowNotExistReturnBatchCode": {
+          "name": "AllowNotExistReturnBatchCode",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "SuppressReturnBatchValidation": {
+          "name": "SuppressReturnBatchValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionLineBase",
+          "key": false,
+          "maxLength": null
+        },
+        "BatchCode": {
+          "name": "BatchCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 20
+        },
+        "ColorCode": {
+          "name": "ColorCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "CostAmount": {
+          "name": "CostAmount",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "CostPrice": {
+          "name": "CostPrice",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "CurrencyCode": {
+          "name": "CurrencyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableLoadRolls": {
+          "name": "DisableLoadRolls",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableSaveRollsForRollNumber": {
+          "name": "DisableSaveRollsForRollNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ExpiryDate": {
+          "name": "ExpiryDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "GiftCards": {
+          "name": "GiftCards",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.InnerTransactions.InnerLineGiftCard>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt01": {
+          "name": "ITAtt01",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt02": {
+          "name": "ITAtt02",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt03": {
+          "name": "ITAtt03",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt04": {
+          "name": "ITAtt04",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt05": {
+          "name": "ITAtt05",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt06": {
+          "name": "ITAtt06",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt07": {
+          "name": "ITAtt07",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt08": {
+          "name": "ITAtt08",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt09": {
+          "name": "ITAtt09",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAtt10": {
+          "name": "ITAtt10",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ITAttributes": {
+          "name": "ITAttributes",
+          "type": "NebimV3.InnerTransactions.InnerITAttributeList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "InnerLineSumID": {
+          "name": "InnerLineSumID",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "InnerOrderLineID": {
+          "name": "InnerOrderLineID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ItemCode": {
+          "name": "ItemCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 30
+        },
+        "ItemDim1Code": {
+          "name": "ItemDim1Code",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ItemDim2Code": {
+          "name": "ItemDim2Code",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ItemDim3Code": {
+          "name": "ItemDim3Code",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 10
+        },
+        "ItemTypeCode": {
+          "name": "ItemTypeCode",
+          "type": "System.Byte",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "LineDescription": {
+          "name": "LineDescription",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 200
+        },
+        "ManufactureDate": {
+          "name": "ManufactureDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "ProductSerialNumber": {
+          "name": "ProductSerialNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "Qty1": {
+          "name": "Qty1",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "Qty2": {
+          "name": "Qty2",
+          "type": "System.Double",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "SectionCode": {
+          "name": "SectionCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "SerialLineSumID": {
+          "name": "SerialLineSumID",
+          "type": "System.Int32",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": null
+        },
+        "UsedBarcode": {
+          "name": "UsedBarcode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.InnerTransactions.InnerLine",
+          "key": false,
+          "maxLength": 60
+        }
+      }
+    },
+    "NebimV3.Shipments.StoreTransfer": {
+      "base": "NebimV3.Shipments.Shipment",
+      "element": null,
+      "enum": null,
+      "values": null,
+      "isEntity": true,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {
+        "ApplicationCode": {
+          "name": "ApplicationCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "ApplicationID": {
+          "name": "ApplicationID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "AutoGenerateUniqueNumber": {
+          "name": "AutoGenerateUniqueNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "BlockCheckOutProcess": {
+          "name": "BlockCheckOutProcess",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CheckByOperationDate": {
+          "name": "CheckByOperationDate",
+          "type": "System.Boolean",
+          "input": true,
+          "output": false,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "CompanyCode": {
+          "name": "CompanyCode",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableInsertDefaultAttributes": {
+          "name": "DisableInsertDefaultAttributes",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "HeaderID": {
+          "name": "HeaderID",
+          "type": "System.Guid",
+          "input": false,
+          "output": true,
+          "kind": "readonly-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": true,
+          "maxLength": null
+        },
+        "IsCompleted": {
+          "name": "IsCompleted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsLocked": {
+          "name": "IsLocked",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPrinted": {
+          "name": "IsPrinted",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.v3Entities.Transaction",
+          "key": false,
+          "maxLength": null
+        },
+        "Lines": {
+          "name": "Lines",
+          "type": "NebimV3.Shipments.ShipmentLineList",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "OfficeCode": {
+          "name": "OfficeCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ApplicationCommon.TransactionBase",
+          "key": false,
+          "maxLength": 20
+        },
+        "SetDefaultLotForItem": {
+          "name": "SetDefaultLotForItem",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.ItemTransactions.ItemTransactionBase",
+          "key": false,
+          "maxLength": null
+        },
+        "AddRemainingOrdersOnInventory": {
+          "name": "AddRemainingOrdersOnInventory",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "CanAcceptUnDeliveredEShipments": {
+          "name": "CanAcceptUnDeliveredEShipments",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ContactID": {
+          "name": "ContactID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "CustomerASNNumber": {
+          "name": "CustomerASNNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 20
+        },
+        "DeliveryCompanyCode": {
+          "name": "DeliveryCompanyCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 10
+        },
+        "Description": {
+          "name": "Description",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableArrangeShipmentType": {
+          "name": "DisableArrangeShipmentType",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableLineUpdateValidation": {
+          "name": "DisableLineUpdateValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "DisablePossibleShipmentOrderQty": {
+          "name": "DisablePossibleShipmentOrderQty",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableProcessFlowValidation": {
+          "name": "DisableProcessFlowValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableReturnReasonValidation": {
+          "name": "DisableReturnReasonValidation",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "DisableValidatingItemInventory": {
+          "name": "DisableValidatingItemInventory",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "EShipmentNumber": {
+          "name": "EShipmentNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "EShipmentStatusCode": {
+          "name": "EShipmentStatusCode",
+          "type": "NebimV3.Shipments.EShipmentStatus",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "EnableValidatingItemInventoryForPicking": {
+          "name": "EnableValidatingItemInventoryForPicking",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ExportFileNumber": {
+          "name": "ExportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 30
+        },
+        "FirstUseRemainingTolerance": {
+          "name": "FirstUseRemainingTolerance",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ForceValidatingProductSerialNumberInventory": {
+          "name": "ForceValidatingProductSerialNumberInventory",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ImportFileNumber": {
+          "name": "ImportFileNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 30
+        },
+        "InternalDescription": {
+          "name": "InternalDescription",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "IsInstant": {
+          "name": "IsInstant",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "IsInstantWithRemainings": {
+          "name": "IsInstantWithRemainings",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "IsOrderBase": {
+          "name": "IsOrderBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "IsPickingBase": {
+          "name": "IsPickingBase",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "IsReturn": {
+          "name": "IsReturn",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "JournalDate": {
+          "name": "JournalDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "LogisticsCompanyBOL": {
+          "name": "LogisticsCompanyBOL",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 30
+        },
+        "OperationDate": {
+          "name": "OperationDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "OperationTime": {
+          "name": "OperationTime",
+          "type": "System.TimeSpan",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "RoundsmanCode": {
+          "name": "RoundsmanCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 10
+        },
+        "SectionCode": {
+          "name": "SectionCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "Series": {
+          "name": "Series",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 5
+        },
+        "SeriesNumber": {
+          "name": "SeriesNumber",
+          "type": "System.Decimal",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ShipmentMethodCode": {
+          "name": "ShipmentMethodCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 10
+        },
+        "ShipmentUBLExtensionsList": {
+          "name": "ShipmentUBLExtensionsList",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Shipments.ShipmentUBLExtensions>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ShipmentVehicleDrivers": {
+          "name": "ShipmentVehicleDrivers",
+          "type": "NebimV3.v3Entities.v3ElementItemList<NebimV3.Shipments.ShipmentVehicleDrivers>",
+          "input": true,
+          "output": true,
+          "kind": "nested-collection",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ShippingDate": {
+          "name": "ShippingDate",
+          "type": "System.DateTime",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ShippingNumber": {
+          "name": "ShippingNumber",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 30
+        },
+        "ShippingTime": {
+          "name": "ShippingTime",
+          "type": "System.TimeSpan",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ShouldCustomValidateIntegratedTransaction": {
+          "name": "ShouldCustomValidateIntegratedTransaction",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "ShouldValidateProductSerialNumber": {
+          "name": "ShouldValidateProductSerialNumber",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "StoreCode": {
+          "name": "StoreCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 30
+        },
+        "TransportModeDetail": {
+          "name": "TransportModeDetail",
+          "type": "NebimV3.Shipments.ShipmentTransportModeDetail",
+          "input": true,
+          "output": true,
+          "kind": "nested-element",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "UseOrderPrice": {
+          "name": "UseOrderPrice",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": null
+        },
+        "WarehouseCode": {
+          "name": "WarehouseCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.Shipment",
+          "key": false,
+          "maxLength": 10
+        },
+        "IsTransferApproved": {
+          "name": "IsTransferApproved",
+          "type": "System.Boolean",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.StoreTransfer",
+          "key": false,
+          "maxLength": null
+        },
+        "ShippingPostalAddressID": {
+          "name": "ShippingPostalAddressID",
+          "type": "System.Guid",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.StoreTransfer",
+          "key": false,
+          "maxLength": null
+        },
+        "StoreTransferType": {
+          "name": "StoreTransferType",
+          "type": "NebimV3.Shipments.StoreTransferTypes",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.StoreTransfer",
+          "key": false,
+          "maxLength": null
+        },
+        "ToStoreCode": {
+          "name": "ToStoreCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.StoreTransfer",
+          "key": false,
+          "maxLength": 30
+        },
+        "ToWarehouseCode": {
+          "name": "ToWarehouseCode",
+          "type": "System.String",
+          "input": true,
+          "output": true,
+          "kind": "writable-scalar",
+          "source": "NebimV3.Shipments.StoreTransfer",
+          "key": false,
+          "maxLength": 30
+        },
+        "SendGiftCardToDistributorStores": {
+          "name": "SendGiftCardToDistributorStores",
+          "type": "System.Boolean",
+          "input": false,
+          "output": false,
+          "kind": "excluded",
+          "source": "NebimV3.Shipments.StoreTransfer",
+          "key": false,
+          "maxLength": null,
+          "excluded": "NoTrackingWithoutBase"
+        }
+      }
+    },
+    "NebimV3.Integrator.V3ModelTypes": {
+      "base": "System.Enum",
+      "element": null,
+      "enum": true,
+      "values": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Login",
+          "value": 1
+        },
+        {
+          "name": "Customer",
+          "value": 2
+        },
+        {
+          "name": "RetailCustomer",
+          "value": 3
+        },
+        {
+          "name": "Product",
+          "value": 4
+        },
+        {
+          "name": "OrderWS",
+          "value": 5
+        },
+        {
+          "name": "OrderR",
+          "value": 6
+        },
+        {
+          "name": "InvoiceWS",
+          "value": 7
+        },
+        {
+          "name": "InvoiceR",
+          "value": 8
+        },
+        {
+          "name": "OrderBP",
+          "value": 9
+        },
+        {
+          "name": "OrderCP",
+          "value": 10
+        },
+        {
+          "name": "OrderCS",
+          "value": 11
+        },
+        {
+          "name": "OrderDS",
+          "value": 12
+        },
+        {
+          "name": "OrderEP",
+          "value": 13
+        },
+        {
+          "name": "OrderES",
+          "value": 14
+        },
+        {
+          "name": "OrderIP",
+          "value": 15
+        },
+        {
+          "name": "OrderRI",
+          "value": 16
+        },
+        {
+          "name": "OrderSS",
+          "value": 17
+        },
+        {
+          "name": "OrderST",
+          "value": 18
+        },
+        {
+          "name": "InvoiceBP",
+          "value": 19
+        },
+        {
+          "name": "InvoiceCP",
+          "value": 20
+        },
+        {
+          "name": "InvoiceCS",
+          "value": 21
+        },
+        {
+          "name": "InvoiceDS",
+          "value": 22
+        },
+        {
+          "name": "InvoiceEP",
+          "value": 23
+        },
+        {
+          "name": "InvoiceES",
+          "value": 24
+        },
+        {
+          "name": "InvoiceIP",
+          "value": 25
+        },
+        {
+          "name": "InvoiceRI",
+          "value": 26
+        },
+        {
+          "name": "InvoiceSS",
+          "value": 27
+        },
+        {
+          "name": "Material",
+          "value": 28
+        },
+        {
+          "name": "FixedAsset",
+          "value": 29
+        },
+        {
+          "name": "SupportRequest",
+          "value": 30
+        },
+        {
+          "name": "Employee",
+          "value": 31
+        },
+        {
+          "name": "Query",
+          "value": 32
+        },
+        {
+          "name": "Procedure",
+          "value": 33
+        },
+        {
+          "name": "CancelOrder",
+          "value": 34
+        },
+        {
+          "name": "Journal",
+          "value": 35
+        },
+        {
+          "name": "SupportTransferToStore",
+          "value": 36
+        },
+        {
+          "name": "SupportTransferWarehouses",
+          "value": 37
+        },
+        {
+          "name": "Virement",
+          "value": 38
+        },
+        {
+          "name": "RetailOrderDiscountOffer",
+          "value": 39
+        },
+        {
+          "name": "InvoiceDiscountOffer",
+          "value": 40
+        },
+        {
+          "name": "InvoiceDiffOfExchange",
+          "value": 41
+        },
+        {
+          "name": "SupportOutToCustomer",
+          "value": 42
+        },
+        {
+          "name": "ProductReserve",
+          "value": 43
+        },
+        {
+          "name": "DeferredInvoice",
+          "value": 44
+        },
+        {
+          "name": "CloseInstallmentPayment",
+          "value": 45
+        },
+        {
+          "name": "PriceList",
+          "value": 46
+        },
+        {
+          "name": "DiscountPoint",
+          "value": 47
+        },
+        {
+          "name": "ReturnInvoiceDiscountOffer",
+          "value": 48
+        },
+        {
+          "name": "ReturnOrderDiscountOffer",
+          "value": 49
+        },
+        {
+          "name": "ShipmentCP",
+          "value": 50
+        },
+        {
+          "name": "ShipmentBP",
+          "value": 51
+        },
+        {
+          "name": "ShipmentCS",
+          "value": 52
+        },
+        {
+          "name": "ShipmentDS",
+          "value": 53
+        },
+        {
+          "name": "ShipmentES",
+          "value": 54
+        },
+        {
+          "name": "ShipmentIP",
+          "value": 55
+        },
+        {
+          "name": "ShipmentRFS",
+          "value": 56
+        },
+        {
+          "name": "ShipmentRI",
+          "value": 57
+        },
+        {
+          "name": "ShipmentR",
+          "value": 58
+        },
+        {
+          "name": "StoreTransfer",
+          "value": 59
+        },
+        {
+          "name": "ShipmentWS",
+          "value": 60
+        },
+        {
+          "name": "ReservationCS",
+          "value": 61
+        },
+        {
+          "name": "ReservationDS",
+          "value": 62
+        },
+        {
+          "name": "ReservationES",
+          "value": 63
+        },
+        {
+          "name": "ReservationRI",
+          "value": 64
+        },
+        {
+          "name": "ReservationR",
+          "value": 65
+        },
+        {
+          "name": "ReservationST",
+          "value": 66
+        },
+        {
+          "name": "ReservationWS",
+          "value": 67
+        },
+        {
+          "name": "GiftCard",
+          "value": 68
+        },
+        {
+          "name": "Vendor",
+          "value": 69
+        },
+        {
+          "name": "LinkProduct",
+          "value": 70
+        },
+        {
+          "name": "UnLinkProduct",
+          "value": 71
+        },
+        {
+          "name": "ExpenseSlip",
+          "value": 72
+        },
+        {
+          "name": "StoreVisitors",
+          "value": 73
+        },
+        {
+          "name": "SendCashMainOfficeBankAccount",
+          "value": 74
+        },
+        {
+          "name": "OrderRFS",
+          "value": 75
+        },
+        {
+          "name": "InvoiceDiscountOfferTrace",
+          "value": 76
+        },
+        {
+          "name": "RetailInvoiceGiftCard",
+          "value": 77
+        },
+        {
+          "name": "DispatchOrderCS",
+          "value": 78
+        },
+        {
+          "name": "DispatchOrderDS",
+          "value": 79
+        },
+        {
+          "name": "DispatchOrderES",
+          "value": 80
+        },
+        {
+          "name": "DispatchOrderRI",
+          "value": 81
+        },
+        {
+          "name": "DispatchOrderR",
+          "value": 82
+        },
+        {
+          "name": "DispatchOrderST",
+          "value": 83
+        },
+        {
+          "name": "DispatchOrderWS",
+          "value": 84
+        },
+        {
+          "name": "ProposalBP",
+          "value": 85
+        },
+        {
+          "name": "ProposalCS",
+          "value": 86
+        },
+        {
+          "name": "ProposalEP",
+          "value": 87
+        },
+        {
+          "name": "ProposalES",
+          "value": 88
+        },
+        {
+          "name": "ProposalIP",
+          "value": 89
+        },
+        {
+          "name": "ProposalWS",
+          "value": 90
+        },
+        {
+          "name": "CreditCardPayment",
+          "value": 91
+        },
+        {
+          "name": "CustomerOtherCharge",
+          "value": 92
+        },
+        {
+          "name": "RetailCustomerOtherCharge",
+          "value": 93
+        },
+        {
+          "name": "VendorOtherCharge",
+          "value": 94
+        },
+        {
+          "name": "OrderAsnBP",
+          "value": 95
+        },
+        {
+          "name": "OrderAsnCP",
+          "value": 96
+        },
+        {
+          "name": "OrderAsnIP",
+          "value": 97
+        },
+        {
+          "name": "BankRemittanceEFT",
+          "value": 98
+        },
+        {
+          "name": "CashPaymentInOut",
+          "value": 99
+        },
+        {
+          "name": "DebitNote",
+          "value": 100
+        },
+        {
+          "name": "CreditNote",
+          "value": 101
+        },
+        {
+          "name": "PickingCS",
+          "value": 102
+        },
+        {
+          "name": "PickingDS",
+          "value": 103
+        },
+        {
+          "name": "PickingES",
+          "value": 104
+        },
+        {
+          "name": "PickingR",
+          "value": 105
+        },
+        {
+          "name": "PickingRI",
+          "value": 106
+        },
+        {
+          "name": "PickingST",
+          "value": 107
+        },
+        {
+          "name": "PickingWS",
+          "value": 108
+        },
+        {
+          "name": "InnerWT",
+          "value": 109
+        },
+        {
+          "name": "InnerCWT",
+          "value": 110
+        },
+        {
+          "name": "Allocation",
+          "value": 111
+        },
+        {
+          "name": "TransferPlan",
+          "value": 112
+        },
+        {
+          "name": "Attribute",
+          "value": 113
+        },
+        {
+          "name": "Color",
+          "value": 114
+        },
+        {
+          "name": "ItemDim1",
+          "value": 115
+        },
+        {
+          "name": "ItemDim2",
+          "value": 116
+        },
+        {
+          "name": "ItemDim3",
+          "value": 117
+        },
+        {
+          "name": "SalesPerson",
+          "value": 118
+        },
+        {
+          "name": "InnerCOW",
+          "value": 119
+        },
+        {
+          "name": "InnerCCW",
+          "value": 120
+        },
+        {
+          "name": "OrderS",
+          "value": 121
+        },
+        {
+          "name": "BankRemittanceOfFundsEFT",
+          "value": 122
+        },
+        {
+          "name": "SurveyAnswer",
+          "value": 123
+        },
+        {
+          "name": "InnerOC",
+          "value": 124
+        },
+        {
+          "name": "InnerOP",
+          "value": 125
+        },
+        {
+          "name": "DiscountVoucher",
+          "value": 126
+        },
+        {
+          "name": "ReportedSaleCS",
+          "value": 127
+        },
+        {
+          "name": "ReportedSaleDS",
+          "value": 128
+        },
+        {
+          "name": "PotentialCustomer",
+          "value": 129
+        },
+        {
+          "name": "Cheque",
+          "value": 130
+        },
+        {
+          "name": "ChequeTrans",
+          "value": 131
+        },
+        {
+          "name": "InstantShipmentWS",
+          "value": 132
+        },
+        {
+          "name": "InstantShipmenWithRemainingsWS",
+          "value": 133
+        },
+        {
+          "name": "InstantShipmenWithRemainingsCS",
+          "value": 134
+        },
+        {
+          "name": "InstantShipmenWithRemainingsDS",
+          "value": 135
+        },
+        {
+          "name": "InstantShipmenWithRemainingsST",
+          "value": 136
+        },
+        {
+          "name": "InstantOrderShipmentCS",
+          "value": 137
+        },
+        {
+          "name": "InstantOrderShipmentDS",
+          "value": 138
+        },
+        {
+          "name": "InstantOrderShipmentES",
+          "value": 139
+        },
+        {
+          "name": "InstantOrderShipmentST",
+          "value": 140
+        },
+        {
+          "name": "InstantOrderShipmentWS",
+          "value": 141
+        },
+        {
+          "name": "InnerCE",
+          "value": 142
+        },
+        {
+          "name": "InnerCECW",
+          "value": 143
+        },
+        {
+          "name": "InnerSA",
+          "value": 144
+        },
+        {
+          "name": "NotesReceivable",
+          "value": 145
+        },
+        {
+          "name": "NotesPayable",
+          "value": 146
+        },
+        {
+          "name": "NoteTrans",
+          "value": 147
+        },
+        {
+          "name": "ProcessFlowDenyStores",
+          "value": 148
+        },
+        {
+          "name": "BankingOperations",
+          "value": 149
+        },
+        {
+          "name": "Store",
+          "value": 150
+        },
+        {
+          "name": "InnerCT",
+          "value": 151
+        },
+        {
+          "name": "ProposalWSPC",
+          "value": 152
+        },
+        {
+          "name": "CashEmployeeOperations",
+          "value": 153
+        },
+        {
+          "name": "BankEmployeeOperations",
+          "value": 154
+        },
+        {
+          "name": "InvoiceEPE",
+          "value": 155
+        },
+        {
+          "name": "RetailReturnPayment",
+          "value": 156
+        },
+        {
+          "name": "ConfirmUnConfirmProposal",
+          "value": 157
+        },
+        {
+          "name": "ConvertProposalWSOrder",
+          "value": 158
+        },
+        {
+          "name": "ConvertPCAndPItoOrder",
+          "value": 159
+        },
+        {
+          "name": "BankPaymentInstruction",
+          "value": 160
+        },
+        {
+          "name": "ExpenseAccrual",
+          "value": 161
+        },
+        {
+          "name": "AdjustCostInner",
+          "value": 162
+        },
+        {
+          "name": "AdjustCostInvoice",
+          "value": 163
+        },
+        {
+          "name": "ProcessFlowDenyCustomers",
+          "value": 164
+        },
+        {
+          "name": "WholeSaleOrderDiscountOffer",
+          "value": 165
+        },
+        {
+          "name": "OrderDiscountOfferTrace",
+          "value": 166
+        },
+        {
+          "name": "InnerNCR",
+          "value": 167
+        },
+        {
+          "name": "InnerNPR",
+          "value": 168
+        },
+        {
+          "name": "InnerNVR",
+          "value": 169
+        },
+        {
+          "name": "OrderDeferredInvoice",
+          "value": 170
+        },
+        {
+          "name": "InsertInvoiceDiscountOfferTraceList",
+          "value": 171
+        },
+        {
+          "name": "InsertOrderDiscountOfferTraceList",
+          "value": 172
+        },
+        {
+          "name": "InstallmentInvoiceDiscountOffer",
+          "value": 173
+        },
+        {
+          "name": "ReceivedLetterOfGuarantee",
+          "value": 174
+        },
+        {
+          "name": "ShipmentRSD",
+          "value": 175
+        },
+        {
+          "name": "PickingRSD",
+          "value": 176
+        },
+        {
+          "name": "DispatchOrderRSD",
+          "value": 177
+        },
+        {
+          "name": "ReservationRSD",
+          "value": 178
+        },
+        {
+          "name": "InnerNRR",
+          "value": 179
+        },
+        {
+          "name": "ItemSerialNumberPool",
+          "value": 180
+        },
+        {
+          "name": "EmployeeDebit",
+          "value": 181
+        },
+        {
+          "name": "ShipmentMethod",
+          "value": 182
+        },
+        {
+          "name": "Driver",
+          "value": 183
+        },
+        {
+          "name": "Vehicle",
+          "value": 184
+        },
+        {
+          "name": "Roundsman",
+          "value": 185
+        },
+        {
+          "name": "VendorPriceList",
+          "value": 186
+        },
+        {
+          "name": "Country",
+          "value": 187
+        },
+        {
+          "name": "State",
+          "value": 188
+        },
+        {
+          "name": "City",
+          "value": 189
+        },
+        {
+          "name": "District",
+          "value": 190
+        },
+        {
+          "name": "Quarter",
+          "value": 191
+        },
+        {
+          "name": "Street",
+          "value": 192
+        },
+        {
+          "name": "DepartmentReceipt",
+          "value": 193
+        },
+        {
+          "name": "ExportFile",
+          "value": 194
+        },
+        {
+          "name": "InvoiceEXS",
+          "value": 195
+        },
+        {
+          "name": "InnerIT",
+          "value": 196
+        },
+        {
+          "name": "InstantReserveWS",
+          "value": 197
+        },
+        {
+          "name": "ConvertProposalBPOrder",
+          "value": 198
+        },
+        {
+          "name": "ConvertProposalEPOrder",
+          "value": 199
+        },
+        {
+          "name": "ConvertProposalIPOrder",
+          "value": 200
+        },
+        {
+          "name": "ConvertProposalESOrder",
+          "value": 201
+        },
+        {
+          "name": "VehicleLoading",
+          "value": 202
+        },
+        {
+          "name": "VehicleUnLoading",
+          "value": 203
+        },
+        {
+          "name": "InstantReserveR",
+          "value": 204
+        },
+        {
+          "name": "CloseInstallmentPartialPayment",
+          "value": 205
+        },
+        {
+          "name": "SupportOutToVendor",
+          "value": 206
+        },
+        {
+          "name": "PlanetPaymentInvoiceWS",
+          "value": 207
+        },
+        {
+          "name": "OnlineInstallmentPayment",
+          "value": 208
+        },
+        {
+          "name": "InvoiceGiftCardWS",
+          "value": 209
+        },
+        {
+          "name": "PurchaseRequisition",
+          "value": 210
+        },
+        {
+          "name": "IncomingEShipmentWithoutStock_SIWOI",
+          "value": 211
+        },
+        {
+          "name": "IncomingEShipmentWithStock_SIWI",
+          "value": 212
+        },
+        {
+          "name": "OutgoingEShipmentWithoutStock_SOWOI",
+          "value": 213
+        },
+        {
+          "name": "OutgoingEShipmentWithStock_SOWI",
+          "value": 214
+        },
+        {
+          "name": "GLAcc",
+          "value": 215
+        },
+        {
+          "name": "InvoiceEPCCPay",
+          "value": 216
+        },
+        {
+          "name": "GlobalBlueInvoiceWS",
+          "value": 217
+        },
+        {
+          "name": "GlobalBlueWebInvoiceWS",
+          "value": 218
+        },
+        {
+          "name": "SecondmentPlan",
+          "value": 219
+        },
+        {
+          "name": "InstantReserveForOpenOrderWS",
+          "value": 220
+        },
+        {
+          "name": "DiscountVoucherBulkCreator",
+          "value": 221
+        },
+        {
+          "name": "CalculateDeliveryAmount",
+          "value": 222
+        },
+        {
+          "name": "JobCandidate",
+          "value": 223
+        },
+        {
+          "name": "JobInterview",
+          "value": 224
+        },
+        {
+          "name": "InvoiceFAP",
+          "value": 225
+        },
+        {
+          "name": "InvoiceFAS",
+          "value": 226
+        },
+        {
+          "name": "Lot",
+          "value": 227
+        },
+        {
+          "name": "MicroExportOrderR",
+          "value": 228
+        },
+        {
+          "name": "BankInternalTransfer",
+          "value": 229
+        },
+        {
+          "name": "MicroExportInvoiceR",
+          "value": 230
+        },
+        {
+          "name": "InstantReserveS",
+          "value": 231
+        },
+        {
+          "name": "InstantReserveCS",
+          "value": 232
+        },
+        {
+          "name": "InstantReserveDS",
+          "value": 233
+        },
+        {
+          "name": "InstantReserveES",
+          "value": 234
+        },
+        {
+          "name": "ConfirmUnConfirmSupportRequest",
+          "value": 235
+        },
+        {
+          "name": "CustomerList",
+          "value": 236
+        },
+        {
+          "name": "WholesaleSellingVehicleLoading",
+          "value": 237
+        },
+        {
+          "name": "ConfirmUnConfirmOrderAsn",
+          "value": 238
+        },
+        {
+          "name": "OrderEXS",
+          "value": 239
+        },
+        {
+          "name": "InvoiceEPCash",
+          "value": 240
+        },
+        {
+          "name": "InnerCGCE",
+          "value": 241
+        },
+        {
+          "name": "SendGiftCardToDistributorStores",
+          "value": 242
+        }
+      ],
+      "isEntity": false,
+      "isElement": false,
+      "isCollection": false,
+      "fields": {}
+    }
+  },
+  "routes": [
+    {
+      "name": "IntegratorService/SetEasyLocations",
+      "path": "/IntegratorService/SetEasyLocations/{token}",
+      "verb": "POST",
+      "requestNote": "JsonModelBinder; ReferanceStoreCode, StoreCode, StoreUserName, Password, UserGroupCode, OfficeCode ve dolu StoreRoles:[{RoleCode}] kontrol edilir. İsteğe bağlı açıklamalar ve POSUICode görülür.",
+      "responseNote": "Giriş model nesnesi geri döner; iş kayıtları oluşturur.",
+      "notes": [
+        "ReferanceStoreCode yazımı kaynakta bu şekildedir. ModelType zorunluluğu bu özel eylemden çıkarılamaz."
+      ]
+    },
+    {
+      "name": "IntegratorService/CopyStoreDefaults",
+      "path": "/IntegratorService/CopyStoreDefaults/{token}",
+      "verb": "POST",
+      "requestNote": "JsonModelBinder; ReferanceStoreCode, dolu StoreList:[{StoreCode}], dolu PosUIList:[{PosUICode}]. Parameters,Folders,StoreForeignCurrency,StoreTransferStore,StoreDistributionWarehouse,SupportWarehouse,StoreDeliveryWarehouse,NewCustomerParameters,StoreProductInformationDefault,OfficeCreditCardTypes,CopyPosUI,RetailCustomerConditionalRequiredFields,StoreTotalDiscountAuthority,DigitalMarketingService,ShowPartnerStores boolean seçenekleri. ReferancePosUICode metin.",
+      "responseNote": "Giriş model nesnesi geri döner; seçilen mağaza/POS varsayılanlarını değiştirir.",
+      "notes": [
+        "StoreList ve PosUIList kaynakta seçenek bayraklarından bağımsız doluluk kontrolü alır."
+      ]
+    },
+    {
+      "name": "OrderService/EExportRToInvoice",
+      "path": "/OrderService/EExportRToInvoice/{token}",
+      "verb": "POST",
+      "requestNote": "JsonModelBinder; MicroExportOrderRToInvoice DTO kurucusuna tüm gövde verilir. Bu çalışmada iç DTO alanlarının tam şeması çözülmedi.",
+      "responseNote": "ModelType230 fatura nesnesi.",
+      "notes": [
+        "Alanları OrderRToInvoice ile aynı varsaymayın."
+      ]
+    },
+    {
+      "name": "OrderService/ChangeOrderLineExtension",
+      "path": "/OrderService/ChangeOrderLineExtension/{token}",
+      "verb": "POST",
+      "requestNote": "JsonModelBinder; ModelType6, doğrulanmış mevcut sipariş anahtarı, Lines:[{LineID,OrderLineExtension:{OrderStatusCode,DeliveryAssignDate}}].",
+      "responseNote": "Güncellenmiş RetailSale nesnesi, ModelType6.",
+      "notes": [
+        "LineID gerçek satır kimliğidir. Eşleşmeyen satır atlanır; IsDeliveryAssigned true olarak atanır."
+      ]
+    },
+    {
+      "name": "GiftCardService/CreateGiftCards",
+      "path": "/GiftCardService/CreateGiftCards/{token}",
+      "verb": "POST",
+      "requestNote": "JsonModelBinder; SerialNumbers:[{SerialNumber}] ve model68 için gereken diğer kart alanları. En az bir SerialNumber alanı aranır.",
+      "responseNote": "Giriş gövdesi geri döner.",
+      "notes": [
+        "Her seri için ModelType68 ile ayrı Post çağrısı vardır; batch atomikliği gösterilmedi."
+      ]
+    },
+    {
+      "name": "ShipmentService/EShipmentView",
+      "path": "/ShipmentService/EShipmentView/{token}",
+      "verb": "POST",
+      "requestNote": "JsonModelBinder; HeaderID GUID, ReturnAsPdf boolean (yoksa false).",
+      "responseNote": "HeaderID ve PrintResult Base64; true için PDF, false için HTML içeriği.",
+      "notes": [
+        "XML döndürdüğünü yazmayın; kaynak false dalında HTML base64 yapıyor."
+      ]
+    },
+    {
+      "name": "EmployeeService/GetEmployeeLeaveDays",
+      "path": "/EmployeeService/GetEmployeeLeaveDays/{token}",
+      "verb": "GET",
+      "requestNote": "ParameterModelBinder; EmployeeCode, StartDate, EndDate; opsiyonel EmployeeLeaveID. GET query/binder biçimi kullanılır; JSON body sanılmamalı.",
+      "responseNote": "İzin günleri dizisi: EmployeeLeaveID,LeaveDate,Description,LeaveTypeCode,IsPlanned,IsUsed,MissingWorkReasonCode,EmployeeLeaveRequestID,EmployeeLeaveRequestHeaderID.",
+      "notes": [
+        "Tarih sınırlarının varsayılan kabulü ayrıca doğrulanmalı; kod DateTime.MinValue ile dal seçiyor."
+      ]
+    },
+    {
+      "name": "MobileStoreService/ValidatePaymentDevice",
+      "path": "/MobileStoreService/ValidatePaymentDevice/{token}",
+      "verb": null,
+      "requestNote": "JsonModelBinder; ValidatePaymentDeviceParameters DTO. Alan listesi bu çalışmada çıkarılmadı.",
+      "responseNote": "IsValid ve Message içeren endpoint cevabı.",
+      "notes": [
+        "Yöntemde açık HttpGet/HttpPost niteliği yok. DTO ve HTTP fiili doğrulanmadan çalıştırılabilir istek şablonu oluşturulmaz."
+      ]
+    }
+  ],
+  "modelVariants": [
+    {
+      "code": 230,
+      "rootType": "NebimV3.Integrator.Models.MicroExportRetailInvoiceOrderBase",
+      "schemaCoverage": "Factory root is verified; the complete inherited field schema for this variant is not included."
+    },
+    {
+      "code": 233,
+      "defaults": "SetOrderDefaultValues",
+      "schemaCoverage": "Order defaults apply to this factory branch; this does not certify unchanged inherited fields."
+    },
+    {
+      "code": 242,
+      "factoryOptions": {
+        "SendGiftCardToDistributorStores": true
+      },
+      "schemaCoverage": "NoTracking factory option; not a generic JSON input/output property."
+    }
+  ],
+  "schemaCoverage": {
+    "strategy": "Inherited base-reference fields retained and selected new declarations added. Not a complete new-version export of every ERP type.",
+    "staticOnly": true,
+    "runtimeSuccessVerified": false
+  },
+  "provenance": [
+    {
+      "assembly": "NebimV3.Integrator",
+      "version": "25.10.1.0",
+      "sha256": "f24db2638bad569f01c9ee376f94cd3a2ef1ae8c167ff1dd67bff8410a8727db"
+    },
+    {
+      "assembly": "NebimV3.IntegratorService",
+      "version": "25.10.1.0",
+      "sha256": "2f9d8c244e434a796602625ab34e0c863314bd9ccd5206c1791cbe9459029b1a"
+    }
+  ]
+}

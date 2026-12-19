@@ -1,10 +1,8 @@
 # Kullanım açıklamalarıyla genişletilen model sayfaları
 
-Bu dizin kullanım senaryoları ve alan açıklamalarıyla genişletilmiş 75 model sayfasını listeler.
+Bu dizin kullanım senaryoları ve alan açıklamalarıyla genişletilmiş 81 model sayfasını listeler.
 
-Sayfalarda mevcut teknik bölümler ve alan tabloları korunarak kullanım senaryoları, anonim JSON gövdeleri, alan açıklamaları ve doğrulama sınırları eklendi. Kaynak örnek dosyalara referans verilmez. Özel ödeme/puan girdilerinin genel metadata tablosunda bulunmaması, isteğe bağlı olduklarını göstermez.
-
-Örnekler yer tutucularla gösterilir; kullanılacak kodlar ve iş kuralları uygulama tanımlarına göre tamamlanmalıdır. HTML ve Postman genel şablonlarıdır; genişletilmiş anlatım aşağıdaki model sayfalarında ve [toplu Markdown rehberinde](ALL-MODELS.md) bulunur.
+Mevcut teknik bölümler korunarak anonim JSON örnekleri ve işlev açıklamaları eklenmiştir. Sürüm farkları ve şema kapsamı [hotfix kullanım notlarında](HOTFIX-26.10.1.md) açıklanır. Özel bir alanın genel metadata tablosunda görünmemesi, isteğe bağlı olduğu anlamına gelmez.
 
 | Kod | Model |
 |---:|---|
@@ -83,3 +81,9 @@ Sayfalarda mevcut teknik bölümler ve alan tabloları korunarak kullanım senar
 | 158 | [ConvertProposalWSOrder](models/158-ConvertProposalWSOrder.md) |
 | 159 | [ConvertPCAndPItoOrder](models/159-ConvertPCAndPItoOrder.md) |
 | 208 | [OnlineInstallmentPayment](models/208-OnlineInstallmentPayment.md) |
+| 230 | [MicroExportInvoiceR](models/230-MicroExportInvoiceR.md) |
+| 233 | [InstantReserveDS](models/233-InstantReserveDS.md) |
+| 239 | [OrderEXS](models/239-OrderEXS.md) |
+| 240 | [InvoiceEPCash](models/240-InvoiceEPCash.md) |
+| 241 | [InnerCGCE](models/241-InnerCGCE.md) |
+| 242 | [SendGiftCardToDistributorStores](models/242-SendGiftCardToDistributorStores.md) |

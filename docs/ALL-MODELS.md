@@ -1,13 +1,13 @@
-# Özgün Nebim V3 Entegratör — 238 model API rehberi
+# Özgün Nebim V3 Entegratör — 242 model API rehberi
 
-Referans sürüm **25.4.1.0**. Kodlar **1–238** eksiksiz kapsanır. **0 / None** işlem modeli olmayan sentinel’dır.
+Referans kapsamı **25.4.1.0 + 26.10.1 hotfix ekleri**. Kodlar **1–242** kapsanır. **0 / None** işlem modeli olmayan sentinel’dır.
 
-Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP sözleşmesini belgeler. Bağımsız, resmi olmayan teknik referanstır. Örnekler kaynak/metadata şablonudur;238 başarılı canlı işlem yakalaması veya bütün iş kurallarını karşılayan istek garantisi değildir. Gövdeler önemli alanların alt kümesini gösterir; tam alan envanteri model tabloları ve TYPES.md içindedir. Bilinmeyen zorunluluklar, varsayılanlar, dinamik tipler ve prosedür kolonları uydurulmaz.
+Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP sözleşmesini belgeler. Bağımsız, resmi olmayan teknik referanstır. Model kodu kapsamı, bütün sürümlerde aynı alanlar ve iş kurallarıyla çalışan kayıt garantisi değildir. Örnekler kaynak/metadata şablonudur. Gövdeler önemli alanların alt kümesini gösterir; alan envanteri model tabloları ve TYPES.md içindedir. Hotfix ile eklenen kapsam ve doğrulama sınırları [sürüm notlarında](HOTFIX-26.10.1.md) açıklanır.
 
 ## Kullanım
 
 - [Aranabilir çevrimdışı rehber](index.html), [tip sözlüğü](TYPES.md), [sözleşme verisi](contracts.json).
-- [Postman koleksiyonu](Nebim-V3-238-model.postman_collection.json) ve [ortam dosyası](Nebim-V3.postman_environment.json) birlikte içe aktarılır.
+- [Postman koleksiyonu](Nebim-V3-242-model.postman_collection.json) ve [ortam dosyası](Nebim-V3.postman_environment.json) birlikte içe aktarılır.
 - baseUrl özgün Entegratör adresidir; sanal IIS uygulama dizini varsa korunur. Varsayılan localhost:3019 yalnız örnektir.
 - DatabaseName, UserGroupCode, UserName, Password ortamda doldurulur. Connect tokenını test betiği seçili ortama aktarır. Gerçek parola/token/sunucu IP’si veya müşteri verisi pakete gömülmez.
 - Sayısal0/1, örnek tarihler ve GUID’ler varsayılan/iş kuralı iddiası değildir. Yer tutucuları geçerli tanım kodları ve gerçek işlem kimlikleriyle değiştirin.
@@ -18,6 +18,8 @@ Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP söz
 POST /IntegratorService/Connect doğrudan JSON alır. ModelType1, DatabaseName, UserGroupCode, UserName, Password, Validate:true kullanılır. DatabaseServer kuruluma göre eklenebilir. Nebim hesabı ile SQL hesabı farklıdır. Validate false/eksik ise özgün ayar ve auto-login akışına göre doğrulama ertelenebilir; token varlığını tek başına başarılı kimlik doğrulama saymayın.
 
 Content-Type: application/json; charset=utf-8. {"model":...} zarfı veya /api/ öneki yoktur. URL tokenı JWT/Bearer değildir. Cookie/session kurulumları farklılaşabilir. GET/PUT binder davranışı POST ile aynı değildir; gövdeli örnekler POST kullanır.
+
+GET /IntegratorService/GetVersion, temel sözleşmede JSON metni döndürür. 26.10.1 hotfix eklerinde IntegratorServiceVersion ve IntegratorVersion alanlarını içeren nesne döndürür. Sürüm okuyan istemciler bu iki biçimi ayırmalıdır; ayrıntılar [hotfix kullanım notlarında](HOTFIX-26.10.1.md) açıklanır.
 
 Başarı evrensel data zarfına sahip değildir: entity, dizi, JSON string, null veya özel işlem nesnesi olabilir. Hata bazı yollarda HTTP200 ile gelebilir; ExceptionMessage, Exception ve gövdedeki StatusCode birlikte denetlenir. Generic null scalar yanıt alanı atlanabilir; yokluk, null,0,false eşit sayılmamalıdır. Enum/model sayısal, decimal JSON sayı, GUID metindir. ISO tarih istekleri ve özgün /Date(milisaniye)/ yanıtları ayrı ele alınır.
 
@@ -287,6 +289,10 @@ StackTrace Base64 UTF-8 olabilir; InnerException iç içe gelebilir. Hassas SQL,
 | 236 | [CustomerList](#model-236) | Müşteri listesi |
 | 237 | [WholesaleSellingVehicleLoading](#model-237) | Toptan satış araç yükleme |
 | 238 | [ConfirmUnConfirmOrderAsn](#model-238) | Sipariş ASN onaylama / onay kaldırma |
+| 239 | [OrderEXS](#model-239) | Masraf satış siparişi |
+| 240 | [InvoiceEPCash](#model-240) | Kasadan masraf alış faturası |
+| 241 | [InnerCGCE](#model-241) | Hediye kartı sayım denkleştirmesi |
+| 242 | [SendGiftCardToDistributorStores](#model-242) | Distribütör mağazalara hediye kartı gönderimi |
 
 <a id="model-1"></a>
 
@@ -1458,6 +1464,32 @@ Perakende satış siparişi için Siparişler grubundaki model. Somut factory ti
 Somut kök: `NebimV3.Orders.RetailSale`. Grup: Siparişler. Örnek kanıtı: `metadata-template`.
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.OrderController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
+
+### 26.10.1 sözleşme notları
+
+Perakende sipariş satırındaki `OrderLineExtension` özel girdisi, `OrderStatusCode` ve `DeliveryAssignDate` alanlarını taşır. İşlem kayıtlı sipariş satırının `LineID` değerini kullanır ve teslimat ataması işaretini true olarak ayarlar.
+
+Mevcut siparişin satır ek bilgileri ayrı eylemle güncellenebilir:
+
+`POST {{baseUrl}}/OrderService/ChangeOrderLineExtension/{{token}}`
+
+```json
+{
+  "ModelType": 6,
+  "OrderNumber": "{{OrderNumber}}",
+  "Lines": [
+    {
+      "LineID": "{{OrderLineID}}",
+      "OrderLineExtension": {
+        "OrderStatusCode": "{{OrderStatusCode}}",
+        "DeliveryAssignDate": "2026-01-01T00:00:00"
+      }
+    }
+  ]
+}
+```
+
+Siparişin doğrulanmış iş anahtarı ve mevcut satır kimlikleri kullanılmalıdır. Yeni GUID üretmek mevcut satırı seçmez. Eşleşmeyen satırlar bu eylemde atlanır; yanıtın dönmesi bütün istenen satırların güncellendiği anlamına gelmez. Yanıt model 6 sipariş nesnesidir. Bu özel satır girdisi genel metadata tablosunda tam şema olarak yer almayabilir.
 
 ### Örnek request
 
@@ -7569,6 +7601,12 @@ Kayıtlı rapor/sorgu çalıştırır; keyfi SQL gövdesi değildir. Sonuç kolo
 
 Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `source-operation-template`.
 
+### 26.10.1 sözleşme notları
+
+Rapor/sorgu çalıştırılmadan önce `ReportName` ve `QueryName` çifti için entegratör izin denetimi uygulanır. Geçerli token tek başına bu sorguyu çalıştırma izni sağlamaz. İzin bulunmadığında sorgu çalıştırılmış kabul edilmez; belirli bir HTTP hata kodu veya yerelleştirilmiş hata metni garanti edilmez.
+
+`ReportName` alanı yoksa `V3Integrator`, `QueryName` boşsa `V3Query` varsayılanı kullanılır. Bu adlar altında sorgunun tanımlı ve izinli olması ayrıca gerekir. Eksik `Skip` ve `Take` değerleri 0 olarak tamamlanır; `Take: 0` sonucunun kapsamı rapor sözleşmesinden doğrulanmalıdır. `Criteria` kayıtlı raporun filtre diline göre işlenir.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/RunQuery/{{token}}`
@@ -7640,6 +7678,12 @@ Sabit entity alan listesi yok; yukarıdaki dinamik işlem sözleşmesini kullan�
 Saklı prosedür çalıştırır. Özgün servis ProcName ve Parameters alanlarını kullanır; prosedürün salt okunur olduğu varsayılmaz.
 
 Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `source-operation-template`.
+
+### 26.10.1 sözleşme notları
+
+Prosedür komutu oluşturulmadan önce `ProcName` için entegratör izin denetimi uygulanır. Geçerli oturum prosedür çalıştırma izninin yerine geçmez. `RunProcReturnSingle` ortak prosedür yolunu kullandığından aynı izin denetimine tabidir.
+
+Ortak yordam yolu `sp_executesql` çağrısını reddeder. Diğer prosedürler uygulamanın entegratör izin kurallarına tabidir; prosedürün tanımlı olması tek başına çalıştırılabilir olduğunu göstermez. `Parameters` dizisi ve parametre ad/değer eşlemesi korunur. İzin reddinde belirli bir HTTP durum kodu veya yerelleştirilmiş hata metni varsayılmamalıdır.
 
 ### Örnek request
 
@@ -13772,6 +13816,10 @@ Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `s
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InnerController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Ürün bağlama yardımcısına kökteki `Description` alanı da aktarılır. İşlem açıklaması metin olarak gönderilebilir; stok yönü veya ürün seçimi bu açıklamadan belirlenmez. Tarih, kaynak/hedef depo, ürün ve miktar alanlarının mevcut anlamı korunur.
+
 ### Örnek request
 
 `POST {{baseUrl}}/InnerService/Post/{{token}}`
@@ -13789,7 +13837,8 @@ Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu a
   "OutWarehouseCode": "{{OutWarehouseCode}}",
   "ProductCode": "{{ProductCode}}",
   "Qty1": 1,
-  "ITAttributes": {}
+  "ITAttributes": {},
+  "Description": "Örnek işlem açıklaması"
 }
 ```
 
@@ -13853,6 +13902,10 @@ Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `s
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InnerController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Ürün bağlantısı kaldırma yardımcısına kökteki `Description` alanı da aktarılır. İşlem açıklaması metin olarak gönderilebilir; stok yönü veya ürün seçimi bu açıklamadan belirlenmez. Tarih, kaynak/hedef depo, ürün ve miktar alanlarının mevcut anlamı korunur.
+
 ### Örnek request
 
 `POST {{baseUrl}}/InnerService/Post/{{token}}`
@@ -13870,7 +13923,8 @@ Alanların birlikte kullanımını gösteren istek şablonudur; asgari zorunlu a
   "OutWarehouseCode": "{{OutWarehouseCode}}",
   "ProductCode": "{{ProductCode}}",
   "Qty1": 1,
-  "ITAttributes": {}
+  "ITAttributes": {},
+  "Description": "Örnek işlem açıklaması"
 }
 ```
 
@@ -33099,7 +33153,19 @@ Kaynak işlem akışı kök isteğe `Payment.PaymentHeaderID`, `Invoice` varsa `
 }
 ```
 
-`PaymentHeaderID` ve `InvoiceHeaderID` sonuç kimlikleridir; yeni işlem başlatırken doldurulacak anahtarlar gibi genel isteğe eklenmez. Her iki alt işlemin sonucunu ayrı değerlendirin. Tek HTTP isteği, ödeme ile faturanın her koşulda birlikte geri alınacağına ilişkin atomiklik garantisi sayılmaz.
+`PaymentHeaderID` ve `InvoiceHeaderID` sonuç kimlikleridir; yeni işlem başlatırken doldurulacak anahtarlar gibi genel isteğe eklenmez. Her iki alt işlemin sonucunu ayrı değerlendirin. 26.10.1 sözleşmesindeki yerel ödeme ve fatura transaction sırası aşağıda açıklanmıştır; dış sağlayıcı ve commit sonrası işlemler ayrıca değerlendirilir.
+
+### 26.10.1 sözleşme notları
+
+Ödeme ve ek fatura kayıt sırası şöyledir:
+
+1. `Payment` nesnesi model 45 olarak hazırlanır; gönderilmemiş ofis ve mağaza alanları oturumun konum bilgilerinden tamamlanır.
+2. `DebitLines` kayıtlı borç satırı GUID'lerine, `Payments` özel ödeme veri kaynağına dönüştürülür. `ATAttributes` ödeme özelliklerine aktarılır.
+3. Ödeme kaydı bir transaction kapsamında kaydedilir. `Invoice` varsa fatura kaydı `UseJoinedSqlTransactionScope` ile aynı transaction'a katılır ve `Invoice.InvoiceHeaderID` eklenir.
+4. Transaction bağlantısı varsa commit edilir; ardından ilgili ertelenmiş faturaların e-Arşiv gönderim akışı başlatılır.
+5. `Payment.PaymentHeaderID` eklenir ve kök nesne döner.
+
+Bu sürümde yerel ödeme ve ek fatura kayıtları ortak transaction yolunu kullanır. Banka/ödeme sağlayıcısı işlemleri ve commit sonrasındaki e-Arşiv işlemleri için aynı atomiklik sonucu çıkarılamaz. Commit sonrasında bir hata oluşması, yerel kayıtların geri alındığını göstermez. Hata veya zaman aşımında ödeme, fatura ve sağlayıcı sonuçları kontrol edilmeden yeniden gönderim yapılmaz.
 
 ### Okuma / silme / şablon
 
@@ -33113,7 +33179,7 @@ Kaynak işlem akışı kök isteğe `Payment.PaymentHeaderID`, `Invoice` varsa `
 
 Ortak giriş/oturum, tür, referans, iş kuralı ve yetki/lisans durumları [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Yalnız HTTP durumuna bakmayın; gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanlarını da kontrol edin. Hata yanıtındaki `ModelType: 0`, isteğin modelini 0 yapmayı gerektirmez.
 
-Ödeme veya fatura sonucunda zaman aşımı olursa işlem belirsiz kabul edilir. Yeni `CorrelationID`, provizyon referansı veya kuyruk anahtarıyla körlemesine yeniden göndermeyin; önce ödeme ve fatura kayıtlarını, ayrıca sağlayıcı/banka tahsilatını kontrol edin. Korelasyon GUID'si ile HTTP `Idempotent-Key` farklı alanlardır. Başarısız fatura sonucunda ödemenin kesin geri alındığı varsayılmaz.
+Ödeme veya fatura sonucunda zaman aşımı olursa işlem belirsiz kabul edilir. Yeni `CorrelationID`, provizyon referansı veya kuyruk anahtarıyla körlemesine yeniden göndermeyin; önce ödeme ve fatura kayıtlarını, ayrıca sağlayıcı/banka tahsilatını kontrol edin. Korelasyon GUID'si ile HTTP `Idempotent-Key` farklı alanlardır. Commit sonrasında e-Arşiv veya sağlayıcı sonucunda hata oluşması, yerel ödeme/fatura kayıtlarının geri alındığını göstermez.
 
 ### Giriş / çıkış alanları
 
@@ -36482,6 +36548,12 @@ Somut kök: `NebimV3.Invoices.MicroExportInvoiceR`. Grup: Faturalar. Örnek kan�
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.InvoiceController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Bu sürümde model 230 için factory, `NebimV3.Integrator.Models.MicroExportRetailInvoiceOrderBase` kökünü oluşturur ve fatura varsayılanlarını uygular. Model kodu `230` olarak korunur; önceki `NebimV3.Invoices.MicroExportInvoiceR` köküyle aynı tip değildir.
+
+Aşağıdaki genel örnekler ve alan tablosu 25.4.1.0 referans şemasına aittir. Yeni kökün tam giriş/çıkış alanları bu tabloyla doğrulanmış sayılmaz; yalnız kök adını değiştirerek yeni sürüm için eksiksiz şema elde edildiği varsayılmamalıdır. Siparişten mikro ihracat faturası oluşturma için ayrı `OrderService/EExportRToInvoice` eylemi vardır; onun iç DTO gövdesi genel model 230 kayıt gövdesiyle aynı kabul edilmez.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
@@ -36586,7 +36658,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -37095,6 +37167,14 @@ Somut kök: `NebimV3.Reservations.InstantReserveDistributorSale`. Grup: Rezervas
 
 Kısıtlı controller kabul envanteri: `NebimV3.Integrator.ReservationController`. Kabul listesi, tüm action/CRUD işlemlerinin başarı garantisi değildir.
 
+### 26.10.1 sözleşme notları
+
+Model 233, `InstantReserveDistributorSale` oluşturulduktan sonra sipariş varsayılanlarını uygulayan `SetOrderDefaultValues` yolundan geçer. Bu yol entegratörden işlem işaretini etkinleştirir ve kur bulma seçimini `Always` olarak ayarlar.
+
+Factory ayrıca `DisableLineUpdateValidation: true`, `IsInstantForOpenOrder: false`, `AddRemainingOrdersOnInventory: false`, rezervasyon süreç kodu, `ReserveType: OnHand` ve `IsInstantOrderWithReserve: true` başlangıç değerlerini uygular. Bunlar factory davranışıdır; bütün alanların istek gövdesine yazılması gerektiği veya sonrasında değiştirilebildiği sonucu çıkarılamaz.
+
+Aşağıdaki alan tablosu ve genel şablon 25.4.1.0 referansına aittir; model kodu ve sınıf adının korunması bütün iş kurallarının sürümler arasında aynı kaldığını göstermez.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/Post/{{token}}`
@@ -37195,7 +37275,7 @@ Delete aynı iş anahtarıyla /IntegratorService/Delete/{token} üzerinden model
 
 ### Modelde hata değerlendirmesi
 
-Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
+Giriş/oturum, model ve alan türü, kayıt bulunamaması, referans/iş doğrulaması ve lisans/yetki koşulları ortak [Hatalar](HTTP-AND-ERRORS.md#hatalar) bölümünde açıklanır. Bunlar bu modelde canlı denenmiş bütün hata metinleri değildir. Yanıttaki ModelType0 istek ModelType değerini0 yapmanız gerektiğini göstermez. Timeout/kuyruk belirsizliğinde önce ilk işlemi sorgulayın; otomatik tekrar yazmayın.
 
 ### Giriş / çıkış alanları
 
@@ -37812,6 +37892,627 @@ true: sözleşmede var; false: yok; diğer: koşullu. Anahtar metadata bilgisidi
 Sabit entity alan listesi yok; yukarıdaki dinamik işlem sözleşmesini kullanın.
 
 Özel işlemde dinamik gövde esas alınır. Model163 tablosu yalnız doğrulanan baz header alanlarını,113 tablosu seçilen CustomerAttribute örneğini gösterir; selector ve özel nested gövdeler ayrıca ele alınır.
+
+
+<a id="model-239"></a>
+
+## 239 — OrderEXS / Masraf satış siparişi
+
+Masraf satış siparişini oluşturur. Müşteri `CustomerCode`, alt müşteri `SubCurrAccID` ile ilişkilendirilir. Somut satır tipi `ExpenseSaleLine`, `OrderSaleLine` tabanından gelir. İşlem kodu EXS, müşteri hesap türü sınıf tarafından 3 olarak belirlenir; bunları genel istekte serbest yön seçimi alanı gibi kullanmayın. Factory sipariş varsayılanlarını uygular.
+
+Somut kök: `NebimV3.Orders.ExpenseSale`. Ürün paketi: **26.10.1**.
+
+### Genel istek şablonu
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+Alanların kullanımını gösteren kısmi şablondur; tam zorunlu alan listesi veya başarılı kayıt garantisi değildir. Kodlar, belge bağlamı ve ilgili iş kuralları tamamlanmalıdır.
+
+```json
+{
+  "ModelType": 239,
+  "CustomerCode": "{{CustomerCode}}",
+  "OfficeCode": "{{OfficeCode}}",
+  "OrderDate": "2026-01-01T00:00:00",
+  "Lines": [
+    {
+      "ItemTypeCode": 4,
+      "ItemCode": "{{ExpenseItemCode}}",
+      "Qty1": 1,
+      "Price": 100
+    }
+  ]
+}
+```
+
+### Örnek response
+
+Aşağıdaki değerler yalnız sonuç kimliklerinin konumunu gösterir; tam yanıt veya canlı başarı yakalaması değildir. POST nesnesi ile sonradan yüklenen nesne farklı olabilir.
+
+```json
+{
+  "ModelType": 239,
+  "HeaderID": "{{exampleGuid}}",
+  "OrderNumber": "{{OrderNumber}}"
+}
+```
+
+### Okuma, silme ve şablon
+
+Belge numarasıyla yükleme aşağıdaki aday gövdeyle gösterilir; modelin yükleme akışı ve yetkileri doğrulanmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/GetModel/{{token}}`
+
+```json
+{
+  "ModelType": 239,
+  "OrderNumber": "{{OrderNumber}}"
+}
+```
+
+`GET {{baseUrl}}/IntegratorService/NewModel?modelType=239` yalnız model kodunu sağlar; tam alan şablonu değildir. Delete desteği, iş anahtarı, kilit ve ilişkili kayıt kuralları ayrıca değerlendirilir.
+
+### Hata değerlendirmesi
+
+HTTP durumuyla birlikte gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanları kontrol edilir. Zaman aşımında sonuç belirsiz kabul edilir; kayıt durumunu incelemeden yeni kimlikle tekrar gönderilmez.
+
+### Satır tipleri
+
+- [NebimV3.Orders.ExpenseSaleLine](TYPES.md#t-8f3ec9212bbe)
+
+Satır tipi bağlantısı alan kapsamını gösterir; çalışma zamanındaki seçim ve özel koleksiyon davranışı model kurallarıyla birlikte değerlendirilir.
+
+### Giriş / çıkış alanları
+
+Tablo, mevcut taban sözleşmesinden korunan alanlarla yeni sınıfta doğrulanan bildirimleri birleştirir. Bütün kalıtılan alanların 26.10.1 sürümünde yeniden çıkarıldığı veya tüm iş kurallarının doğrulandığı iddia edilmez. Giriş/çıkış işaretleri genel aktarım kapsamını gösterir; zorunluluk ve varsayılan değeri belirlemez. Özel satır davranışları için tam şema kapsamı sınırlıdır.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | En fazla karakter |
+|---|---|---|---|---:|
+| ApplicationCode | `System.String` | true | true | — |
+| ApplicationID | `System.Guid` | true | true | — |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — |
+| CheckByOperationDate | `System.Boolean` | true | false | — |
+| CompanyCode | `System.Decimal` | true | true | — |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — |
+| HeaderID | `System.Guid` | false | true | — |
+| IsCompleted | `System.Boolean` | true | true | — |
+| IsLocked | `System.Boolean` | true | true | — |
+| IsPrinted | `System.Boolean` | true | true | — |
+| Lines | `NebimV3.Orders.OrderSaleLineList<NebimV3.Orders.ExpenseSaleLine>` | true | true | — |
+| OfficeCode | `System.String` | true | true | 20 |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — |
+| ATAttributes | `NebimV3.Orders.OrderATAttributeList` | true | true | — |
+| AllowValidateEmptyPrice | `System.Boolean` | true | true | — |
+| CashRegisterInfos | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderCashRegisterInfo>` | true | true | — |
+| ContactID | `System.Guid` | true | true | — |
+| CreditableConfirmedDate | `System.DateTime` | true | true | — |
+| CreditableConfirmedUser | `System.String` | true | true | 20 |
+| DeliveryCompanyCode | `System.String` | true | true | 10 |
+| Description | `System.String` | true | true | — |
+| DiscountReasonCode | `System.Byte` | true | true | — |
+| DocumentNumber | `System.String` | true | true | 30 |
+| ExportFileNumber | `System.String` | true | true | 30 |
+| FTAttributes | `NebimV3.Orders.OrderFTAttributeList` | true | true | — |
+| GLTypeCode | `System.String` | true | true | 20 |
+| ImportFileNumber | `System.String` | true | true | 30 |
+| InternalDescription | `System.String` | true | true | — |
+| IsCreditSale | `System.Boolean` | true | true | — |
+| IsCreditableConfirmed | `System.Boolean` | true | true | — |
+| IsInstantForOpenOrder | `System.Boolean` | true | true | — |
+| IsProposalBased | `System.Boolean` | true | true | — |
+| IsSalesViaInternet | `System.Boolean` | true | true | — |
+| IsSuspended | `System.Boolean` | true | true | — |
+| ItemBalanceProcessFlowCode | `NebimV3.ApplicationCommon.ProcessFlowCodes` | true | true | — |
+| OrderDate | `System.DateTime` | true | true | — |
+| OrderHeaderExtension | `NebimV3.Orders.OrderHeaderExtension` | true | true | — |
+| OrderNumber | `System.String` | true | true | 30 |
+| OrderTime | `System.TimeSpan` | true | true | — |
+| OrdersViaInternetInfo | `NebimV3.Orders.OrdersViaInternetInfo` | true | true | — |
+| POSTerminalID | `System.Int16` | true | true | — |
+| PostalAddress | `NebimV3.ItemTransactions.TransactionPostalAddress` | true | true | — |
+| RoundsmanCode | `System.String` | true | true | 10 |
+| ShipmentMethodCode | `System.String` | true | true | 10 |
+| ShouldCustomValidateIntegratedTransaction | `System.Boolean` | true | true | — |
+| ShouldSaveITAttributes | `System.Boolean` | true | true | — |
+| StoreCode | `System.String` | true | true | 30 |
+| SurplusOrderQtyToleranceRate | `System.Double` | true | true | — |
+| UserLocked | `System.Boolean` | true | true | — |
+| WarehouseCode | `System.String` | true | true | 10 |
+| AverageDueDate | `System.DateTime` | true | true | — |
+| DOVCode | `System.String` | true | true | 10 |
+| DocCurrencyCode | `System.String` | true | true | 10 |
+| ExchangeRate | `System.Double` | true | true | — |
+| ExchangeTypeCode | `System.Byte` | true | true | — |
+| InsertRecordPaymentPlan | `System.Boolean` | true | false | — |
+| IsTaxIncluded | `System.Boolean` | true | true | — |
+| LocalCurrencyCode | `System.String` | true | true | 10 |
+| PaymentPlanCode | `System.String` | true | true | — |
+| PaymentTerm | `System.Int16` | true | true | — |
+| SuppressItemDiscount | `System.Boolean` | true | true | — |
+| TDisRate1 | `System.Double` | true | true | — |
+| TDisRate2 | `System.Double` | true | true | — |
+| TDisRate3 | `System.Double` | true | true | — |
+| TDisRate4 | `System.Double` | true | true | — |
+| TDisRate5 | `System.Double` | true | true | — |
+| TaxExemptionCode | `System.Int16` | true | true | — |
+| TaxTypeCode | `NebimV3.ItemTransactions.TaxTypes` | true | true | — |
+| WithHoldingTaxTypeCode | `System.String` | true | true | 10 |
+| BillingPostalAddressID | `System.Guid` | true | true | — |
+| ShippingPostalAddressID | `System.Guid` | true | true | — |
+| CustomerCode | `System.String` | true | true | 30 |
+| SubCurrAccID | `System.Guid` | true | true | — |
+| CurrAccTypeCode | `System.Byte` | false | false | — |
+
+Alt tip: [somut satır sözleşmesi](TYPES.md#t-8f3ec9212bbe).
+
+
+<a id="model-240"></a>
+
+## 240 — InvoiceEPCash / Kasadan masraf alış faturası
+
+Kasa hesap türüne bağlı masraf alış faturasıdır. `ExpensePurchase` tabanından türemiştir. Sınıfın hesap türü 7, varsayılan form türü `InvoiceEPCash` (34) olarak belirlenir. Model 23 ile aynı sınıf/işlem değildir. Kurucu borç entegrasyonunu devre dışı bırakır; özel işlemci kullanılır. Bu bilgiler bütün kasa, e-belge ve muhasebe kurallarının atlandığı anlamına gelmez.
+
+Somut kök: `NebimV3.Invoices.ExpensePurchaseCash`. Ürün paketi: **26.10.1**.
+
+### Genel istek şablonu
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+Alanların kullanımını gösteren kısmi şablondur; tam zorunlu alan listesi veya başarılı kayıt garantisi değildir. Kodlar, belge bağlamı ve ilgili iş kuralları tamamlanmalıdır.
+
+```json
+{
+  "ModelType": 240,
+  "OfficeCode": "{{OfficeCode}}",
+  "InvoiceDate": "2026-01-01T00:00:00",
+  "Lines": [
+    {
+      "ItemTypeCode": 4,
+      "ItemCode": "{{ExpenseItemCode}}",
+      "Qty1": 1,
+      "Price": 100
+    }
+  ]
+}
+```
+
+### Örnek response
+
+Aşağıdaki değerler yalnız sonuç kimliklerinin konumunu gösterir; tam yanıt veya canlı başarı yakalaması değildir. POST nesnesi ile sonradan yüklenen nesne farklı olabilir.
+
+```json
+{
+  "ModelType": 240,
+  "HeaderID": "{{exampleGuid}}",
+  "InvoiceNumber": "{{InvoiceNumber}}"
+}
+```
+
+### Okuma, silme ve şablon
+
+Belge numarasıyla yükleme aşağıdaki aday gövdeyle gösterilir; modelin yükleme akışı ve yetkileri doğrulanmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/GetModel/{{token}}`
+
+```json
+{
+  "ModelType": 240,
+  "InvoiceNumber": "{{InvoiceNumber}}"
+}
+```
+
+`GET {{baseUrl}}/IntegratorService/NewModel?modelType=240` yalnız model kodunu sağlar; tam alan şablonu değildir. Delete desteği, iş anahtarı, kilit ve ilişkili kayıt kuralları ayrıca değerlendirilir.
+
+### Hata değerlendirmesi
+
+HTTP durumuyla birlikte gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanları kontrol edilir. Zaman aşımında sonuç belirsiz kabul edilir; kayıt durumunu incelemeden yeni kimlikle tekrar gönderilmez.
+
+### Satır tipleri
+
+- [NebimV3.Invoices.InvoicePurchaseLine](TYPES.md#t-250e97f408a6)
+
+Satır tipi bağlantısı alan kapsamını gösterir; çalışma zamanındaki seçim ve özel koleksiyon davranışı model kurallarıyla birlikte değerlendirilir.
+
+### Giriş / çıkış alanları
+
+Tablo, mevcut taban sözleşmesinden korunan alanlarla yeni sınıfta doğrulanan bildirimleri birleştirir. Bütün kalıtılan alanların 26.10.1 sürümünde yeniden çıkarıldığı veya tüm iş kurallarının doğrulandığı iddia edilmez. Giriş/çıkış işaretleri genel aktarım kapsamını gösterir; zorunluluk ve varsayılan değeri belirlemez. Özel satır davranışları için tam şema kapsamı sınırlıdır.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | En fazla karakter |
+|---|---|---|---|---:|
+| ApplicationCode | `System.String` | true | true | — |
+| ApplicationID | `System.Guid` | true | true | — |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — |
+| CheckByOperationDate | `System.Boolean` | true | false | — |
+| CompanyCode | `System.Decimal` | true | true | — |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — |
+| HeaderID | `System.Guid` | false | true | — |
+| IsCompleted | `System.Boolean` | true | true | — |
+| IsLocked | `System.Boolean` | true | true | — |
+| IsPrinted | `System.Boolean` | true | true | — |
+| Lines | `NebimV3.Invoices.InvoicePurchaseLineList` | true | true | — |
+| OfficeCode | `System.String` | true | true | 20 |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — |
+| ATAttributes | `NebimV3.Invoices.InvoiceATAttributeList` | true | true | — |
+| AddRemainingOrdersOnInventory | `System.Boolean` | true | true | — |
+| AllowValidateEmptyPrice | `System.Boolean` | true | true | — |
+| AverageDueDate | `System.DateTime` | true | true | — |
+| CashRegisterInfo | `NebimV3.Invoices.CashRegisterInfo` | true | true | — |
+| CombineAllWithSingleWareHouseCode | `System.Boolean` | true | true | — |
+| ContactID | `System.Guid` | true | true | — |
+| DBSBankCode | `System.String` | true | true | 10 |
+| DOVCode | `System.String` | true | true | 10 |
+| DeliveryCompanyBarcode | `System.String` | true | true | 30 |
+| DeliveryCompanyCode | `System.String` | true | true | 10 |
+| Description | `System.String` | true | true | — |
+| DisableEInvoiceValidateFromInbox | `System.Boolean` | true | false | — |
+| DisableLineValidation | `System.Boolean` | true | true | — |
+| DisableSummaryBackup | `System.Boolean` | true | true | — |
+| DisableValidatingItemInventory | `System.Boolean` | true | true | — |
+| DiscountReasonCode | `System.Byte` | true | true | — |
+| DocCurrencyCode | `System.String` | true | true | 10 |
+| DocumentTypeCode | `System.Byte` | true | true | — |
+| EArchiveInvoiceConfirmation | `NebimV3.Invoices.EArchiveInvoiceConfirmation` | true | false | — |
+| EArchivePrefixCode | `System.String` | true | true | — |
+| EInvoiceAliasCode | `System.String` | true | true | — |
+| EInvoiceNumber | `System.String` | true | true | — |
+| EInvoiceStatusCode | `NebimV3.Invoices.EInvoiceStatus` | true | true | — |
+| EMailAddress | `System.String` | true | true | — |
+| ExchangeRate | `System.Double` | true | true | — |
+| ExchangeTypeCode | `System.Byte` | true | true | — |
+| ExpenseTypeCode | `System.Byte` | true | true | — |
+| ExportFileNumber | `System.String` | true | true | 30 |
+| FTAttributes | `NebimV3.Invoices.InvoiceFTAttributeList` | true | true | — |
+| FirstUseRemainingTolerance | `System.Boolean` | true | true | — |
+| FiscalPrintedState | `System.Byte` | true | true | — |
+| FormType | `NebimV3.ApplicationCommon.FormTypes` | true | true | — |
+| GLTypeCode | `System.String` | true | true | 20 |
+| GSMNo | `System.String` | true | true | — |
+| GetUnofficialInvoiceString | `System.Boolean` | true | true | — |
+| ImportFileNumber | `System.String` | true | true | 30 |
+| IntegrationDebitLines | `System.Collections.Generic.IEnumerable<NebimV3.Payments.DebitLine>` | true | false | — |
+| InternalDescription | `System.String` | true | true | — |
+| InvoiceDate | `System.DateTime` | true | true | — |
+| InvoiceExchangeDifferencePaidChequeList | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Invoices.InvoiceExchangeDifferencePaidCheque>` | true | true | — |
+| InvoiceHeaderExtension | `NebimV3.Invoices.InvoiceHeaderExtension` | true | true | — |
+| InvoiceNumber | `System.String` | true | true | 30 |
+| InvoiceSourceInfo | `NebimV3.Invoices.InvoiceSourceInfo` | true | true | — |
+| InvoiceTime | `System.TimeSpan` | true | true | — |
+| InvoiceUBLExtensionsList | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Invoices.InvoiceUBLExtensions>` | true | true | — |
+| IsConstInvoiceTypeAsInvoice | `System.Boolean` | true | false | — |
+| IsCreditSale | `System.Boolean` | true | true | — |
+| IsOrderBase | `System.Boolean` | true | true | — |
+| IsPickingBase | `System.Boolean` | true | true | — |
+| IsProposalBased | `System.Boolean` | true | true | — |
+| IsReportedSaleBase | `System.Boolean` | true | true | — |
+| IsReturn | `System.Boolean` | true | true | — |
+| IsSalesViaInternet | `System.Boolean` | true | true | — |
+| IsShipmentBase | `System.Boolean` | true | true | — |
+| IsSuspended | `System.Boolean` | true | true | — |
+| IsTaxIncluded | `System.Boolean` | true | true | — |
+| JournalDate | `System.DateTime` | true | true | — |
+| LocalCurrencyCode | `System.String` | true | true | 10 |
+| OnlineDBSWebServiceCode | `System.String` | true | true | 30 |
+| OperationDate | `System.DateTime` | true | true | — |
+| OperationTime | `System.TimeSpan` | true | true | — |
+| PaymentTerm | `System.Int16` | true | true | — |
+| PosTerminalID | `System.Int16` | true | true | — |
+| PostalAddress | `NebimV3.ItemTransactions.TransactionPostalAddress` | true | true | — |
+| RoundsmanCode | `System.String` | true | true | 10 |
+| SalesViaInternetInfo | `NebimV3.Invoices.SalesViaInternetInfo` | true | true | — |
+| SectionCode | `System.String` | true | true | — |
+| SendInvoiceByEMail | `System.Boolean` | true | true | — |
+| SendInvoiceBySMS | `System.Boolean` | true | true | — |
+| Series | `System.String` | true | true | 5 |
+| SeriesNumber | `System.Decimal` | true | true | — |
+| ShipmentMethodCode | `System.String` | true | true | 10 |
+| ShouldCustomValidateIntegratedTransaction | `System.Boolean` | true | true | — |
+| ShouldPrintEArchiveOnSave | `System.Boolean` | true | true | — |
+| SkipSubCurrAcc | `System.Boolean` | true | true | — |
+| StoreCode | `System.String` | true | true | 30 |
+| SuppressItemDiscount | `System.Boolean` | true | true | — |
+| TDisRate1 | `System.Double` | true | true | — |
+| TDisRate2 | `System.Double` | true | true | — |
+| TDisRate3 | `System.Double` | true | true | — |
+| TDisRate4 | `System.Double` | true | true | — |
+| TDisRate5 | `System.Double` | true | true | — |
+| TaxExemptionCode | `System.Int16` | true | true | — |
+| TaxTypeCode | `NebimV3.ItemTransactions.TaxTypes` | true | true | — |
+| TransportModeDetail | `NebimV3.Invoices.InvoiceTransportModeDetail` | true | true | — |
+| UnofficialInvoiceString | `System.String` | false | true | — |
+| UseOrderExchangeRate | `System.Boolean` | true | true | — |
+| UseOrderLineDiscount | `System.Boolean` | true | true | — |
+| UseOrderPrice | `System.Boolean` | true | false | — |
+| WarehouseCode | `System.String` | true | true | 10 |
+| WithHoldingTaxTypeCode | `System.String` | true | true | 10 |
+| BillingPostalAddressID | `System.Guid` | true | true | — |
+| PaymentPlanCode | `System.String` | true | true | — |
+| ShippingPostalAddressID | `System.Guid` | true | true | — |
+| SubCurrAccID | `System.Guid` | true | true | — |
+| UseRequisitionBase | `System.Boolean` | true | true | — |
+| VendorCode | `System.String` | true | true | 30 |
+| VendorTypeCode | `NebimV3.ApplicationCommon.CurrAccTypes` | true | true | — |
+| StoppageRate | `System.Double` | true | true | — |
+| CurrAccTypeCode | `System.Byte` | false | false | — |
+
+Alt tip: [somut satır sözleşmesi](TYPES.md#t-250e97f408a6).
+
+
+<a id="model-241"></a>
+
+## 241 — InnerCGCE / Hediye kartı sayım denkleştirmesi
+
+Hediye kartı sayım farklarını denkleştirme modelidir. Sınıf `InnerHeader` tabanındadır; işlem ayracı CEG olarak kullanılır. `StoreCode` varsa mağaza, aksi halde `OfficeCode` üzerinden ofis bağlamı seçilir; ikisi de tanımsızsa depo sahibi seçimi hata verir.
+
+Somut kök: `NebimV3.InnerTransactions.CountingGiftCardEqualization`. Ürün paketi: **26.10.1**.
+
+### Genel istek şablonu
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+Alanların kullanımını gösteren kısmi şablondur; tam zorunlu alan listesi veya başarılı kayıt garantisi değildir. Kodlar, belge bağlamı ve ilgili iş kuralları tamamlanmalıdır.
+
+```json
+{
+  "ModelType": 241,
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "OperationDate": "2026-01-01T00:00:00",
+  "CreateTransferForMissingGiftCard": false,
+  "Lines": [
+    {
+      "ItemCode": "{{ItemCode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+### Eksik kartlar için bağlı transfer
+
+`CreateTransferForMissingGiftCard: true` seçildiğinde `SaveAsCompleted` sonrasında uygun kart satırlarından bağlı transfer oluşturma yolu vardır. `ToOfficeCode` ve `ToWarehouseCode` hedefi belirtir. Kaynak ve hedef kodları, kart seri numaraları ve kalan miktarlar doğrulanmalıdır. Genel `Lines` taban şeması özel sayım satırının bütün kart ayrıntılarını kapsamaz; yalnız miktar göndermek belirli kart seri numaralarını seçtiğinizi kanıtlamaz.
+
+Silme akışı satırlardaki kart blokelerini çözme ve ilişkili transferi silme adımlarını içerir; genel, sınırsız cascade silme varsayılmaz.
+
+### Örnek response
+
+Aşağıdaki değerler yalnız sonuç kimliklerinin konumunu gösterir; tam yanıt veya canlı başarı yakalaması değildir. POST nesnesi ile sonradan yüklenen nesne farklı olabilir.
+
+```json
+{
+  "ModelType": 241,
+  "HeaderID": "{{exampleGuid}}",
+  "InnerNumber": "{{InnerNumber}}"
+}
+```
+
+### Okuma, silme ve şablon
+
+Belge numarasıyla yükleme aşağıdaki aday gövdeyle gösterilir; modelin yükleme akışı ve yetkileri doğrulanmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/GetModel/{{token}}`
+
+```json
+{
+  "ModelType": 241,
+  "InnerNumber": "{{InnerNumber}}"
+}
+```
+
+`GET {{baseUrl}}/IntegratorService/NewModel?modelType=241` yalnız model kodunu sağlar; tam alan şablonu değildir. Delete desteği, iş anahtarı, kilit ve ilişkili kayıt kuralları ayrıca değerlendirilir.
+
+### Hata değerlendirmesi
+
+HTTP durumuyla birlikte gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanları kontrol edilir. Zaman aşımında sonuç belirsiz kabul edilir; kayıt durumunu incelemeden yeni kimlikle tekrar gönderilmez.
+
+### Satır tipleri
+
+- [NebimV3.InnerTransactions.CountingGiftCardEqualizationLine](TYPES.md#t-8a58488a81e5)
+
+Satır tipi bağlantısı alan kapsamını gösterir; çalışma zamanındaki seçim ve özel koleksiyon davranışı model kurallarıyla birlikte değerlendirilir.
+
+### Giriş / çıkış alanları
+
+Tablo, mevcut taban sözleşmesinden korunan alanlarla yeni sınıfta doğrulanan bildirimleri birleştirir. Bütün kalıtılan alanların 26.10.1 sürümünde yeniden çıkarıldığı veya tüm iş kurallarının doğrulandığı iddia edilmez. Giriş/çıkış işaretleri genel aktarım kapsamını gösterir; zorunluluk ve varsayılan değeri belirlemez. Özel satır davranışları için tam şema kapsamı sınırlıdır.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | En fazla karakter |
+|---|---|---|---|---:|
+| ApplicationCode | `System.String` | true | true | — |
+| ApplicationID | `System.Guid` | true | true | — |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — |
+| CheckByOperationDate | `System.Boolean` | true | false | — |
+| CompanyCode | `System.Decimal` | true | true | — |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — |
+| HeaderID | `System.Guid` | false | true | — |
+| IsCompleted | `System.Boolean` | true | true | — |
+| IsLocked | `System.Boolean` | true | true | — |
+| IsPrinted | `System.Boolean` | true | true | — |
+| Lines | `NebimV3.InnerTransactions.InnerLineList` | true | true | — |
+| OfficeCode | `System.String` | true | true | 20 |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — |
+| DeliveryCompanyCode | `System.String` | true | true | 10 |
+| Description | `System.String` | true | true | 200 |
+| DisableArrangeShipmentType | `System.Boolean` | true | true | — |
+| DisableItemValidation | `System.Boolean` | true | true | — |
+| EShipmentNumber | `System.String` | true | true | — |
+| EShipmentStatusCode | `System.Byte` | true | true | — |
+| ExportFileNumber | `System.String` | true | true | 30 |
+| FirstUseRemainingTolerance | `System.Boolean` | true | true | — |
+| ImportFileNumber | `System.String` | true | true | 30 |
+| InnerNumber | `System.String` | true | true | 30 |
+| InnerProcessType | `NebimV3.ApplicationCommon.InnerProcessTypes` | true | true | — |
+| InnerVehicleDrivers | `NebimV3.v3Entities.v3ElementItemList<NebimV3.InnerTransactions.InnerVehicleDrivers>` | true | true | — |
+| IsInnerOrderBase | `System.Boolean` | true | true | — |
+| IsPostingJournal | `System.Boolean` | true | true | — |
+| IsTransferApproved | `System.Boolean` | true | true | — |
+| JournalDate | `System.DateTime` | true | true | — |
+| LogisticsCompanyBOL | `System.String` | true | true | 30 |
+| OperationDate | `System.DateTime` | true | true | — |
+| OperationTime | `System.TimeSpan` | true | true | — |
+| RoundsmanCode | `System.String` | true | true | 10 |
+| SectionCode | `System.String` | true | true | — |
+| ServicemanCode | `System.String` | true | true | 10 |
+| ShipmentMethodCode | `System.String` | true | true | 10 |
+| ShouldValidateProductSerialNumber | `System.Boolean` | true | true | — |
+| StoreCode | `System.String` | true | true | 30 |
+| TransportModeDetail | `NebimV3.InnerTransactions.InnerTransportModeDetail` | true | true | — |
+| WarehouseCode | `System.String` | true | true | 10 |
+| CreateTransferForMissingGiftCard | `System.Boolean` | true | true | — |
+| ToWarehouseCode | `System.String` | true | true | 30 |
+| ToOfficeCode | `System.String` | true | true | 20 |
+
+Alt tip: [somut satır sözleşmesi](TYPES.md#t-8a58488a81e5).
+
+
+<a id="model-242"></a>
+
+## 242 — SendGiftCardToDistributorStores / Distribütör mağazalara hediye kartı gönderimi
+
+Factory, `StoreTransfer` nesnesini oluşturur ve `SendGiftCardToDistributorStores` seçeneğini true yapar. Ayrı bir entity sınıfı değildir. Gönderim amacı kök `ModelType: 242` ile seçilir; gövdeye aynı adlı bir boolean eklemek bu factory seçiminin yerine geçmez.
+
+Somut kök: `NebimV3.Shipments.StoreTransfer`. Ürün paketi: **26.10.1**.
+
+### Genel istek şablonu
+
+`POST {{baseUrl}}/IntegratorService/Post/{{token}}`
+
+Alanların kullanımını gösteren kısmi şablondur; tam zorunlu alan listesi veya başarılı kayıt garantisi değildir. Kodlar, belge bağlamı ve ilgili iş kuralları tamamlanmalıdır.
+
+```json
+{
+  "ModelType": 242,
+  "OfficeCode": "{{OfficeCode}}",
+  "StoreCode": "{{StoreCode}}",
+  "WarehouseCode": "{{WarehouseCode}}",
+  "ToStoreCode": "{{ToStoreCode}}",
+  "ToWarehouseCode": "{{ToWarehouseCode}}",
+  "ShippingDate": "2026-01-01T00:00:00",
+  "Lines": [
+    {
+      "ItemCode": "{{ItemCode}}",
+      "Qty1": 1
+    }
+  ]
+}
+```
+
+### Factory seçeneği ve yanıt sınırı
+
+`SendGiftCardToDistributorStores` özelliği `NoTracking` işaretlidir ve genel property aktarımında giriş/çıkış alanı sayılmaz. Model 242 factory tarafından bu seçeneği açar. Sonradan sıradan mağaza transferi kaydını okumak, geçmişte hediye kartı gönderiminin yapıldığını veya bu geçici seçeneğin saklandığını tek başına göstermez. Kart satırları ve gerçek sevk etkileri ayrıca kontrol edilmelidir.
+
+### Örnek response
+
+Aşağıdaki değerler yalnız sonuç kimliklerinin konumunu gösterir; tam yanıt veya canlı başarı yakalaması değildir. POST nesnesi ile sonradan yüklenen nesne farklı olabilir.
+
+```json
+{
+  "ModelType": 242,
+  "HeaderID": "{{exampleGuid}}",
+  "ShippingNumber": "{{ShippingNumber}}"
+}
+```
+
+### Okuma, silme ve şablon
+
+Belge numarasıyla yükleme aşağıdaki aday gövdeyle gösterilir; modelin yükleme akışı ve yetkileri doğrulanmalıdır.
+
+`POST {{baseUrl}}/IntegratorService/GetModel/{{token}}`
+
+```json
+{
+  "ModelType": 242,
+  "ShippingNumber": "{{ShippingNumber}}"
+}
+```
+
+`GET {{baseUrl}}/IntegratorService/NewModel?modelType=242` yalnız model kodunu sağlar; tam alan şablonu değildir. Delete desteği, iş anahtarı, kilit ve ilişkili kayıt kuralları ayrıca değerlendirilir.
+
+### Hata değerlendirmesi
+
+HTTP durumuyla birlikte gövdedeki `ExceptionMessage`, `Exception` ve hata `StatusCode` alanları kontrol edilir. Zaman aşımında sonuç belirsiz kabul edilir; kayıt durumunu incelemeden yeni kimlikle tekrar gönderilmez.
+
+### Satır tipleri
+
+- [NebimV3.Shipments.ShipmentLine](TYPES.md#t-1fbbf67720ab)
+
+Satır tipi bağlantısı alan kapsamını gösterir; çalışma zamanındaki seçim ve özel koleksiyon davranışı model kurallarıyla birlikte değerlendirilir.
+
+### Giriş / çıkış alanları
+
+Tablo, mevcut taban sözleşmesinden korunan alanlarla yeni sınıfta doğrulanan bildirimleri birleştirir. Bütün kalıtılan alanların 26.10.1 sürümünde yeniden çıkarıldığı veya tüm iş kurallarının doğrulandığı iddia edilmez. Giriş/çıkış işaretleri genel aktarım kapsamını gösterir; zorunluluk ve varsayılan değeri belirlemez. Özel satır davranışları için tam şema kapsamı sınırlıdır.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | En fazla karakter |
+|---|---|---|---|---:|
+| ApplicationCode | `System.String` | true | true | — |
+| ApplicationID | `System.Guid` | true | true | — |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — |
+| CheckByOperationDate | `System.Boolean` | true | false | — |
+| CompanyCode | `System.Decimal` | true | true | — |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — |
+| HeaderID | `System.Guid` | false | true | — |
+| IsCompleted | `System.Boolean` | true | true | — |
+| IsLocked | `System.Boolean` | true | true | — |
+| IsPrinted | `System.Boolean` | true | true | — |
+| Lines | `NebimV3.Shipments.ShipmentLineList` | true | true | — |
+| OfficeCode | `System.String` | true | true | 20 |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — |
+| AddRemainingOrdersOnInventory | `System.Boolean` | true | true | — |
+| CanAcceptUnDeliveredEShipments | `System.Boolean` | true | true | — |
+| ContactID | `System.Guid` | true | true | — |
+| CustomerASNNumber | `System.String` | true | true | 20 |
+| DeliveryCompanyCode | `System.String` | true | true | 10 |
+| Description | `System.String` | true | true | — |
+| DisableArrangeShipmentType | `System.Boolean` | true | true | — |
+| DisableLineUpdateValidation | `System.Boolean` | true | true | — |
+| DisablePossibleShipmentOrderQty | `System.Boolean` | true | true | — |
+| DisableProcessFlowValidation | `System.Boolean` | true | true | — |
+| DisableReturnReasonValidation | `System.Boolean` | true | true | — |
+| DisableValidatingItemInventory | `System.Boolean` | true | true | — |
+| EShipmentNumber | `System.String` | true | true | — |
+| EShipmentStatusCode | `NebimV3.Shipments.EShipmentStatus` | true | true | — |
+| EnableValidatingItemInventoryForPicking | `System.Boolean` | true | true | — |
+| ExportFileNumber | `System.String` | true | true | 30 |
+| FirstUseRemainingTolerance | `System.Boolean` | true | true | — |
+| ForceValidatingProductSerialNumberInventory | `System.Boolean` | true | true | — |
+| ImportFileNumber | `System.String` | true | true | 30 |
+| InternalDescription | `System.String` | true | true | — |
+| IsInstant | `System.Boolean` | true | true | — |
+| IsInstantWithRemainings | `System.Boolean` | true | true | — |
+| IsOrderBase | `System.Boolean` | true | true | — |
+| IsPickingBase | `System.Boolean` | true | true | — |
+| IsReturn | `System.Boolean` | true | true | — |
+| JournalDate | `System.DateTime` | true | true | — |
+| LogisticsCompanyBOL | `System.String` | true | true | 30 |
+| OperationDate | `System.DateTime` | true | true | — |
+| OperationTime | `System.TimeSpan` | true | true | — |
+| RoundsmanCode | `System.String` | true | true | 10 |
+| SectionCode | `System.String` | true | true | — |
+| Series | `System.String` | true | true | 5 |
+| SeriesNumber | `System.Decimal` | true | true | — |
+| ShipmentMethodCode | `System.String` | true | true | 10 |
+| ShipmentUBLExtensionsList | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Shipments.ShipmentUBLExtensions>` | true | true | — |
+| ShipmentVehicleDrivers | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Shipments.ShipmentVehicleDrivers>` | true | true | — |
+| ShippingDate | `System.DateTime` | true | true | — |
+| ShippingNumber | `System.String` | true | true | 30 |
+| ShippingTime | `System.TimeSpan` | true | true | — |
+| ShouldCustomValidateIntegratedTransaction | `System.Boolean` | true | true | — |
+| ShouldValidateProductSerialNumber | `System.Boolean` | true | true | — |
+| StoreCode | `System.String` | true | true | 30 |
+| TransportModeDetail | `NebimV3.Shipments.ShipmentTransportModeDetail` | true | true | — |
+| UseOrderPrice | `System.Boolean` | true | true | — |
+| WarehouseCode | `System.String` | true | true | 10 |
+| IsTransferApproved | `System.Boolean` | true | true | — |
+| ShippingPostalAddressID | `System.Guid` | true | true | — |
+| StoreTransferType | `NebimV3.Shipments.StoreTransferTypes` | true | true | — |
+| ToStoreCode | `System.String` | true | true | 30 |
+| ToWarehouseCode | `System.String` | true | true | 30 |
+| SendGiftCardToDistributorStores | `System.Boolean` | false | false | — |
+
+Alt tip: [somut satır sözleşmesi](TYPES.md#t-1fbbf67720ab).
 
 ## 0 — None
 

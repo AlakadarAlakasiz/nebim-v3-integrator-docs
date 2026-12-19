@@ -16,10 +16,30 @@ def write(name,text):
     p=OUT/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf-8')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 registry=read(ROOT/'data/source-contracts.json')
+hotfix_path=ROOT/'data/hotfix-contracts.json'
+hotfix=read(hotfix_path) if hotfix_path.exists() else {}
+if hotfix:
+    by_code={m['code']:m for m in registry['models']}
+    for update in hotfix.get('modelUpdates',[]):
+        assert update['code'] in by_code, update['code']
+        by_code[update['code']].update(update)
+    for model in hotfix.get('models',[]):
+        assert model['code'] not in by_code, model['code']
+        by_code[model['code']]=model
+    registry['models']=[by_code[code] for code in sorted(by_code)]
+    registry['types'].update(hotfix.get('types',{}))
+    route_keys={(r['path'],r['verb']) for r in registry['routes']}
+    for route in hotfix.get('routes',[]):
+        if (route['path'],route['verb']) not in route_keys:
+            registry['routes'].append(route)
+            route_keys.add((route['path'],route['verb']))
 catalog=registry
 types=registry['types']
 models=[m for m in registry['models'] if m['code']!=0]
-assert [m['code'] for m in models]==list(range(1,239))
+MODEL_COUNT=len(models)
+assert [m['code'] for m in models]==list(range(1,MODEL_COUNT+1))
+POSTMAN_COLLECTION=f'Nebim-V3-{MODEL_COUNT}-model.postman_collection.json'
+REFERENCE_LABEL=registry['referenceVersion']+(f" + {hotfix['packageVersion']} hotfix ekleri" if hotfix else '')
 source_models={m['code']:m for m in registry['models']}
 routes={r['path'] for r in registry['routes']}
 variables={'baseUrl':'http://localhost:3019','token':'','DatabaseName':'','UserGroupCode':'','UserName':'','Password':'','exampleGuid':'00000000-0000-0000-0000-000000000001'}
@@ -64,7 +84,8 @@ LABELS = {
 221:'Toplu indirim çeki oluşturma',222:'Teslimat tutarı hesaplama',223:'İş adayı',224:'İş görüşmesi',225:'Sabit kıymet alış faturası',
 226:'Sabit kıymet satış faturası',227:'Lot tanımı',228:'Mikro ihracat perakende siparişi',229:'Banka iç transferi',230:'Mikro ihracat perakende faturası',
 231:'Anlık mağaza transfer rezervasyonu',232:'Anlık konsinye rezervasyonu',233:'Anlık distribütör rezervasyonu',234:'Anlık ihracat rezervasyonu',
-235:'Destek talebi onaylama / onay kaldırma',236:'Müşteri listesi',237:'Toptan satış araç yükleme',238:'Sipariş ASN onaylama / onay kaldırma'}
+235:'Destek talebi onaylama / onay kaldırma',236:'Müşteri listesi',237:'Toptan satış araç yükleme',238:'Sipariş ASN onaylama / onay kaldırma',
+239:'Masraf satış siparişi',240:'Kasadan masraf alış faturası',241:'Hediye kartı sayım denkleştirmesi',242:'Distribütör mağazalara hediye kartı gönderimi'}
 SUFFIX = {'WS':'Toptan satış','R':'Perakende satış','BP':'Toplu alış','CP':'Konsinye alış','CS':'Konsinye satış','DS':'Distribütör satışı',
           'EP':'Gider alış','ES':'İhracat satış','IP':'İthalat alış','RI':'Taksitli perakende satış','SS':'Hizmet satışı','ST':'Mağaza transferi',
           'RFS':'Mağazadan talep','RSD':'Sonradan teslim perakende satış'}
@@ -253,20 +274,26 @@ for model in models:
       'getRequest':key,'keyNote':key_note,'fieldType':'NebimV3.Attributes.CustomerAttribute' if code==113 else 'NebimV3.Cost.AdjustCostHeaderTransactionBase' if code==163 else model['rootType'],
       'factoryDisposition':model['factoryDisposition'],'sourceOperation':model['operation'],'restrictedControllers':model['restrictedControllers'],
       'special':bool(s),'exampleEvidence':'source-operation-template' if s else 'metadata-template'}
+    if hotfix:
+        variant=next((v for v in hotfix.get('modelVariants',[]) if v['code']==code),None)
+        if variant:item['hotfixVariant']=variant
+        if any(m['code']==code for m in hotfix.get('models',[])):
+            item['introducedInPackage']=hotfix['packageVersion']
+            item['schemaNote']=hotfix['schemaCoverage']['strategy']
     data.append(item)
     write(f'examples/{code:03d}-{model["name"]}.request.json',dump(request)+'\n')
     write(f'examples/{code:03d}-{model["name"]}.response.json',dump(response)+'\n')
 
-header="""# Özgün Nebim V3 Entegratör — 238 model API rehberi
+header="""# Özgün Nebim V3 Entegratör — __MODEL_COUNT__ model API rehberi
 
-Referans sürüm **25.4.1.0**. Kodlar **1–238** eksiksiz kapsanır. **0 / None** işlem modeli olmayan sentinel’dır.
+Referans kapsamı **__REFERENCE_LABEL__**. Kodlar **1–__MODEL_COUNT__** kapsanır. **0 / None** işlem modeli olmayan sentinel’dır.
 
-Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP sözleşmesini belgeler. Bağımsız, resmi olmayan teknik referanstır. Örnekler kaynak/metadata şablonudur;238 başarılı canlı işlem yakalaması veya bütün iş kurallarını karşılayan istek garantisi değildir. Gövdeler önemli alanların alt kümesini gösterir; tam alan envanteri model tabloları ve TYPES.md içindedir. Bilinmeyen zorunluluklar, varsayılanlar, dinamik tipler ve prosedür kolonları uydurulmaz.
+Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP sözleşmesini belgeler. Bağımsız, resmi olmayan teknik referanstır. Model kodu kapsamı, bütün sürümlerde aynı alanlar ve iş kurallarıyla çalışan kayıt garantisi değildir. Örnekler kaynak/metadata şablonudur. Gövdeler önemli alanların alt kümesini gösterir; alan envanteri model tabloları ve TYPES.md içindedir. Hotfix ile eklenen kapsam ve doğrulama sınırları [sürüm notlarında](HOTFIX-26.10.1.md) açıklanır.
 
 ## Kullanım
 
 - [Aranabilir çevrimdışı rehber](index.html), [tip sözlüğü](TYPES.md), [sözleşme verisi](contracts.json).
-- [Postman koleksiyonu](Nebim-V3-238-model.postman_collection.json) ve [ortam dosyası](Nebim-V3.postman_environment.json) birlikte içe aktarılır.
+- [Postman koleksiyonu](__POSTMAN_COLLECTION__) ve [ortam dosyası](Nebim-V3.postman_environment.json) birlikte içe aktarılır.
 - baseUrl özgün Entegratör adresidir; sanal IIS uygulama dizini varsa korunur. Varsayılan localhost:3019 yalnız örnektir.
 - DatabaseName, UserGroupCode, UserName, Password ortamda doldurulur. Connect tokenını test betiği seçili ortama aktarır. Gerçek parola/token/sunucu IP’si veya müşteri verisi pakete gömülmez.
 - Sayısal0/1, örnek tarihler ve GUID’ler varsayılan/iş kuralı iddiası değildir. Yer tutucuları geçerli tanım kodları ve gerçek işlem kimlikleriyle değiştirin.
@@ -277,6 +304,8 @@ Bu paket yalnız özgün IIS üzerinde çalışan Nebim V3 Entegratör HTTP söz
 POST /IntegratorService/Connect doğrudan JSON alır. ModelType1, DatabaseName, UserGroupCode, UserName, Password, Validate:true kullanılır. DatabaseServer kuruluma göre eklenebilir. Nebim hesabı ile SQL hesabı farklıdır. Validate false/eksik ise özgün ayar ve auto-login akışına göre doğrulama ertelenebilir; token varlığını tek başına başarılı kimlik doğrulama saymayın.
 
 Content-Type: application/json; charset=utf-8. {"model":...} zarfı veya /api/ öneki yoktur. URL tokenı JWT/Bearer değildir. Cookie/session kurulumları farklılaşabilir. GET/PUT binder davranışı POST ile aynı değildir; gövdeli örnekler POST kullanır.
+
+GET /IntegratorService/GetVersion, temel sözleşmede JSON metni döndürür. 26.10.1 hotfix eklerinde IntegratorServiceVersion ve IntegratorVersion alanlarını içeren nesne döndürür. Sürüm okuyan istemciler bu iki biçimi ayırmalıdır; ayrıntılar [hotfix kullanım notlarında](HOTFIX-26.10.1.md) açıklanır.
 
 Başarı evrensel data zarfına sahip değildir: entity, dizi, JSON string, null veya özel işlem nesnesi olabilir. Hata bazı yollarda HTTP200 ile gelebilir; ExceptionMessage, Exception ve gövdedeki StatusCode birlikte denetlenir. Generic null scalar yanıt alanı atlanabilir; yokluk, null,0,false eşit sayılmamalıdır. Enum/model sayısal, decimal JSON sayı, GUID metindir. ISO tarih istekleri ve özgün /Date(milisaniye)/ yanıtları ayrı ele alınır.
 
@@ -295,6 +324,7 @@ StackTrace Base64 UTF-8 olabilir; InnerException iç içe gelebilir. Hassas SQL,
 | Hata | Örnek durum | Açıklama | İstemci davranışı |
 |---|---|---|---|
 """
+header=header.replace('__MODEL_COUNT__',str(MODEL_COUNT)).replace('__REFERENCE_LABEL__',REFERENCE_LABEL).replace('__POSTMAN_COLLECTION__',POSTMAN_COLLECTION)
 for e in ERRORS:header+=f"| {e['title']} | {e['status']} | {e['meaning']} | {e['action']} |\n"
 header+='\n## Model dizini\n\n| Kod | Model | Tanıtım |\n|---:|---|---|\n'
 for m in data:header+=f"| {m['code']} | [{m['name']}](#model-{m['code']}) | {m['title']} |\n"
@@ -329,7 +359,7 @@ for m in data:
     write(f'models/{m["code"]:03d}-{m["name"]}.md',page)
     sections.append(text)
 write('HTTP-AND-ERRORS.md',header.split('## Model dizini')[0])
-index='# Özgün Nebim V3 Entegratör — model dizini\n\n[HTTP, giriş ve hata rehberi](HTTP-AND-ERRORS.md) · [Tam çevrimdışı Markdown](ALL-MODELS.md) · [Aranabilir HTML](index.html)\n\n238 modelin her biri ayrı sayfadadır. Örnekler kaynak/metadata şablonudur; canlı başarı garantisi değildir.\n\n| Kod | Model | Tanıtım |\n|---:|---|---|\n'
+index=f'# Özgün Nebim V3 Entegratör — model dizini\n\n[HTTP, giriş ve hata rehberi](HTTP-AND-ERRORS.md) · [Tam çevrimdışı Markdown](ALL-MODELS.md) · [Aranabilir HTML](index.html) · [Hotfix ekleri](HOTFIX-26.10.1.md)\n\n{MODEL_COUNT} modelin her biri ayrı sayfadadır. Örnekler kaynak/metadata şablonudur; canlı başarı garantisi değildir. Sürüm kapsamı model ve hotfix açıklamalarında belirtilir.\n\n| Kod | Model | Tanıtım |\n|---:|---|---|\n'
 for m in data:index+=f'| {m["code"]} | [{m["name"]}](models/{m["code"]:03d}-{m["name"]}.md) | {m["title"]} |\n'
 write('MODELS.md',index)
 write('ALL-MODELS.md',header+'\n'.join(sections)+'\n## 0 — None\n\nİşlem modeli olmayan sentinel; hata yanıtındaki ModelType0 ile karıştırılmamalıdır.\n')
@@ -367,29 +397,35 @@ for m in data:
     items.append(postman_item('NewModel — yalnız ModelType',f'/IntegratorService/NewModel?modelType={m["code"]}',None,{'ModelType':m['code']},'Tam DTO değildir.',method='GET'))
     if m['code']==33:items.append(postman_item('RunProcReturnSingle','/IntegratorService/RunProcReturnSingle/{token}',m['request'],None,'İlk satır nesnesi veya null.'))
     folders.append({'name':f"{m['code']:03d} {m['name']} — {m['title']}",'description':m['description'],'item':items})
-collection={'info':{'name':'Özgün Nebim V3 Entegratör25.4.1.0 —238 model','schema':'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
+collection={'info':{'name':f'Özgün Nebim V3 Entegratör — {MODEL_COUNT} model · {REFERENCE_LABEL}','schema':'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
  'description':'Yalnız özgün Nebim V3 Entegratör. Kaynak/metadata şablonları; canlı başarı garantisi değildir. Önce ALL-MODELS.md okuyun.'},
  'variable':[{'key':'baseUrl','value':variables['baseUrl'],'type':'string'}],'item':folders}
 environment={'name':'Özgün Nebim V3 — doldurulacak ortam','values':[{'key':k,'value':v,'enabled':True,'type':'secret' if k in ('Password','token') else 'default'} for k,v in variables.items()],'_postman_variable_scope':'environment'}
-write('Nebim-V3-238-model.postman_collection.json',dump(collection)+'\n')
+write(POSTMAN_COLLECTION,dump(collection)+'\n')
+# Preserve existing imports/links while the canonical collection name follows the current count.
+if POSTMAN_COLLECTION!='Nebim-V3-238-model.postman_collection.json':
+    write('Nebim-V3-238-model.postman_collection.json',dump(collection)+'\n')
 write('Nebim-V3.postman_environment.json',dump(environment)+'\n')
-document={'referenceVersion':registry['referenceVersion'],'modelCount':238,'typeCount':len(types),'models':data,'types':types,'errors':ERRORS,
+document={'referenceVersion':registry['referenceVersion'],'referenceLabel':REFERENCE_LABEL,'modelCount':MODEL_COUNT,'typeCount':len(types),'models':data,'types':types,'errors':ERRORS,
+ 'postmanCollection':POSTMAN_COLLECTION,'hotfixPackageVersion':hotfix.get('packageVersion'),
+ 'hotfixRoutes':hotfix.get('routes',[]),'hotfixCoverage':hotfix.get('schemaCoverage'),
  'generatedDate':dt.datetime.now(dt.timezone.utc).date().isoformat(),'liveRequestsSent':False,
  'sources':registry['provenance']+[{'name':'Bundled original-service contract snapshot','sha256':sha(ROOT/'data/source-contracts.json')}]
-    +[{'name':'Reference definitions: '+p.stem,'sha256':sha(p)} for p in sorted((ROOT/'data/reference-definitions').glob('*.json'))],
+    +[{'name':'Reference definitions: '+p.stem,'sha256':sha(p)} for p in sorted((ROOT/'data/reference-definitions').glob('*.json'))]
+    +([{'name':'Versioned hotfix contract additions','sha256':sha(hotfix_path)}] if hotfix else []),
  'limitations':['Metadata examples are not live success captures','Model163 success shows only proven base header fields','Dynamic/procedure columns and unclassified nested types remain explicit gaps']}
 write('contracts.json',dump(document)+'\n')
 template=(ROOT/'tools/templates/reference.html').read_text(encoding='utf-8')
-write('index.html',template.replace('__DATA__',json.dumps(document,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')))
-assert len(folders)==238 and [m['code'] for m in data]==list(range(1,239))
-assert len(list((OUT/'examples').glob('*.request.json')))==238
-assert len(list((OUT/'examples').glob('*.response.json')))==238
-assert len(list((OUT/'models').glob('*.md')))==238
+write('index.html',template.replace('__MODEL_COUNT__',str(MODEL_COUNT)).replace('__REFERENCE_LABEL__',REFERENCE_LABEL).replace('__DATA__',json.dumps(document,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')))
+assert len(folders)==MODEL_COUNT and [m['code'] for m in data]==list(range(1,MODEL_COUNT+1))
+assert len(list((OUT/'examples').glob('*.request.json')))==MODEL_COUNT
+assert len(list((OUT/'examples').glob('*.response.json')))==MODEL_COUNT
+assert len(list((OUT/'models').glob('*.md')))==MODEL_COUNT
 for p in OUT.rglob('*.json'):read(p)
 for p in [OUT/'ALL-MODELS.md',OUT/'TYPES.md',OUT/'index.html']:
     assert '\ufffd' not in p.read_text(encoding='utf-8'),p
-validation={'passed':True,'models':238,'types':len(types),'postmanModelFolders':238,'postmanRequests':sum(len(f['item']) for f in folders),
- 'requestExampleFiles':238,'responseExampleFiles':238,'individualModelPages':238,'partialSuccessSchemas':[163],
+validation={'passed':True,'models':MODEL_COUNT,'types':len(types),'postmanModelFolders':MODEL_COUNT,'postmanRequests':sum(len(f['item']) for f in folders),
+ 'requestExampleFiles':MODEL_COUNT,'responseExampleFiles':MODEL_COUNT,'individualModelPages':MODEL_COUNT,'partialSuccessSchemas':[163],
  'scope':'Original-service documentation only; offline coverage/JSON/source-route checks, not live execution','sqlOrHttpRequestsSent':False,'sources':document['sources']}
 write('validation.json',dump(validation)+'\n')
 node=shutil.which('node') or ('C:/Program Files/nodejs/node.exe' if Path('C:/Program Files/nodejs/node.exe').exists() else None)

@@ -1,19 +1,20 @@
 # Özgün Nebim V3 Entegratör API dokümantasyonu
 
-**25.4.1.0** sürümündeki özgün IIS Entegratör backend’i için238 model, request/response şablonları, alan sözlüğü ve hata rehberi. Bağımsız, resmi olmayan teknik referanstır.
+Özgün IIS Entegratör için **242 model kodu**, request/response şablonları, alan sözlüğü ve hata rehberi. **25.4.1.0** temel sözleşmesi, **26.10.1 hotfix** paketinde doğrulanan eklerle genişletilmiştir. Bağımsız, resmi olmayan teknik referanstır.
 
 ## İçerik
 
-- [238 modelin dizini ve ayrı model sayfaları](docs/MODELS.md)
-- [Kullanım açıklamalarıyla genişletilen 75 model](docs/ENRICHED-MODELS.md)
+- [242 modelin dizini ve ayrı model sayfaları](docs/MODELS.md)
+- [Kullanım açıklamalarıyla genişletilen 81 model](docs/ENRICHED-MODELS.md)
+- [26.10.1 hotfix model ve servis değişiklikleri](docs/HOTFIX-26.10.1.md)
 - [HTTP, giriş ve hata rehberi](docs/HTTP-AND-ERRORS.md)
 - [Tüm modelleri içeren çevrimdışı Markdown](docs/ALL-MODELS.md)
 - [Aranabilir çevrimdışı HTML rehber](docs/index.html) — dosyayı indirdikten sonra tarayıcıda açın; GitHub HTML’yi doğrudan uygulama olarak çalıştırmaz.
-- [2.325 tipin alan/enum sözlüğü](docs/TYPES.md)
-- [Postman koleksiyonu](docs/Nebim-V3-238-model.postman_collection.json) ve [ortamı](docs/Nebim-V3.postman_environment.json)
+- [Tiplerin alan/enum sözlüğü](docs/TYPES.md)
+- [Postman koleksiyonu](docs/Nebim-V3-242-model.postman_collection.json) ve [ortamı](docs/Nebim-V3.postman_environment.json)
 - [Model örnekleri](docs/examples), [doğrulama raporu](docs/validation.json)
 
-Kodlar1–238 eksiksiz kapsanır;0/None sentinel’dır. Standart entity modelleriyle giriş, sorgu/prosedür, iptal, onay ve dönüştürme gibi özel işlemler ayrılır. Örnekler kaynak/metadata şablonudur; bütün iş kurallarını sağlayan canlı başarı yakalaması değildir. Model163 başarı örneği yalnız doğrulanan baz header alanlarıyla sınırlıdır; dinamik/çözülemeyen alt şemalar açıkça belirtilir.
+Kodlar 1–242 kapsanır; 0/None sentinel’dır. 239–242 hotfix ile eklenen model kimlikleridir. Aynı kodun korunması bütün alanların ve iş kurallarının sürümler arasında aynı olduğunu göstermez. Standart entity modelleriyle giriş, sorgu/prosedür, iptal, onay ve dönüştürme gibi özel işlemler ayrılır. Örnekler kaynak/metadata şablonudur; bütün iş kurallarını sağlayan canlı başarı yakalaması değildir. Model163 başarı örneği yalnız doğrulanan baz header alanlarıyla sınırlıdır; dinamik/çözülemeyen alt şemalar açıkça belirtilir.
 
 ## Postman
 
@@ -34,6 +35,6 @@ python tools/build_docs.py
 node tools/verify_docs.mjs
 ```
 
-Girdi data/source-contracts.json içindeki sürümlü özgün sözleşme snapshot’ıdır; başka bir projeye veya yerel Nebim kurulumuna bağımlılık yoktur. Genişletilmiş model sayfaları `data/model-pages/` altında tutulur; üretici bu sayfaları ayrı model sayfasına ve toplu Markdown rehberine aktarır. Bu sayfalardaki düzenlemeleri üretimde kaybolmamaları için kaynak dosyaya uygulayın. Üretim çevrimdışıdır. Kaynak hash’leri ve doğrulama sınırları JSON raporunda bulunur. ZIP artifacts/ altında üretilir ve Git’e eklenmez.
+Temel girdi `data/source-contracts.json` içindeki sürümlü sözleşmedir; `data/hotfix-contracts.json` yeni model kimliklerini, seçilmiş alan bildirimlerini ve servis eylemlerini ekler. Korunan taban alanları bütün ERP tiplerinin yeni sürümde yeniden çıkarıldığı anlamına gelmez; başka bir projeye veya yerel Nebim kurulumuna bağımlılık yoktur. Genişletilmiş model sayfaları `data/model-pages/` altında tutulur; üretici bu sayfaları ayrı model sayfasına ve toplu Markdown rehberine aktarır. Bu sayfalardaki düzenlemeleri üretimde kaybolmamaları için kaynak dosyaya uygulayın. Üretim çevrimdışıdır. Kaynak hash’leri ve doğrulama sınırları JSON raporunda bulunur. ZIP artifacts/ altında üretilir ve Git’e eklenmez.
 
 Nebim ve Nebim V3 adları ilgili hak sahiplerine aittir. Bu depo API kullanım bilgisini belgeler; ürünün kendisini veya resmi destek garantisini dağıtmaz.

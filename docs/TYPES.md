@@ -1,6 +1,6 @@
 # Alt nesne ve tip sözlüğü
 
-2325 metadata tipi. Koleksiyon container özellikleri JSON dizi satırı değildir; örnek gövdeler somut element tipini kullanır. Enum değerleri yalnız metadata’dır; alan/kurulum geçerliliği ayrıca kontrol edilir.
+2331 metadata tipi. Koleksiyon container özellikleri JSON dizi satırı değildir; örnek gövdeler somut element tipini kullanır. Enum değerleri yalnız metadata’dır; alan/kurulum geçerliliği ayrıca kontrol edilir.
 
 <a id="t-e1c99a845e55"></a>
 
@@ -18988,6 +18988,110 @@ Baz tip: `NebimV3.InnerTransactions.CountingEqualization`. Entity:True; element:
 | CustomerCode | `System.String` | true | true | — | 30 | Scalar |
 
 
+<a id="t-69587523387f"></a>
+
+## NebimV3.InnerTransactions.CountingGiftCardEqualization
+
+Baz tip: `NebimV3.InnerTransactions.InnerHeader`. Entity:True; element:False; collection:False.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | Anahtar | En fazla karakter | Not |
+|---|---|---|---|---|---:|---|
+| ApplicationCode | `System.String` | true | true | — | — | Scalar |
+| ApplicationID | `System.Guid` | true | true | — | — | Scalar |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — | — | Scalar |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — | — | Scalar |
+| CheckByOperationDate | `System.Boolean` | true | false | — | — | Scalar |
+| CompanyCode | `System.Decimal` | true | true | — | — | Scalar |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — | — | Scalar |
+| HeaderID | `System.Guid` | false | true | evet | — | readonly-scalar |
+| IsCompleted | `System.Boolean` | true | true | — | — | Scalar |
+| IsLocked | `System.Boolean` | true | true | — | — | Scalar |
+| IsPrinted | `System.Boolean` | true | true | — | — | Scalar |
+| Lines | `NebimV3.InnerTransactions.InnerLineList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-72dff8b065df) |
+| OfficeCode | `System.String` | true | true | — | 20 | Scalar |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — | — | Scalar |
+| DeliveryCompanyCode | `System.String` | true | true | — | 10 | Scalar |
+| Description | `System.String` | true | true | — | 200 | Scalar |
+| DisableArrangeShipmentType | `System.Boolean` | true | true | — | — | Scalar |
+| DisableItemValidation | `System.Boolean` | true | true | — | — | Scalar |
+| EShipmentNumber | `System.String` | true | true | — | — | Scalar |
+| EShipmentStatusCode | `System.Byte` | true | true | — | — | Scalar |
+| ExportFileNumber | `System.String` | true | true | — | 30 | Scalar |
+| FirstUseRemainingTolerance | `System.Boolean` | true | true | — | — | Scalar |
+| ImportFileNumber | `System.String` | true | true | — | 30 | Scalar |
+| InnerNumber | `System.String` | true | true | — | 30 | Scalar |
+| InnerProcessType | `NebimV3.ApplicationCommon.InnerProcessTypes` | true | true | — | — | Scalar |
+| InnerVehicleDrivers | `NebimV3.v3Entities.v3ElementItemList<NebimV3.InnerTransactions.InnerVehicleDrivers>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-a5cace201f40) |
+| IsInnerOrderBase | `System.Boolean` | true | true | — | — | Scalar |
+| IsPostingJournal | `System.Boolean` | true | true | — | — | Scalar |
+| IsTransferApproved | `System.Boolean` | true | true | — | — | Scalar |
+| JournalDate | `System.DateTime` | true | true | — | — | Scalar |
+| LogisticsCompanyBOL | `System.String` | true | true | — | 30 | Scalar |
+| OperationDate | `System.DateTime` | true | true | — | — | Scalar |
+| OperationTime | `System.TimeSpan` | true | true | — | — | Scalar |
+| RoundsmanCode | `System.String` | true | true | — | 10 | Scalar |
+| SectionCode | `System.String` | true | true | — | — | Scalar |
+| ServicemanCode | `System.String` | true | true | — | 10 | Scalar |
+| ShipmentMethodCode | `System.String` | true | true | — | 10 | Scalar |
+| ShouldValidateProductSerialNumber | `System.Boolean` | true | true | — | — | Scalar |
+| StoreCode | `System.String` | true | true | — | 30 | Scalar |
+| TransportModeDetail | `NebimV3.InnerTransactions.InnerTransportModeDetail` | true | true | — | — | İç nesne [tip](TYPES.md#t-3090e5bade58) |
+| WarehouseCode | `System.String` | true | true | — | 10 | Scalar |
+| CreateTransferForMissingGiftCard | `System.Boolean` | true | true | — | — | Scalar |
+| ToWarehouseCode | `System.String` | true | true | — | 30 | Scalar |
+| ToOfficeCode | `System.String` | true | true | — | 20 | Scalar |
+
+
+<a id="t-8a58488a81e5"></a>
+
+## NebimV3.InnerTransactions.CountingGiftCardEqualizationLine
+
+Baz tip: `NebimV3.InnerTransactions.InnerLine`. Entity:True; element:False; collection:False.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | Anahtar | En fazla karakter | Not |
+|---|---|---|---|---|---:|---|
+| DisableBeforeDoSave | `System.Boolean` | true | true | — | — | Scalar |
+| LineID | `System.Guid` | true | true | evet | — | Scalar |
+| SortOrder | `System.Int32` | true | true | — | — | Scalar |
+| AllowNotExistReturnBatchCode | `System.Boolean` | true | true | — | — | Scalar |
+| SuppressReturnBatchValidation | `System.Boolean` | true | true | — | — | Scalar |
+| BatchCode | `System.String` | true | true | — | 20 | Scalar |
+| ColorCode | `System.String` | true | true | — | 10 | Scalar |
+| CostAmount | `System.Decimal` | true | true | — | — | Scalar |
+| CostPrice | `System.Decimal` | true | true | — | — | Scalar |
+| CurrencyCode | `System.String` | true | true | — | — | Scalar |
+| DisableLoadRolls | `System.Boolean` | true | true | — | — | Scalar |
+| DisableSaveRollsForRollNumber | `System.Boolean` | true | true | — | — | Scalar |
+| ExpiryDate | `System.DateTime` | true | true | — | — | Scalar |
+| GiftCards | `NebimV3.v3Entities.v3ElementItemList<NebimV3.InnerTransactions.InnerLineGiftCard>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-cdbb7236715c) |
+| ITAtt01 | `System.String` | true | true | — | — | Scalar |
+| ITAtt02 | `System.String` | true | true | — | — | Scalar |
+| ITAtt03 | `System.String` | true | true | — | — | Scalar |
+| ITAtt04 | `System.String` | true | true | — | — | Scalar |
+| ITAtt05 | `System.String` | true | true | — | — | Scalar |
+| ITAtt06 | `System.String` | true | true | — | — | Scalar |
+| ITAtt07 | `System.String` | true | true | — | — | Scalar |
+| ITAtt08 | `System.String` | true | true | — | — | Scalar |
+| ITAtt09 | `System.String` | true | true | — | — | Scalar |
+| ITAtt10 | `System.String` | true | true | — | — | Scalar |
+| ITAttributes | `NebimV3.InnerTransactions.InnerITAttributeList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-fea809addfef) |
+| InnerLineSumID | `System.Int32` | true | true | — | — | Scalar |
+| InnerOrderLineID | `System.Guid` | true | true | — | — | Scalar |
+| ItemCode | `System.String` | true | true | — | 30 | Scalar |
+| ItemDim1Code | `System.String` | true | true | — | 10 | Scalar |
+| ItemDim2Code | `System.String` | true | true | — | 10 | Scalar |
+| ItemDim3Code | `System.String` | true | true | — | 10 | Scalar |
+| ItemTypeCode | `System.Byte` | true | true | — | — | Scalar |
+| LineDescription | `System.String` | true | true | — | 200 | Scalar |
+| ManufactureDate | `System.DateTime` | true | true | — | — | Scalar |
+| ProductSerialNumber | `System.String` | true | true | — | — | Scalar |
+| Qty1 | `System.Double` | true | true | — | — | Scalar |
+| Qty2 | `System.Double` | true | true | — | — | Scalar |
+| SectionCode | `System.String` | true | true | — | — | Scalar |
+| SerialLineSumID | `System.Int32` | true | true | — | — | Scalar |
+| UsedBarcode | `System.String` | true | true | — | 60 | Scalar |
+
+
 <a id="t-7992e2127897"></a>
 
 ## NebimV3.InnerTransactions.CountingWarehouse
@@ -22159,6 +22263,10 @@ Baz tip: `System.Enum`. Entity:False; element:False; collection:False.
 | CustomerList | 236 |
 | WholesaleSellingVehicleLoading | 237 |
 | ConfirmUnConfirmOrderAsn | 238 |
+| OrderEXS | 239 |
+| InvoiceEPCash | 240 |
+| InnerCGCE | 241 |
+| SendGiftCardToDistributorStores | 242 |
 
 <a id="t-58cc24125c80"></a>
 
@@ -23225,6 +23333,131 @@ Baz tip: `NebimV3.Invoices.ExpensePurchase`. Entity:True; element:False; collect
 | VendorTypeCode | `NebimV3.ApplicationCommon.CurrAccTypes` | true | true | — | — | Scalar |
 | StoppageRate | `System.Double` | true | true | — | — | Scalar |
 | CompanyCreditCardCode | `System.String` | true | true | — | 10 | Scalar |
+
+
+<a id="t-3403b6add34a"></a>
+
+## NebimV3.Invoices.ExpensePurchaseCash
+
+Baz tip: `NebimV3.Invoices.ExpensePurchase`. Entity:True; element:False; collection:False.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | Anahtar | En fazla karakter | Not |
+|---|---|---|---|---|---:|---|
+| ApplicationCode | `System.String` | true | true | — | — | Scalar |
+| ApplicationID | `System.Guid` | true | true | — | — | Scalar |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — | — | Scalar |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — | — | Scalar |
+| CheckByOperationDate | `System.Boolean` | true | false | — | — | Scalar |
+| CompanyCode | `System.Decimal` | true | true | — | — | Scalar |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — | — | Scalar |
+| HeaderID | `System.Guid` | false | true | evet | — | readonly-scalar |
+| IsCompleted | `System.Boolean` | true | true | — | — | Scalar |
+| IsLocked | `System.Boolean` | true | true | — | — | Scalar |
+| IsPrinted | `System.Boolean` | true | true | — | — | Scalar |
+| Lines | `NebimV3.Invoices.InvoicePurchaseLineList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-250e97f408a6) |
+| OfficeCode | `System.String` | true | true | — | 20 | Scalar |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — | — | Scalar |
+| ATAttributes | `NebimV3.Invoices.InvoiceATAttributeList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-740c5188793c) |
+| AddRemainingOrdersOnInventory | `System.Boolean` | true | true | — | — | Scalar |
+| AllowValidateEmptyPrice | `System.Boolean` | true | true | — | — | Scalar |
+| AverageDueDate | `System.DateTime` | true | true | — | — | Scalar |
+| CashRegisterInfo | `NebimV3.Invoices.CashRegisterInfo` | true | true | — | — | İç nesne [tip](TYPES.md#t-90e82861f934) |
+| CombineAllWithSingleWareHouseCode | `System.Boolean` | true | true | — | — | Scalar |
+| ContactID | `System.Guid` | true | true | — | — | Scalar |
+| DBSBankCode | `System.String` | true | true | — | 10 | Scalar |
+| DOVCode | `System.String` | true | true | — | 10 | Scalar |
+| DeliveryCompanyBarcode | `System.String` | true | true | — | 30 | Scalar |
+| DeliveryCompanyCode | `System.String` | true | true | — | 10 | Scalar |
+| Description | `System.String` | true | true | — | — | Scalar |
+| DisableEInvoiceValidateFromInbox | `System.Boolean` | true | false | — | — | Scalar |
+| DisableLineValidation | `System.Boolean` | true | true | — | — | Scalar |
+| DisableSummaryBackup | `System.Boolean` | true | true | — | — | Scalar |
+| DisableValidatingItemInventory | `System.Boolean` | true | true | — | — | Scalar |
+| DiscountReasonCode | `System.Byte` | true | true | — | — | Scalar |
+| DocCurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| DocumentTypeCode | `System.Byte` | true | true | — | — | Scalar |
+| EArchiveInvoiceConfirmation | `NebimV3.Invoices.EArchiveInvoiceConfirmation` | true | false | — | — | İç nesne [tip](TYPES.md#t-30411ac2d02d) |
+| EArchivePrefixCode | `System.String` | true | true | — | — | Scalar |
+| EInvoiceAliasCode | `System.String` | true | true | — | — | Scalar |
+| EInvoiceNumber | `System.String` | true | true | — | — | Scalar |
+| EInvoiceStatusCode | `NebimV3.Invoices.EInvoiceStatus` | true | true | — | — | Scalar |
+| EMailAddress | `System.String` | true | true | — | — | Scalar |
+| ExchangeRate | `System.Double` | true | true | — | — | Scalar |
+| ExchangeTypeCode | `System.Byte` | true | true | — | — | Scalar |
+| ExpenseTypeCode | `System.Byte` | true | true | — | — | Scalar |
+| ExportFileNumber | `System.String` | true | true | — | 30 | Scalar |
+| FTAttributes | `NebimV3.Invoices.InvoiceFTAttributeList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-5db01423ff6d) |
+| FirstUseRemainingTolerance | `System.Boolean` | true | true | — | — | Scalar |
+| FiscalPrintedState | `System.Byte` | true | true | — | — | Scalar |
+| FormType | `NebimV3.ApplicationCommon.FormTypes` | true | true | — | — | Scalar |
+| GLTypeCode | `System.String` | true | true | — | 20 | Scalar |
+| GSMNo | `System.String` | true | true | — | — | Scalar |
+| GetUnofficialInvoiceString | `System.Boolean` | true | true | — | — | Scalar |
+| ImportFileNumber | `System.String` | true | true | — | 30 | Scalar |
+| IntegrationDebitLines | `System.Collections.Generic.IEnumerable<NebimV3.Payments.DebitLine>` | true | false | — | — | Scalar |
+| InternalDescription | `System.String` | true | true | — | — | Scalar |
+| InvoiceDate | `System.DateTime` | true | true | — | — | Scalar |
+| InvoiceExchangeDifferencePaidChequeList | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Invoices.InvoiceExchangeDifferencePaidCheque>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-5da09791c9c4) |
+| InvoiceHeaderExtension | `NebimV3.Invoices.InvoiceHeaderExtension` | true | true | — | — | İç nesne [tip](TYPES.md#t-e0ae35b311ec) |
+| InvoiceNumber | `System.String` | true | true | — | 30 | Scalar |
+| InvoiceSourceInfo | `NebimV3.Invoices.InvoiceSourceInfo` | true | true | — | — | İç nesne [tip](TYPES.md#t-c97d3c070769) |
+| InvoiceTime | `System.TimeSpan` | true | true | — | — | Scalar |
+| InvoiceUBLExtensionsList | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Invoices.InvoiceUBLExtensions>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-56b539ca998a) |
+| IsConstInvoiceTypeAsInvoice | `System.Boolean` | true | false | — | — | Scalar |
+| IsCreditSale | `System.Boolean` | true | true | — | — | Scalar |
+| IsOrderBase | `System.Boolean` | true | true | — | — | Scalar |
+| IsPickingBase | `System.Boolean` | true | true | — | — | Scalar |
+| IsProposalBased | `System.Boolean` | true | true | — | — | Scalar |
+| IsReportedSaleBase | `System.Boolean` | true | true | — | — | Scalar |
+| IsReturn | `System.Boolean` | true | true | — | — | Scalar |
+| IsSalesViaInternet | `System.Boolean` | true | true | — | — | Scalar |
+| IsShipmentBase | `System.Boolean` | true | true | — | — | Scalar |
+| IsSuspended | `System.Boolean` | true | true | — | — | Scalar |
+| IsTaxIncluded | `System.Boolean` | true | true | — | — | Scalar |
+| JournalDate | `System.DateTime` | true | true | — | — | Scalar |
+| LocalCurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| OnlineDBSWebServiceCode | `System.String` | true | true | — | 30 | Scalar |
+| OperationDate | `System.DateTime` | true | true | — | — | Scalar |
+| OperationTime | `System.TimeSpan` | true | true | — | — | Scalar |
+| PaymentTerm | `System.Int16` | true | true | — | — | Scalar |
+| PosTerminalID | `System.Int16` | true | true | — | — | Scalar |
+| PostalAddress | `NebimV3.ItemTransactions.TransactionPostalAddress` | true | true | — | — | İç nesne [tip](TYPES.md#t-45eaf6e9e256) |
+| RoundsmanCode | `System.String` | true | true | — | 10 | Scalar |
+| SalesViaInternetInfo | `NebimV3.Invoices.SalesViaInternetInfo` | true | true | — | — | İç nesne [tip](TYPES.md#t-cf89a1e677d7) |
+| SectionCode | `System.String` | true | true | — | — | Scalar |
+| SendInvoiceByEMail | `System.Boolean` | true | true | — | — | Scalar |
+| SendInvoiceBySMS | `System.Boolean` | true | true | — | — | Scalar |
+| Series | `System.String` | true | true | — | 5 | Scalar |
+| SeriesNumber | `System.Decimal` | true | true | — | — | Scalar |
+| ShipmentMethodCode | `System.String` | true | true | — | 10 | Scalar |
+| ShouldCustomValidateIntegratedTransaction | `System.Boolean` | true | true | — | — | Scalar |
+| ShouldPrintEArchiveOnSave | `System.Boolean` | true | true | — | — | Scalar |
+| SkipSubCurrAcc | `System.Boolean` | true | true | — | — | Scalar |
+| StoreCode | `System.String` | true | true | — | 30 | Scalar |
+| SuppressItemDiscount | `System.Boolean` | true | true | — | — | Scalar |
+| TDisRate1 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate2 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate3 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate4 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate5 | `System.Double` | true | true | — | — | Scalar |
+| TaxExemptionCode | `System.Int16` | true | true | — | — | Scalar |
+| TaxTypeCode | `NebimV3.ItemTransactions.TaxTypes` | true | true | — | — | Scalar |
+| TransportModeDetail | `NebimV3.Invoices.InvoiceTransportModeDetail` | true | true | — | — | İç nesne [tip](TYPES.md#t-133677e62c6f) |
+| UnofficialInvoiceString | `System.String` | false | true | — | — | readonly-scalar |
+| UseOrderExchangeRate | `System.Boolean` | true | true | — | — | Scalar |
+| UseOrderLineDiscount | `System.Boolean` | true | true | — | — | Scalar |
+| UseOrderPrice | `System.Boolean` | true | false | — | — | Scalar |
+| WarehouseCode | `System.String` | true | true | — | 10 | Scalar |
+| WithHoldingTaxTypeCode | `System.String` | true | true | — | 10 | Scalar |
+| BillingPostalAddressID | `System.Guid` | true | true | — | — | Scalar |
+| PaymentPlanCode | `System.String` | true | true | — | — | Scalar |
+| ShippingPostalAddressID | `System.Guid` | true | true | — | — | Scalar |
+| SubCurrAccID | `System.Guid` | true | true | — | — | Scalar |
+| UseRequisitionBase | `System.Boolean` | true | true | — | — | Scalar |
+| VendorCode | `System.String` | true | true | — | 30 | Scalar |
+| VendorTypeCode | `NebimV3.ApplicationCommon.CurrAccTypes` | true | true | — | — | Scalar |
+| StoppageRate | `System.Double` | true | true | — | — | Scalar |
+| CurrAccTypeCode | `System.Byte` | false | false | — | — | readonly-scalar |
 
 
 <a id="t-045f8811c1ca"></a>
@@ -31913,6 +32146,204 @@ Baz tip: `NebimV3.Orders.OrderPurchase`. Entity:True; element:False; collection:
 | VendorCode | `System.String` | true | true | — | 30 | Scalar |
 
 
+<a id="t-1a6d3c37a92e"></a>
+
+## NebimV3.Orders.ExpenseSale
+
+Baz tip: `NebimV3.Orders.OrderSale`. Entity:True; element:False; collection:False.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | Anahtar | En fazla karakter | Not |
+|---|---|---|---|---|---:|---|
+| ApplicationCode | `System.String` | true | true | — | — | Scalar |
+| ApplicationID | `System.Guid` | true | true | — | — | Scalar |
+| AutoGenerateUniqueNumber | `System.Boolean` | true | true | — | — | Scalar |
+| BlockCheckOutProcess | `System.Boolean` | true | true | — | — | Scalar |
+| CheckByOperationDate | `System.Boolean` | true | false | — | — | Scalar |
+| CompanyCode | `System.Decimal` | true | true | — | — | Scalar |
+| DisableInsertDefaultAttributes | `System.Boolean` | true | true | — | — | Scalar |
+| HeaderID | `System.Guid` | false | true | evet | — | readonly-scalar |
+| IsCompleted | `System.Boolean` | true | true | — | — | Scalar |
+| IsLocked | `System.Boolean` | true | true | — | — | Scalar |
+| IsPrinted | `System.Boolean` | true | true | — | — | Scalar |
+| Lines | `NebimV3.Orders.OrderSaleLineList<NebimV3.Orders.ExpenseSaleLine>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-8f3ec9212bbe) |
+| OfficeCode | `System.String` | true | true | — | 20 | Scalar |
+| SetDefaultLotForItem | `System.Boolean` | true | true | — | — | Scalar |
+| ATAttributes | `NebimV3.Orders.OrderATAttributeList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-a874ebf77d11) |
+| AllowValidateEmptyPrice | `System.Boolean` | true | true | — | — | Scalar |
+| CashRegisterInfos | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderCashRegisterInfo>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-f79d4a79b9dc) |
+| ContactID | `System.Guid` | true | true | — | — | Scalar |
+| CreditableConfirmedDate | `System.DateTime` | true | true | — | — | Scalar |
+| CreditableConfirmedUser | `System.String` | true | true | — | 20 | Scalar |
+| DeliveryCompanyCode | `System.String` | true | true | — | 10 | Scalar |
+| Description | `System.String` | true | true | — | — | Scalar |
+| DiscountReasonCode | `System.Byte` | true | true | — | — | Scalar |
+| DocumentNumber | `System.String` | true | true | — | 30 | Scalar |
+| ExportFileNumber | `System.String` | true | true | — | 30 | Scalar |
+| FTAttributes | `NebimV3.Orders.OrderFTAttributeList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-661625dc9d97) |
+| GLTypeCode | `System.String` | true | true | — | 20 | Scalar |
+| ImportFileNumber | `System.String` | true | true | — | 30 | Scalar |
+| InternalDescription | `System.String` | true | true | — | — | Scalar |
+| IsCreditSale | `System.Boolean` | true | true | — | — | Scalar |
+| IsCreditableConfirmed | `System.Boolean` | true | true | — | — | Scalar |
+| IsInstantForOpenOrder | `System.Boolean` | true | true | — | — | Scalar |
+| IsProposalBased | `System.Boolean` | true | true | — | — | Scalar |
+| IsSalesViaInternet | `System.Boolean` | true | true | — | — | Scalar |
+| IsSuspended | `System.Boolean` | true | true | — | — | Scalar |
+| ItemBalanceProcessFlowCode | `NebimV3.ApplicationCommon.ProcessFlowCodes` | true | true | — | — | Scalar |
+| OrderDate | `System.DateTime` | true | true | — | — | Scalar |
+| OrderHeaderExtension | `NebimV3.Orders.OrderHeaderExtension` | true | true | — | — | İç nesne [tip](TYPES.md#t-8bf8fc7661c4) |
+| OrderNumber | `System.String` | true | true | — | 30 | Scalar |
+| OrderTime | `System.TimeSpan` | true | true | — | — | Scalar |
+| OrdersViaInternetInfo | `NebimV3.Orders.OrdersViaInternetInfo` | true | true | — | — | İç nesne [tip](TYPES.md#t-14dae919b6d6) |
+| POSTerminalID | `System.Int16` | true | true | — | — | Scalar |
+| PostalAddress | `NebimV3.ItemTransactions.TransactionPostalAddress` | true | true | — | — | İç nesne [tip](TYPES.md#t-45eaf6e9e256) |
+| RoundsmanCode | `System.String` | true | true | — | 10 | Scalar |
+| ShipmentMethodCode | `System.String` | true | true | — | 10 | Scalar |
+| ShouldCustomValidateIntegratedTransaction | `System.Boolean` | true | true | — | — | Scalar |
+| ShouldSaveITAttributes | `System.Boolean` | true | true | — | — | Scalar |
+| StoreCode | `System.String` | true | true | — | 30 | Scalar |
+| SurplusOrderQtyToleranceRate | `System.Double` | true | true | — | — | Scalar |
+| UserLocked | `System.Boolean` | true | true | — | — | Scalar |
+| WarehouseCode | `System.String` | true | true | — | 10 | Scalar |
+| AverageDueDate | `System.DateTime` | true | true | — | — | Scalar |
+| DOVCode | `System.String` | true | true | — | 10 | Scalar |
+| DocCurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| ExchangeRate | `System.Double` | true | true | — | — | Scalar |
+| ExchangeTypeCode | `System.Byte` | true | true | — | — | Scalar |
+| InsertRecordPaymentPlan | `System.Boolean` | true | false | — | — | Scalar |
+| IsTaxIncluded | `System.Boolean` | true | true | — | — | Scalar |
+| LocalCurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| PaymentPlanCode | `System.String` | true | true | — | — | Scalar |
+| PaymentTerm | `System.Int16` | true | true | — | — | Scalar |
+| SuppressItemDiscount | `System.Boolean` | true | true | — | — | Scalar |
+| TDisRate1 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate2 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate3 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate4 | `System.Double` | true | true | — | — | Scalar |
+| TDisRate5 | `System.Double` | true | true | — | — | Scalar |
+| TaxExemptionCode | `System.Int16` | true | true | — | — | Scalar |
+| TaxTypeCode | `NebimV3.ItemTransactions.TaxTypes` | true | true | — | — | Scalar |
+| WithHoldingTaxTypeCode | `System.String` | true | true | — | 10 | Scalar |
+| BillingPostalAddressID | `System.Guid` | true | true | — | — | Scalar |
+| ShippingPostalAddressID | `System.Guid` | true | true | — | — | Scalar |
+| CustomerCode | `System.String` | true | true | — | 30 | Scalar |
+| SubCurrAccID | `System.Guid` | true | true | — | — | Scalar |
+| CurrAccTypeCode | `System.Byte` | false | false | — | — | readonly-scalar |
+
+
+<a id="t-8f3ec9212bbe"></a>
+
+## NebimV3.Orders.ExpenseSaleLine
+
+Baz tip: `NebimV3.Orders.OrderSaleLine`. Entity:True; element:False; collection:False.
+
+| Alan | CLR / JSON türü | Giriş | Çıkış | Anahtar | En fazla karakter | Not |
+|---|---|---|---|---|---:|---|
+| DisableBeforeDoSave | `System.Boolean` | true | true | — | — | Scalar |
+| LineID | `System.Guid` | true | true | evet | — | Scalar |
+| SortOrder | `System.Int32` | true | true | — | — | Scalar |
+| AllowNotExistReturnBatchCode | `System.Boolean` | true | true | — | — | Scalar |
+| SuppressReturnBatchValidation | `System.Boolean` | true | true | — | — | Scalar |
+| BaseCustomerCode | `System.String` | true | true | — | 30 | Scalar |
+| BaseCustomerTypeCode | `System.Int32` | true | true | — | — | Scalar |
+| BaseOrderNumber | `System.String` | true | true | — | 30 | Scalar |
+| BaseProcessCode | `System.String` | true | true | — | 5 | Scalar |
+| BaseStoreCode | `System.String` | true | true | — | 30 | Scalar |
+| BaseSubCurrAccID | `System.Guid` | true | true | — | — | Scalar |
+| BatchCode | `System.String` | true | true | — | — | Scalar |
+| ClosedDate | `System.DateTime` | true | true | — | — | Scalar |
+| ColorCode | `System.String` | true | true | — | 10 | Scalar |
+| CostCenterCode | `System.String` | true | true | — | — | Scalar |
+| DOVCode | `System.String` | true | true | — | 10 | Scalar |
+| DeliveryDate | `System.DateTime` | true | true | — | — | Scalar |
+| ExpiryDate | `System.DateTime` | true | true | — | — | Scalar |
+| ITAtt01 | `System.String` | true | true | — | — | Scalar |
+| ITAtt02 | `System.String` | true | true | — | — | Scalar |
+| ITAtt03 | `System.String` | true | true | — | — | Scalar |
+| ITAtt04 | `System.String` | true | true | — | — | Scalar |
+| ITAtt05 | `System.String` | true | true | — | — | Scalar |
+| ITAtt06 | `System.String` | true | true | — | — | Scalar |
+| ITAtt07 | `System.String` | true | true | — | — | Scalar |
+| ITAtt08 | `System.String` | true | true | — | — | Scalar |
+| ITAtt09 | `System.String` | true | true | — | — | Scalar |
+| ITAtt10 | `System.String` | true | true | — | — | Scalar |
+| ITAttributes | `NebimV3.Orders.OrderITAttributeList` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-bedb706966ac) |
+| IsBarcodeRollNumber | `System.Boolean` | true | true | — | — | Scalar |
+| ItemCode | `System.String` | true | true | — | 30 | Scalar |
+| ItemDim1Code | `System.String` | true | true | — | 10 | Scalar |
+| ItemDim2Code | `System.String` | true | true | — | 10 | Scalar |
+| ItemDim3Code | `System.String` | true | true | — | 10 | Scalar |
+| ItemTypeCode | `System.Byte` | true | true | — | — | Scalar |
+| LineDescription | `System.String` | true | true | — | — | Scalar |
+| ManufactureDate | `System.DateTime` | true | true | — | — | Scalar |
+| OTAttChanged | `System.Boolean` | true | true | — | — | Scalar |
+| OTAttributes | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderOTAttribute>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-aa29003099c1) |
+| OnlySetActualPrice | `System.Boolean` | true | false | — | — | Scalar |
+| OrderCancelReasonCode | `System.String` | true | true | — | 10 | Scalar |
+| OrderDeliveryDetails | `NebimV3.v3Entities.v3ElementItemList<NebimV3.Orders.OrderDeliveryDetail>` | true | true | — | — | Dizi; somut satır [tip](TYPES.md#t-72ad0125c953) |
+| OrderLineBOMID | `System.Int32` | true | true | — | — | Scalar |
+| OrderLineSumID | `System.Int32` | true | true | — | — | Scalar |
+| PlannedDateOfLading | `System.DateTime` | true | true | — | — | Scalar |
+| ProductSerialNumber | `System.String` | true | true | — | — | Scalar |
+| Qty1 | `System.Double` | true | true | — | — | Scalar |
+| Qty2 | `System.Double` | true | true | — | — | Scalar |
+| SupportRequestHeaderID | `System.Guid` | true | true | — | — | Scalar |
+| SupportRequestNumber | `System.String` | true | true | — | — | Scalar |
+| UsedBarcode | `System.String` | true | true | — | 60 | Scalar |
+| WithHoldingTaxTypeCode | `System.String` | true | true | — | 10 | Scalar |
+| ActualPrice | `System.Decimal` | true | true | — | — | Scalar |
+| ActualPriceCurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| ActualPriceExchangeRate | `System.Double` | true | true | — | — | Scalar |
+| Amount | `System.Decimal` | true | true | — | — | Scalar |
+| AmountVI | `System.Decimal` | true | true | — | — | Scalar |
+| CurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| IsTaxIncludedPrice | `System.Nullable<System.Boolean>` | true | true | — | — | Scalar |
+| LDisRate1 | `System.Double` | true | true | — | — | Scalar |
+| LDisRate2 | `System.Double` | true | true | — | — | Scalar |
+| LDisRate3 | `System.Double` | true | true | — | — | Scalar |
+| LDisRate4 | `System.Double` | true | true | — | — | Scalar |
+| LDisRate5 | `System.Double` | true | true | — | — | Scalar |
+| LDiscount1 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscount2 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscount3 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscount4 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscount5 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscountVI1 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscountVI2 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscountVI3 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscountVI4 | `System.Decimal` | true | true | — | — | Scalar |
+| LDiscountVI5 | `System.Decimal` | true | true | — | — | Scalar |
+| LineAmount | `System.Decimal` | true | true | — | — | Scalar |
+| NetAmount | `System.Decimal` | true | true | — | — | Scalar |
+| PCTAmount | `System.Decimal` | true | true | — | — | Scalar |
+| PCTCode | `System.String` | true | true | — | 10 | Scalar |
+| PCTRate | `System.Single` | true | true | — | — | Scalar |
+| PaymentPlanCode | `System.String` | true | true | — | 10 | Scalar |
+| Price | `System.Decimal` | true | true | — | — | Scalar |
+| PriceInfo | `NebimV3.ItemTransactions.PriceInfo` | true | true | — | — | Scalar |
+| PriceListLineID | `System.Guid` | true | true | — | — | Scalar |
+| PriceVI | `System.Decimal` | true | true | — | — | Scalar |
+| RelationCurrencyCode | `System.String` | true | true | — | 10 | Scalar |
+| TDiscount1 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscount2 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscount3 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscount4 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscount5 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscountVI1 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscountVI2 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscountVI3 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscountVI4 | `System.Decimal` | true | true | — | — | Scalar |
+| TDiscountVI5 | `System.Decimal` | true | true | — | — | Scalar |
+| TaxBase | `System.Decimal` | true | true | — | — | Scalar |
+| VatAmount | `System.Decimal` | true | true | — | — | Scalar |
+| VatCode | `System.String` | true | true | — | 10 | Scalar |
+| VatDeducation | `System.Decimal` | true | true | — | — | Scalar |
+| VatRate | `System.Single` | true | true | — | — | Scalar |
+| MinPrice | `System.Decimal` | true | true | — | — | Scalar |
+| MinPriceTaxIncluded | `System.Boolean` | true | true | — | — | Scalar |
+| SalespersonCode | `System.String` | true | true | — | 10 | Scalar |
+
+
 <a id="t-6a2ed0d3c0b5"></a>
 
 ## NebimV3.Orders.ExportSales
@@ -33202,6 +33633,14 @@ Baz tip: `NebimV3.Orders.OrderSalePurchaseLineBase`. Entity:True; element:False;
 Baz tip: `NebimV3.Orders.OrderSPBaseLineList`. Entity:False; element:False; collection:True.
 
 JSON taşıma biçimi: array. Somut eleman: [NebimV3.Orders.OrderSaleLine](#t-f2e0a60b718c)
+
+<a id="t-2b037352f810"></a>
+
+## NebimV3.Orders.OrderSaleLineList<NebimV3.Orders.ExpenseSaleLine>
+
+Baz tip: `NebimV3.Orders.OrderSPBaseLineList`. Entity:False; element:False; collection:True.
+
+JSON taşıma biçimi: array. Somut eleman: [NebimV3.Orders.ExpenseSaleLine](#t-8f3ec9212bbe)
 
 <a id="t-47d7212e2dfe"></a>
 
@@ -42834,6 +43273,7 @@ Baz tip: `NebimV3.Shipments.Shipment`. Entity:True; element:False; collection:Fa
 | StoreTransferType | `NebimV3.Shipments.StoreTransferTypes` | true | true | — | — | Scalar |
 | ToStoreCode | `System.String` | true | true | — | 30 | Scalar |
 | ToWarehouseCode | `System.String` | true | true | — | 30 | Scalar |
+| SendGiftCardToDistributorStores | `System.Boolean` | false | false | — | — | excluded |
 
 
 <a id="t-2a6b3b11d7cd"></a>

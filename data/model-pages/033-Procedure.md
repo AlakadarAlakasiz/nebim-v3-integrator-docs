@@ -8,6 +8,12 @@ Saklı prosedür çalıştırır. Özgün servis ProcName ve Parameters alanlar�
 
 Somut kök: `Özel / dinamik işlem`. Grup: Özel işlemler. Örnek kanıtı: `source-operation-template`.
 
+### 26.10.1 sözleşme notları
+
+Prosedür komutu oluşturulmadan önce `ProcName` için entegratör izin denetimi uygulanır. Geçerli oturum prosedür çalıştırma izninin yerine geçmez. `RunProcReturnSingle` ortak prosedür yolunu kullandığından aynı izin denetimine tabidir.
+
+Ortak yordam yolu `sp_executesql` çağrısını reddeder. Diğer prosedürler uygulamanın entegratör izin kurallarına tabidir; prosedürün tanımlı olması tek başına çalıştırılabilir olduğunu göstermez. `Parameters` dizisi ve parametre ad/değer eşlemesi korunur. İzin reddinde belirli bir HTTP durum kodu veya yerelleştirilmiş hata metni varsayılmamalıdır.
+
 ### Örnek request
 
 `POST {{baseUrl}}/IntegratorService/RunProc/{{token}}`
